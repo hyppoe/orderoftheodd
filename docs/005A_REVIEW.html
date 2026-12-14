@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order of the Odd · 005A art review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#241f20;color:#f4e5c6;font:16px/1.5 system-ui;padding:3vw}main{max-width:1540px;margin:auto}h1{font:normal clamp(28px,4vw,56px) Georgia;margin:0}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}select{background:#302829;font:inherit;color:inherit;border:1px solid #bd9b71;padding:.55rem}section{display:grid;grid-template-columns:2fr 1fr;gap:2vw}figure{margin:0}figcaption{margin:1.1em 0 .5em;color:#efbc77}img{display:block;width:100%}#pair{position:relative}#old{position:absolute;inset:0;image-rendering:pixelated;clip-path:inset(0 50% 0 0)}#split{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid #ffda95}input{width:100%;accent-color:#ffbf69}footer{display:flex;justify-content:space-between}a{color:inherit}p{max-width:76ch;color:#dcccb6}@media(max-width:850px){section{grid-template-columns:1fr}}
+</style>
+<main><header><h1>Order of the Odd</h1><select aria-label="Scene" id="scene"><option value="forest">The clearing</option><option value="props">Northern trail</option><option value="title">Title</option><option value="pair">Character selection</option><option value="puddle">The Puddle</option><option value="dialogue">Book dialogue</option><option value="village">Nowhere</option><option value="library">Library</option><option value="roots">Grub Nursery</option></select></header>
+<section><figure><figcaption>005A &nbsp; / &nbsp; Move the slider to compare the captures</figcaption>
+<div id="pair"><img id="now" alt="Updated game"><img id="old" alt="Previous game"><div id="split"></div></div>
+<input id="boundary" aria-label="Percentage of the previous version visible" type="range" value="50">
+<footer><a id="previous">Before · 640 × 360</a><a id="latest">After · 1280 × 720</a></footer></figure>
+<figure><figcaption>Vampy's Big Day! &nbsp; / &nbsp; Visual study</figcaption><a id="benchmark"><img id="sample" alt="Supplied visual reference"></a>
+<p id="note"></p></figure></section>
+<p>Move the divider left to see the new illustration in full. Open any image link for its native resolution. The old capture uses nearest sampling at the same display width. Idle poses and drifting leaves can differ between runs.</p></main>
+<script>
+const el=id=>document.getElementById(id);
+const notes={title:"Check the negative space, weight of the letters and silhouettes under the key. The reference supplies the visual language. The title composition is original.",pair:"Check the paper folds and liquid outline at selection scale.",forest:"Compare open ground, the quiet area around the player and the shadows extending down and left. The clearing still has a thicker canopy.",props:"Check the shapes of the tree crowns, the mushroom grouping and the door at the right edge.",puddle:"Check whether the eyes and water silhouette stay distinct against ochre ground.",dialogue:"Compare the clipped corners, caption, letter weight and overlapping advance mark. The new lettering remains wider than the sample.",library:"Watch the window crossbar, shelf lines, book heights and varied plank widths. The outdoor sample guides the linework and values.",village:"Compare the curvature of the stacked books, the front door and the boarded windows.",roots:"Look at the open floor around the encounter. Enemy sprites still use the earlier art density."};
+function change(){
+ const id=el('scene').value;
+ el('previous').href=el('old').src='../tests/005a/before/'+id+'.png';
+ el('latest').href=el('now').src='../tests/005a/after/'+id+'.png';
+ el('benchmark').href=el('sample').src='../references/vampy/'+(id==='dialogue'?'dialogue_reference.webp':'gameplay_005a.png');
+ el('note').textContent=notes[id];
+}
+el('scene').onchange=change;
+el('boundary').oninput=e=>{const n=e.target.value;el('old').style.clipPath='inset(0 '+(100-n)+'% 0 0)';el('split').style.left=n+'%'};
+change();
+</script></html>

@@ -1,0 +1,338 @@
+extends Node
+const Run = preload("res://scripts/dungeon/run.gd")
+const Slots = preload("res://scripts/save/slots.gd")
+const Codec = preload("res://scripts/save/codec.gd")
+const Memory = preload("res://scripts/region/memory.gd")
+const ROSTER = [preload("res://resources/characters/nobody.tres"),preload("res://resources/characters/puddle.tres"),
+	preload("res://resources/characters/rat.tres"),preload("res://resources/characters/clown.tres"),
+	preload("res://resources/characters/mole.tres"),preload("res://resources/characters/magician.tres")]
+var underground = preload("res://scripts/dungeon/sound.gd").new()
+var prefs := {"visit":null,"mini":true,"paper":9,"small":1,"still":false,"memory":preload("res://scripts/region/memory.gd").new(),"master":8,"voice":5,"speed":32,"waves":true}
+var progression := preload("res://scripts/progression/state.gd").new()
+var journal
+var console
+var current: Node
+var pending := ""
+var index := 0
+var store := Slots.new()
+var active_slot := -1
+var slot_started := false
+var slot_rows := []
+var playtime := 0.0
+var dirty := false
+var autosave := 20.0
+var save_status := ""
+var world_scene := "woods"
+var world_hero := "nobody"
+var world_position: Variant = null
+var should_restore_position := false
+var saved_run := {}
+
+func _ready():
+	get_tree().auto_accept_quit = false
+	progression.changed.connect(request_save)
+	add_child(underground)
+	prefs.progression = progression
+	var journal_layer := CanvasLayer.new()
+	journal_layer.layer = 11
+	add_child(journal_layer)
+	journal = preload("res://scripts/progression/journal.gd").new()
+	journal.game = self
+	journal_layer.add_child(journal)
+	var notice = preload("res://scripts/progression/notice.gd").new()
+	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notice.journal = journal
+	journal_layer.add_child(notice)
+	for action in {"third":KEY_F,"progression":KEY_P,"ultimate":KEY_X}:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+			var key := InputEventKey.new()
+			key.keycode = {"third":KEY_F,"progression":KEY_P,"ultimate":KEY_X}[action]
+			InputMap.action_add_event(action,key)
+	var layer = CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	var atlas = preload("res://scripts/map/atlas.gd").new()
+	atlas.name = "Atlas"
+	layer.name = "Maps"
+	atlas.game = self
+	layer.add_child(atlas)
+	$Wipe.covered.connect(load_screen)
+	$Wipe.revealed.connect(reveal_screen)
+	# Keep bindings editable while adding controller defaults for unmapped axes.
+	for i in 8:
+		var action = ["left","right","up","down","aim_left","aim_right","aim_up","aim_down"][i]
+		if not InputMap.has_action(action): InputMap.add_action(action,.28)
+		var stick := InputEventJoypadMotion.new()
+		stick.axis = int(i/2.0)
+		stick.axis_value = -1 if i%2==0 else 1
+		InputMap.action_add_event(action,stick)
+	for action in {"basic":2,"primary":3,"secondary":10,"dodge":0,"sprint":9}:
+		var button := InputEventJoypadButton.new()
+		button.button_index = {"basic":2,"primary":3,"secondary":10,"dodge":0,"sprint":9}[action]
+		InputMap.action_add_event(action,button)
+	AudioServer.set_bus_volume_linear(0,prefs.master*.1)
+	AudioServer.set_bus_mute(0,true)
+	if OS.is_debug_build():
+		var dev_layer := CanvasLayer.new()
+		dev_layer.layer = 18
+		add_child(dev_layer)
+		console = preload("res://scripts/menus/developer_console.gd").new()
+		console.game = self
+		dev_layer.add_child(console)
+	go("title",0)
+
+func go(screen: String, selected: int):
+	if $Wipe.busy:
+		return
+	if current:
+		if screen=="title" and current is Node2D and not current.dungeon:
+			update_safe_position()
+			save_game()
+		current.process_mode = Node.PROCESS_MODE_DISABLED
+	index = selected
+	pending = screen
+	$Wipe.change(current==null)
+
+func load_screen():
+	if current:
+		current.queue_free()
+	if pending in ["woods","grove","return","dungeon","surface"] or pending.begins_with("room/") or pending.begins_with("door/"):
+		current = preload("res://scenes/world/woods.tscn").instantiate()
+		if pending=="dungeon":
+			current.set_script(preload("res://scripts/dungeon/room.gd"))
+		elif pending=="grove":
+			current.set_script(preload("res://scripts/world/grove.gd"))
+		else:
+			current.set_script(preload("res://scripts/region/region.gd"))
+	else:
+		current = preload("res://scenes/menus/menu.tscn").instantiate()
+	current.navigate.connect(go)
+	add_child(current)
+	if pending=="dungeon" and prefs.visit is Run:
+		if prefs.visit.progression_id==0:prefs.visit.progression_id = progression.begin_run()
+	current.setup(pending,ROSTER,index,prefs)
+	current.process_mode = PROCESS_MODE_DISABLED
+	if console and console.visible and not console.closing and current is Node2D:
+		console.resume_scene = current
+	refresh_guest()
+	if pending=="dungeon":
+		if prefs.visit is Run:
+			saved_run = prefs.visit.checkpoint
+			save_game()
+	elif current is Node2D:
+		slot_started = true
+		if should_restore_position and world_position is Vector2:
+			current.player.position = world_position
+			current.player.get_node("Camera").reset_smoothing()
+			current.player.get_node("Camera").force_update_scroll()
+		should_restore_position = false
+		world_scene = pending
+		world_hero = Codec.Progress.Data.HEROES[index]
+		world_position = current.player.position
+		prefs.visit = null
+		save_game()
+	else:
+		prefs.visit = null
+	move_child(current,0)
+
+func reveal_screen():
+	if not current:return
+	if console and console.visible and not console.closing and current is Node2D:return
+	current.process_mode = PROCESS_MODE_INHERIT
+
+func refresh_guest():
+	if not current is Node2D:return
+	current.player.get_node("Actor").mastered = progression.rank(Codec.Progress.Data.HEROES[index])==5
+	current.player.get_node("Actor").queue_redraw()
+	var fighter = current.player.fighter
+	if fighter:
+		fighter.refresh_permanent()
+		if current.dungeon and prefs.visit is Run and not prefs.visit.checkpoint.is_empty():
+			var stats: Dictionary = prefs.visit.checkpoint.stats
+			stats.hp = mini(stats.hp,fighter.health.maximum)
+	else:current.player.peaceful_speed = progression.speed_for(progression.Data.HEROES[index])
+
+func switch_guest(id: String,force := false) -> bool:
+	var next := Codec.Progress.Data.HEROES.find(id)
+	if next<0 or not progression.unlocked_heroes.has(id) or not current is Node2D or current.dungeon or $Wipe.busy:return false
+	if not force and not journal.allowed() and not journal.visible:return false
+	if pending=="title" or (console and console.closing):return false
+	if next==index:return true
+	var player = current.player
+	if player.shallow:return false
+	var actor: Node2D = player.get_node("Actor")
+	var fighter = player.fighter
+	index = next
+	current.index = next
+	world_hero = id
+	player.setup(ROSTER[next])
+	if fighter:
+		var hp: int = fighter.health.hp
+		fighter.hero_id = id
+		fighter.kit = player.profile.kit
+		fighter.radius = player.profile.radius
+		fighter.move = {}
+		fighter.combo = 0
+		fighter.engaged_time = 0
+		fighter.charge = 0
+		fighter.field.effects.clear()
+		fighter.field.allies.clear()
+		fighter.field.statuses.clear()
+		fighter.refresh_permanent()
+		fighter.health.hp = mini(hp,fighter.health.maximum)
+	refresh_guest()
+	actor.modulate = Color(.82,.74,.64,.32)
+	actor.scale = Vector2(.81,1.16)
+	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.tween_property(actor,"scale",Vector2.ONE,.29).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(actor,"modulate",Color.WHITE,.26)
+	request_save()
+	return true
+
+func request_save():
+	dirty = true
+
+func update_safe_position():
+	if not current is Node2D or current.dungeon or current.departing or current.defeat>0:return
+	if current.indoors or current.training or (not current.wild and not current.player.shallow):
+		world_position = current.player.position
+
+func save_game() -> bool:
+	if prefs.has("dev") or active_slot<0 or not slot_started:return true
+	var data := {"hero":world_hero,"scene":world_scene,"playtime":playtime,
+		"progress":Codec.snapshot(progression),"memory":Codec.memory_data(prefs.memory),"run":saved_run}
+	if world_position is Vector2:data.position = world_position
+	var result := store.write(active_slot,data)
+	if result!=OK:
+		if save_status.is_empty():
+			push_warning("Save slot %d: %s" % [active_slot+1,error_string(result)])
+			progression.toast("Could not save. Try again.")
+		save_status = "Could not save. Try again."
+		return false
+	dirty = false
+	autosave = 20.0
+	save_status = ""
+	return true
+
+func list_slots():
+	slot_rows.clear()
+	for slot in Slots.COUNT:slot_rows.append(store.read(slot))
+
+func open_slot(slot: int):
+	var entry: Dictionary = store.read(slot)
+	if entry.status in ["damaged","newer"]:return
+	prefs.erase("dev")
+	progression = Codec.Progress.new()
+	progression.changed.connect(request_save)
+	prefs.progression = progression
+	prefs.memory = Memory.new()
+	prefs.visit = null
+	var atlas = get_node("Maps/Atlas")
+	atlas.fog = null
+	atlas.expanded = false
+	atlas.phase = 0.0
+	journal.recent = ""
+	journal.notice_seconds = 0.0
+	active_slot = slot
+	slot_started = entry.status!="empty"
+	world_scene = "woods"
+	world_hero = "nobody"
+	world_position = null
+	should_restore_position = false
+	playtime = 0.0
+	saved_run = {}
+	dirty = false
+	autosave = 20.0
+	save_status = ""
+	if entry.status=="empty":
+		go("pick",0)
+		return
+	var data: Dictionary = entry.data
+	Codec.apply_progress(progression,data.progress)
+	Codec.apply_memory(prefs.memory,data.memory)
+	playtime = data.playtime
+	world_hero = data.hero if data.hero in Codec.Progress.Data.HEROES and progression.unlocked_heroes.has(data.hero) else "nobody"
+	world_scene = data.scene if Codec.scene_known(data.scene) else "woods"
+	world_position = data.get("position") if world_scene==data.scene else null
+	if world_hero!=data.hero:world_position = null
+	saved_run = data.get("run",{})
+	if entry.status=="recovered":progression.toast("Recovered the previous save")
+	if saved_run.is_empty():continue_world()
+	else:go("suspended",Codec.Progress.Data.HEROES.find(world_hero))
+
+func continue_world():
+	should_restore_position = true
+	go(world_scene,Codec.Progress.Data.HEROES.find(world_hero))
+
+func resume_run():
+	if not Codec.playable_run(saved_run):return
+	prefs.visit = Run.from_checkpoint(saved_run)
+	go("dungeon",prefs.visit.character)
+
+func suspend_run() -> bool:
+	return not saved_run.is_empty() and save_game()
+
+func settled_run():
+	saved_run = {}
+	world_scene = "door/inn"
+	world_hero = Codec.Progress.Data.HEROES[index]
+	world_position = null
+	save_game()
+
+func quit_game():
+	update_safe_position()
+	if not save_game():
+		progression.toast(save_status)
+		return
+	get_tree().quit()
+
+func _notification(what):
+	if what==NOTIFICATION_WM_CLOSE_REQUEST:quit_game()
+
+func _process(dt):
+	if active_slot>=0 and current is Node2D and not $Wipe.busy and current.process_mode!=Node.PROCESS_MODE_DISABLED:
+		playtime += dt
+		autosave -= dt
+		if dirty or autosave<=0:
+			update_safe_position()
+			if not save_game():
+				dirty = false
+				autosave = 5.0
+	var visiting = pending=="dungeon" and prefs.visit!=null
+	underground.mix(visiting and prefs.visit.states.get(prefs.visit.current)=="active",visiting and prefs.visit.current=="gate",dt,visiting and prefs.visit.current=="garden" and prefs.visit.outcome=="")
+
+func begin_development() -> bool:
+	if not OS.is_debug_build():return false
+	if prefs.has("dev"):return true
+	if journal.visible or get_node("Maps/Atlas").expanded:return false
+	update_safe_position()
+	if not save_game():return false
+	active_slot = -1
+	slot_started = false
+	progression = Codec.Progress.new()
+	progression.changed.connect(request_save)
+	prefs.progression = progression
+	prefs.memory = Memory.new()
+	prefs.visit = null
+	prefs.dev = {}
+	saved_run = {}
+	world_position = null
+	should_restore_position = false
+	playtime = 0
+	go("grove",0)
+	return true
+
+func _input(event):
+	if console and event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_QUOTELEFT:
+		console.toggle()
+		get_viewport().set_input_as_handled()
+		return
+	if console and console.visible:return
+	if event.is_action_pressed("progression") and journal.allowed():
+		journal.open(false)
+		get_viewport().set_input_as_handled()
+	if event.is_action_pressed("fullscreen"):
+		var full := DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+

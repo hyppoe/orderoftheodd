@@ -1,0 +1,50 @@
+[
+  {
+    "folder": "vampy",
+    "name": "forest_dialogue",
+    "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4287040/a19b82f1071038a293aa3626ed4a95966033999c/ss_a19b82f1071038a293aa3626ed4a95966033999c.1920x1080.jpg?t=1776194985",
+    "purpose": "Dialogue border, name, lettering, advance icon, muted terrain."
+  },
+  {
+    "folder": "vampy",
+    "name": "village",
+    "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4287040/a29b9631c56aa2cf93061014ce4d24d780d7cd45/ss_a29b9631c56aa2cf93061014ce4d24d780d7cd45.1920x1080.jpg?t=1776194985",
+    "purpose": "Character proportions, irregular outlines and shadows."
+  },
+  {
+    "folder": "vampy",
+    "name": "pumpkin_patch",
+    "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4287040/6a7a6b5cb373eb2ab8e4a04f642a1f880d79023b/ss_6a7a6b5cb373eb2ab8e4a04f642a1f880d79023b.1920x1080.jpg?t=1769388207",
+    "purpose": "Props, ground textures and palette."
+  },
+  {
+    "folder": "cult_of_the_lamb",
+    "name": "forest_combat",
+    "url": "https://cdn.cloudflare.steamstatic.com/steam/apps/1313140/ss_5aef64a6c04e9954d6aca7232726a62f60e7736c.jpg",
+    "purpose": "Arena framing and attack readability, not UI style."
+  },
+  {
+    "folder": "cult_of_the_lamb",
+    "name": "clearing",
+    "url": "https://img.championat.com/i/t/h/1661341421689594414.jpg",
+    "purpose": "Environmental density and warm/dark contrast."
+  },
+  {
+    "folder": "nobody_saves_the_world",
+    "name": "unlock_tree",
+    "url": "https://assets.gamepur.com/wp-content/uploads/2022/01/12113827/Nobody-Saves-the-World-unlocking.jpg",
+    "purpose": "Branching unlocks and rank indicators, not art."
+  },
+  {
+    "folder": "nobody_saves_the_world",
+    "name": "dungeon_entrance",
+    "url": "https://images.nintendolife.com/screenshots/121920/large.jpg",
+    "purpose": "Dungeon entrance and progression information."
+  },
+  {
+    "folder": "nobody_saves_the_world",
+    "name": "rank_tree",
+    "url": "https://images.pushsquare.com/screenshots/121944/large.jpg",
+    "purpose": "Character ranks and progression links."
+  }
+]

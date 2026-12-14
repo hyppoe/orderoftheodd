@@ -1,0 +1,53 @@
+extends Node2D
+var source
+var attack: Dictionary
+var dir: Vector2
+var distance := 0.0
+var wet: bool
+func setup(f,definition):
+	source = f
+	attack = definition
+	dir = f.aim
+	global_position = f.global_position
+	wet = f.hero
+	z_index = 3
+
+func _physics_process(dt):
+	if not is_instance_valid(source):
+		queue_free()
+		return
+	var step: float = dt*attack.drive
+	var dest := position+dir*step
+	distance += step
+	if source.blocked(position,dest) or distance>=attack.reach:
+		pop()
+		return
+	position = dest
+	if not wet:
+		var field = source.arena.player.fighter.field
+		if field and field.harm_allies(position,9,attack.damage,source):
+			pop()
+			return
+	for target in source.arena.fighters:
+		if target.hero!=wet and target.health.hp>0 and target.global_position.distance_to(position)<target.radius+8:
+			source.strike(target,attack,dir)
+			pop()
+			return
+	queue_redraw()
+
+func pop():
+	source.arena.spark(position-Vector2(0,16),dir,wet)
+	if wet:source.arena.audio.play_cue("burst")
+	queue_free()
+
+func _draw():
+	draw_set_transform(position*0,0,Vector2(1,.34))
+	draw_circle(Vector2.ZERO,9,Color("39212a71"))
+	var wobble := sin(distance*.13)*.12
+	draw_set_transform(Vector2(0,-16),dir.angle(),Vector2(1.1+wobble,.95-wobble))
+	var c := Color("7ed7cd") if wet else Color("ed7842")
+	for i in 3:
+		var p := Vector2(-i*10,2*sin(i+distance*.1))
+		draw_circle(p,10-i*4,Color("37212a"))
+		draw_circle(p,8-i*4,c)
+	draw_circle(Vector2(1,-3),3,Color("fff1b4"))

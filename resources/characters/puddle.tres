@@ -1,0 +1,13 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/puddle.png" id="2"]
+[ext_resource type="Resource" path="res://resources/combat/puddle.tres" id="3"]
+[resource]
+script = ExtResource("1")
+title = "The Puddle"
+description = "Something wet that learned how to stand."
+sheet = ExtResource("2")
+liquid = true
+sprint = 209.0
+pitch = 1.37
+kit = ExtResource("3")

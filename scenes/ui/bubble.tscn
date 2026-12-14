@@ -1,0 +1,8 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/dialogue/bubble.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/audio/voice.gd" id="2"]
+[node name="Bubble" type="Control"]
+script = ExtResource("1")
+visible = false
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+script = ExtResource("2")

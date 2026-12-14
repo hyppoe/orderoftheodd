@@ -1,0 +1,16 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/movement/player.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/characters/actor.tscn" id="2"]
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1")
+motion_mode = 1
+collision_mask = 2
+[node name="Feet" type="CollisionShape2D" parent="."]
+[node name="Actor" parent="." instance=ExtResource("2")]
+[node name="Camera" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 9.0
+limit_left = 0
+limit_top = 0
+limit_right = 1120
+limit_bottom = 720

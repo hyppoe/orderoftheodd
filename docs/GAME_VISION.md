@@ -1,0 +1,16 @@
+# Broader game vision
+Original single-player action-adventure roguelite set in a world of forgotten objects, creatures and ideas. Charming humor, mystery and emotional storytelling conceal deep interconnected lore. The Nobody starts with no memories; other playable characters are independent inhabitants, not transformations.
+
+Core loop: explore → enter dungeon → fight → choose randomized upgrades → strange encounters → boss → return home → permanent unlocks → harder dungeon. Variable runs typically 8–15 minutes; death loses temporary upgrades but retains discoveries, stars, completed challenges and lore. Branching randomized combat rooms plus handcrafted story/puzzle/secret areas. Primarily choose one of three upgrades; also merchants, physical finds, cursed items and synergies. Limited permanent stat boosts. Proposed 60–100 final items, 10–15 initial.
+
+Roster 8–15, roughly 12 proposed. Nobody simplest Tier A; most Tier B; a few advanced Tier C; Hyppoe final unlock and highest skill ceiling, a tiny wizardly tadpole with proposed spell weaving. Puddle confirmed concept. Matchstick, Brick, Ghost, Scissors and Broken Clock are provisional. Size and abilities unlock cracks, boulders, barriers and other puzzles. Proposed free exploration switching, up to three dungeon characters and combat switch cooldown; not finalized.
+
+Branching overworld with clear main objectives, optional clues and unmarked deep secrets. Stars as permanent milestones, hybrid branching unlocks through stars, quests, puzzles, rescues and discoveries. Achievement mechanics inspired by Nobody Saves the World, exact rules TBD. Proposed regions: Discarded Woods, Abandoned Household, Broken Carnival, Unfinished City, The Below. Village (working name Nowhere) evolves with NPCs, homes, shops, restoration and light customization; no mandatory farming/hunger chores.
+
+Deep lore: private coherent timeline, conflicting memories, ancient civilizations, fictional alphabet, character histories, multilayer puzzles. Optional CTF-style steganography, spectrograms, metadata, hex, ciphers, binary, magic bytes, archives and acrostics in intentionally distributed puzzle assets. Main story never requires external tools. Proposed multiple endings and post-story exploration.
+
+First boss proposed: The Gardener, living gardening glove continuing a lost purpose. Final main-story boss confirmed: messy raccoon with junk on head and supernatural watch. Proposed names The Collector / The Last Second; powers include time rewind, freezes, echoes and arena reconstruction. Proposed lore: attempts to preserve world through repeated rewinds corrupt memories. Hyppoe and watch origin connect deeper ending. Exact history not finalized.
+
+Audio: original Animal Crossing-style gibberish confirmed; character-specific samples with pitch/timing/emotion. Handmade soundtrack, recurring motifs, hidden audio clues, dynamic combat and ticking/reversed boss music proposed.
+
+Initial vertical slice: title, custom lettering, four playable characters (initial two are Nobody/Puddle; remaining two TBD), village, one region, one dungeon, 3–4 enemies, first boss, 10–15 upgrades, puzzles, unlock tree, lore, saves and audio. Roughly 42 prompts proposed; roadmap must adapt to quality. Hyppoe and raccoon later.

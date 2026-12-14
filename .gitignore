@@ -1,0 +1,17 @@
+.godot/
+.import/
+*.tmp
+__pycache__/
+*.log
+.env
+.env.*
+*.avi
+.DS_Store
+Thumbs.db
+
+# External reference artwork
+references/cult_of_the_lamb/*.jpg
+references/nobody_saves_the_world/*.jpg
+references/vampy/*.jpg
+references/vampy/*.png
+references/vampy/*.webp
