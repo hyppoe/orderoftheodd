@@ -27,6 +27,9 @@ func _input(event):
 func fight(dt,axis):
 	fighter.tick(dt)
 	if fighter.health.hp<=0 or locked or (peaceful and fighter.hero_id!="mole"):return
+	if fighter.hero_id=="hyppoe" and fighter.field:
+		if Input.is_action_just_pressed("rune"):fighter.field.cycle()
+		if Input.is_action_just_pressed("rune_back"):fighter.field.cycle(-1)
 	for action in ["basic","primary","secondary","third","dodge","ultimate"]:
 		if Input.is_action_just_pressed(action):
 			# Mole may still tunnel in peaceful places.

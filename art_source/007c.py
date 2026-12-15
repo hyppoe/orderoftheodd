@@ -69,15 +69,29 @@ def pigeon(state, f, blink=False):
                 (0, 0))
     bob = (wave * 3, abs(wave)) if state == 1 else ((5 + wave * 2, 2) if state == 2 else (0, -1 if state == 0 and f == 1 else 0))
     hx, hy = 64 + peck[0] + bob[0], 36 + peck[1] + bob[1]
+    flying = state < 3
+    stroke = 0
+    if flying:
+        # Wing angle: raised, level, driven down, recovering.
+        stroke = [-62, -16, 44, -8][f]
+        lift = [6, 8, 11, 8][f] + (0 if state == 0 else 1) + (1 if state == 2 else 0)
+        lean = (0, 12, 30)[state]
+        open_wing = stroke
+        spread = [1, .9, .75, .55][f]
+        bob = (0, 0)
+        hx, hy = 64 + (0, 2, 6)[state], 36 + [1, -1, -3, 0][f] + (0, 1, 3)[state]
     a, b = base.legs(state, f, 7)
     feet = []
     tucked = lift > 4
     for x, k in ((50, b), (66, a)):
         foot_x, foot_y = x + k * (.4 if tucked else 1), (91 if tucked else 98 - max(0, k) * .4)
+        if flying:
+            k = 0
+            foot_x, foot_y = x - (6, 9, 15)[state] - [0, 1, 3, 1][f], 90 - [0, 1, 2, 1][f] - (0, 0, 3)[state]
         feet += [line(f"M{x} 80 L{x+k*.3} 89 L{foot_x} {foot_y}", INK, 5.4), line(f"M{x} 80 L{x+k*.3} 89 L{foot_x} {foot_y}", "#c8756f", 2.6),
                  line(f"M{foot_x} {foot_y} l9 2 M{foot_x} {foot_y} l6 -3 M{foot_x} {foot_y} l-5 2", INK, 4),
                  line(f"M{foot_x} {foot_y} l9 2 M{foot_x} {foot_y} l6 -3 M{foot_x} {foot_y} l-5 2", "#c8756f", 1.8)]
-    swell = pick(state, f, {2: [3, 8, 4, 7], 3: [4, 14, 12, 3], 5: [2, 10, 8, 2], 6: [3, 12, 16, 4], 9: [6, 12, 2, 8]},
+    swell = pick(state, f, {0: [2, 4, 7, 3], 1: [6, 11, 14, 8], 2: [12, 20, 24, 15], 3: [4, 14, 12, 3], 5: [2, 10, 8, 2], 6: [3, 12, 16, 4], 9: [6, 12, 2, 8]},
                  wave * 2 if state else 0)
     tail = [path(f"M38 72 Q{22-swell} {80} {13-swell} {93-lift*.2} L{26-swell*.5} {89} L{24} {97} L{36} {88} L{40} {93} L47 80Z", GREY_DARK),
             line(f"M38 78 L{20-swell} 90 M40 82 L30 92", NAVY_DARK, 1.6)]
@@ -124,6 +138,9 @@ def pigeon(state, f, blink=False):
     back_wing = group(wing(-1, -open_wing * .8, spread, GREY_DARK), "translate(50 58)")
     front_wing = group(wing(1 if state in (5, 6, 9) and f in (1, 2) else -1, open_wing, spread, GREY_DARK),
                        f"translate({66 if state in (5, 6, 9) and f in (1, 2) else 49} 60)")
+    if flying:
+        back_wing = group(wing(-1, stroke - 14, 1.15, GREY_DARK), "translate(62 52)")
+        front_wing = group(wing(-1, stroke, max(spread, .7), GREY_DARK), "translate(50 58)")
     feathers = []
     if state in (7, 9) or state == 3 and f in (1, 2) or state == 4 and f == 2:
         for i, (x, y) in enumerate([(24, 36), (92, 58), (34, 24)][:3 if state == 7 else 2]):
@@ -131,7 +148,8 @@ def pigeon(state, f, blink=False):
                                   f"translate({x+f*(3 if i % 2 else -3)} {y+f*5}) rotate({i*70+f*35})"))
     parts = tail + [back_wing] + feet + cloak + body + collar + head + [crown, front_wing]
     squash = pick(state, f, {0: [1, 1.02, 1.01, 1], 8: [.82, .9, 1.05, 1], 9: [.8, 1.08, 1.12, .78], 4: [1.02, .98, .93, 1]}, 1)
-    return posed(parts, 56, 100, lean, 2 - squash if squash < 1 else 1, squash, lift) + feathers
+    small = .88
+    return posed(posed(parts, 56, 100, lean, 2 - squash if squash < 1 else 1, squash, lift), 56, 100, sx=small, sy=small) + feathers
 
 
 # ---------------------------------------------------------------- Moth
@@ -171,13 +189,13 @@ def moth(state, f, blink=False):
     eyes = mood(state, f, blink)
     wave = sin(f * pi / 2)
     hover = 8 + pick(state, f, {0: [0, 2, 3, 1], 3: [0, 9, 12, 3], 6: [0, 7, 13, 4], 7: [-2, -3, -2, 0], 8: [-6, -4, 1, 0]},
-                     abs(wave) * (4 if state == 2 else 3))
-    beat = pick(state, f, {0: [1.0, .82, .66, .86], 1: [1.0, .66, .42, .72], 2: [1.05, .5, .28, .7], 3: [.5, 1.1, .2, .9],
+                     [0, 3, 7, 2][f] * (1.3 if state == 2 else 1))
+    beat = pick(state, f, {0: [1.05, .86, .68, .92], 1: [1.15, .84, .56, .94], 2: [1.2, .8, .52, .9], 3: [.5, 1.1, .2, .9],
                            4: [.55, 1.05, 1.15, .9], 5: [.4, 1.1, 1.2, .95], 6: [.35, 1.15, 1.25, 1.0], 7: [.7, .5, .6, .8],
                            8: [.45, .6, .8, .9]}, 1)
-    flare = pick(state, f, {0: [0, -3, -6, -3], 1: [8, -10, -18, -4], 2: [20, 8, -2, 14], 3: [26, -30, 34, 0], 4: [18, -20, -26, -6],
+    flare = pick(state, f, {0: [-6, 2, 14, 0], 1: [-30, -2, 36, 4], 2: [-22, 20, 52, 18], 3: [26, -30, 34, 0], 4: [18, -20, -26, -6],
                             5: [26, -28, -32, -10], 6: [30, -30, -40, -14], 7: [30, 36, 22, 8], 8: [30, 20, 8, 0]}, 0)
-    lean = pick(state, f, {2: [12, 15, 12, 15], 3: [-16, 24, 30, 6], 4: [-10, 9, 12, 2], 7: [-18, -12, -7, -2]}, wave * 2 if state == 1 else 0)
+    lean = pick(state, f, {2: [24, 29, 26, 31], 3: [-16, 24, 30, 6], 4: [-10, 9, 12, 2], 7: [-18, -12, -7, -2]}, wave * 2 if state == 1 else 0)
     swing = pick(state, f, {1: [-10, 4, 14, -2], 2: [22, 30, 24, 32], 3: [-20, 40, 32, 6], 4: [-30, 14, 26, 8], 5: [-12, -46, -58, -18],
                             6: [0, -20, 24, 0], 7: [34, -24, 14, -6], 8: [-12, 8, -4, 0]}, wave * 5)
     droop = pick(state, f, {7: [32, 26, 14, 4], 8: [28, 16, 4, 0], 4: [-6, -14, -18, -4], 5: [-10, -18, -16, -6], 6: [-4, -22, -26, -8],
@@ -210,7 +228,7 @@ def moth(state, f, blink=False):
             x, y = 56 + cos(i * 2.4 + f) * (22 + f * 8), 52 + sin(i * 2.4 + f) * (17 + f * 6)
             motes.append(path(f"M{x:.0f} {y-3:.0f} L{x+2:.0f} {y:.0f} L{x:.0f} {y+3:.0f} L{x-2:.0f} {y:.0f}Z", "#f6dd97", 1))
     parts = wings + legs + abdomen + fur + face + antennae + held
-    return posed(posed(parts, 56, 100, lean, lift=hover), 56, 100, sx=.89, sy=.89) + motes
+    return posed(posed(parts, 56, 100, lean, lift=hover), 56, 100, sx=.83, sy=.83) + motes
 
 
 # ---------------------------------------------------------------- Mermaid
@@ -400,10 +418,13 @@ def effects():
 
 HEROES = (("pigeon", pigeon, 10), ("moth", moth, 9), ("mermaid", mermaid, 9), ("ghost", ghost, 10))
 
+# (scale, dx) for rows that need it; see contain() in 007b.
+FIT = {"moth": {2: (1.0, -7.0), 3: (1.0, -6.0), 6: (0.971, 0)}, "pigeon": {2: (1.0, -6.0), 3: (0.961, 0)}}
+
 if __name__ == "__main__":
     for hero, draw, rows in HEROES:
         frames = [draw(state, f, state == 0 and f == 3) for state in range(rows) for f in range(4)]
-        sheet("order_" + hero, frames, 112, 112)
+        sheet("order_" + hero, base.contain(frames, FIT.get(hero, {})), 112, 112)
         svg(f"order_{hero}_portrait", 108, 108, group(draw(0, 0), "translate(-2 4)"))
     effects()
     print("007C art written")

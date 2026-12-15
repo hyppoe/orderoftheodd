@@ -11,7 +11,7 @@ var foe
 
 func mastery_model():
 	var model := State.new()
-	check(Data.ROSTER_TREE.size()==17 and Data.HEROES.size()==14,"17 nodes, fourteen live guests")
+	check(Data.ROSTER_TREE.size()==17 and Data.HEROES.size()==17,"17 nodes, all live guests")
 	check(model.node_state("nobody")=="Unlocked" and model.node_state("puddle")=="Locked","new-profile roster")
 	check(not model.unlock("clown"),"branch prerequisite enforced")
 	for row in Data.CHALLENGES.nobody:
@@ -35,7 +35,7 @@ func mastery_model():
 					for i in row[2]+1:model.event(id,row[1])
 		check(model.rank(id)==5,"S reachable through achievements "+id)
 	check(model.node_state("magician")=="Available","Clown B opens magician")
-	check(model.node_state("dj")=="Not Implemented" and not model.unlock("dj",true),"placeholder cannot be forced playable")
+	check(model.node_state("frog")=="Not Implemented" and not model.unlock("frog",true),"unknown guests cannot be forced playable")
 	check(model.node_state("brick")=="Available" and model.node_state("toaster")=="Available","authored routes open")
 	check(model.scraps>=money and model.mp.nobody>=1000,"mastery never spends currency")
 	var previous: int = model.mp.rat
@@ -65,7 +65,7 @@ func mastery_model():
 
 func book_capture():
 	await tap(KEY_P,19)
-	check(game.journal.visible and game.journal.CHART.size.x>500,"The Odd opens")
+	check(game.journal.visible and game.journal.CHART.size.x>400,"The Odd opens")
 	check(game.journal.buttons.size()>=16,"whole tree is drawn")
 	await shot(OUT+"tree")
 	await tap(KEY_RIGHT,9)
@@ -282,7 +282,7 @@ func developer_checks():
 		"/nocooldown","/heal","/spawn grub","/killall","/difficulty severe","/speed 2.4","/hitboxes"]:
 		check(not c.execute(command).is_empty(),"developer feedback "+command)
 	check(game.progression.scraps==78 and game.progression.stars.size()==3 and game.current.player.fighter.health.god,"temporary grants and god mode")
-	check(c.execute("/unlock dj").begins_with("Choose") and c.execute("/spawn frog").begins_with("Supported"),"invalid dev requests safe")
+	check(c.execute("/unlock frog").begins_with("Choose") and c.execute("/spawn frog").begins_with("Supported"),"invalid dev requests safe")
 	await shot(OUT+"console")
 	c.submit("/character magician")
 	await frames(23)

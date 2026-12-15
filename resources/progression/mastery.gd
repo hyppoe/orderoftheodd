@@ -236,6 +236,47 @@ const OWN = {
 		["ghost.wail","hit.fright_wail",30,3,"Shriek at foes {n} times",60],
 		["ghost.poltergeist","possess",30,4,"Possess {n} more tired foes",100,"ghost.possess"],
 		["ghost.phantom","phase",90,4,"Phase through {n} more foes",100,"ghost.phase"]
+	],
+	"dj":[
+		["dj.beat","beat",15,0,"Act on the beat {n} times",15],
+		["dj.drop","hit.bass_drop",8,0,"Catch {n} foes in a Bass Drop",15],
+		["dj.pane","resonate",1,0,"Shatter the brittle pane",15],
+		["dj.skip","skip",5,1,"Beat Skip {n} times",30],
+		["dj.vinyl","hit.vinyl_shot",18,1,"Hit {n} foes with Vinyl Shot",30],
+		["dj.loop","loop",4,2,"Complete {n} loops",40],
+		["dj.banger","cast.absolute_banger",3,2,"Drop 3 Absolute Bangers",40],
+		["dj.groove","groove_max",6,2,"Reach full groove {n} times",45],
+		["dj.replay","replay_hit",20,3,"Have the loop land {n} hits",60],
+		["dj.tempo","beat",90,3,"Act on the beat {n} more times",70,"dj.beat"],
+		["dj.headline","groove_max",30,4,"Reach full groove {n} more times",100,"dj.groove"],
+		["dj.encore","banger_hit",40,4,"Hit foes {n} times with the Banger",100]
+	],
+	"necromancer":[
+		["necro.soul","soul",8,0,"Collect {n} souls",15],
+		["necro.raise","raise",4,0,"Raise {n} fallen foes",15],
+		["necro.listen","commune",1,0,"Lay the forgotten soul to rest",15],
+		["necro.risen","risen_hit",30,1,"Have the raised land {n} hits",30],
+		["necro.sacrifice","sacrifice",6,1,"Sacrifice {n} servants",30],
+		["necro.army","cast.dead_remember",3,2,"Call 3 armies of the fallen",40],
+		["necro.blast","sacrifice_hit",15,2,"Catch {n} foes in a sacrifice",45],
+		["necro.host","raise",30,3,"Raise {n} more foes",60,"necro.raise"],
+		["necro.wisp","wisp_hit",20,3,"Strike {n} times with released wisps",60],
+		["necro.harvest","soul",60,4,"Collect {n} more souls",100,"necro.soul"],
+		["necro.legion","risen_hit",200,4,"Have the raised land {n} more hits",100,"necro.risen"]
+	],
+	"hyppoe":[
+		["hyppoe.rune","rune",15,0,"Store {n} runes",15],
+		["hyppoe.spell","spell",6,0,"Cast {n} combined spells",15],
+		["hyppoe.anomaly","study",1,0,"Probe the folded space",15],
+		["hyppoe.notes","discover",5,1,"Record {n} spells in the spellbook",30],
+		["hyppoe.vary","variety",8,1,"Cast a different spell {n} times",30],
+		["hyppoe.strike","spell_hit",40,2,"Hit foes {n} times with spells",40],
+		["hyppoe.book","discover",5,2,"Record {n} more spells",45,"hyppoe.notes"],
+		["hyppoe.impossible","cast.impossible_spell",3,2,"Attempt 3 Impossible Spells",40],
+		["hyppoe.triple","triple",8,3,"Cast {n} three-rune spells",60],
+		["hyppoe.storm","spell_hit",150,3,"Hit foes {n} more times with spells",70,"hyppoe.strike"],
+		["hyppoe.scholar","discover",5,4,"Record {n} further spells",100,"hyppoe.book"],
+		["hyppoe.sage","triple",25,4,"Cast {n} more three-rune spells",100,"hyppoe.triple"]
 	]
 }
 
@@ -255,6 +296,9 @@ const PACE = {
 	"moth":[1.80,1.60,1.50,2.00,1.00],
 	"mermaid":[1.80,1.60,1.50,2.00,1.00],
 	"ghost":[1.80,1.60,1.50,2.00,1.00],
+	"dj":[1.80,1.60,1.70,3.00,1.70],
+	"necromancer":[1.80,1.60,1.30,2.00,1.00],
+	"hyppoe":[1.80,1.60,1.60,3.20,1.90],
 	"zombie":[2.87,1.43,2.00,2.20,0.60]
 }
 
@@ -263,7 +307,8 @@ static func lesson_row(hero: String, id: String, base: Array) -> Array:
 	row[0] = id
 	# Only lessons that spell their count as {n} are paced.
 	if "{n}" in row[4]:
-		var scaled: float = row[2]*PACE[hero][row[3]]
+		var pace: float = 1.0 if row[1]=="discover" else PACE[hero][row[3]]
+		var scaled: float = row[2]*pace
 		var grain := 1 if scaled<20 else (5 if scaled<100 else 10)
 		row[2] = maxi(1,roundi(scaled/grain)*grain)
 		row[4] = row[4].replace("{n}",str(row[2]))

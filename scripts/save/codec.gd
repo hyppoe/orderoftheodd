@@ -3,7 +3,7 @@ const Progress = preload("res://scripts/progression/state.gd")
 const Places = preload("res://scripts/region/places.gd")
 const Run = preload("res://scripts/dungeon/run.gd")
 const FIELDS = {
-	"stars":true,"facts":true,"claims":true,"completed":true,"tier_clears":true,"keepsakes":true,"unlocked_heroes":true,
+	"stars":true,"facts":true,"claims":true,"completed":true,"tier_clears":true,"keepsakes":true,"unlocked_heroes":true,"spellbook":true,
 	"counters":false,"mp":false,"globals":false,"abilities":false,"selected":false,"accomplishments":false
 }
 
@@ -145,6 +145,10 @@ static func valid_run(data: Variant,progress: Dictionary) -> bool:
 		if not stable_id(key) or not number(stats.cd[key],120):return false
 	if not number(stats.get("heat",0.0),100) or not number(stats.get("charge",0.0),100) or not number(stats.get("rally",0.0),6):return false
 	if stats.has("kit_rng") and not stats.kit_rng is int:return false
+	var souls = stats.get("souls",0)
+	if not souls is int or souls<0 or souls>10:return false
+	var fallen = stats.get("fallen",[])
+	if not fallen is Array or fallen.size()>12 or fallen.any(func(kind):return kind not in ["grub","spore","stump"]):return false
 	var summons = stats.get("summons",[])
 	if not summons is Array or summons.size()>8:return false
 	var giants := 0

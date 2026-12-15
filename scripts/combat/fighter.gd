@@ -1,7 +1,7 @@
 extends Node2D
 const Moves = preload("res://resources/combat/moves.gd")
 const Order = preload("res://resources/characters/order.gd")
-const Field = preload("res://scripts/combat/spectral_field.gd")
+const Field = preload("res://scripts/combat/odd_field.gd")
 # Surprise Excavation: tumble in, travel below, bulge, erupt, shake off.
 const DIG = {"enter":.50,"under":2.35,"bulge":.22}
 var field
@@ -119,6 +119,7 @@ func start(id: String, direction: Vector2) -> bool:
 	var free: bool = hero and arena.prefs.get("dev",{}).get("nocooldown",false)
 	if id.is_empty() or not move.is_empty() or stun>0 or (not free and cooldown.get(id,0)>0) or health.hp<=0:return false
 	if id=="possession" and not field.possession_target():return false
+	if hero and not field.can_start(id):return false
 	if Order.ULTIMATES.has(id):
 		if ultimate_id()!=id or charge<Order.CHARGE.maximum:return false
 		charge = 0.0
@@ -152,6 +153,9 @@ func start(id: String, direction: Vector2) -> bool:
 		dodge_reported = false
 		health.immunity = maxf(health.immunity,move.live+move.wind)
 		if id==kit.evade and field:field.stepped(id,aim)
+	if hero and field:
+		field.started(move)
+		if id=="beat_skip":field.beat_skip(move)
 	if id=="surprise_excavation":
 		dodge_reported = false
 		if field:field.soil().toss(global_position,6,50)
@@ -214,7 +218,11 @@ func tick(dt: float):
 	if not fired:
 		fired = true
 		arena.audio.play_cue(move.id)
-		if hero and move.id=="vanishing_act":
+		if hero and move.id=="blink":
+			var from := global_position
+			get_parent().move_and_collide(aim*move.reach)
+			field.blinked(from)
+		elif hero and move.id=="vanishing_act":
 			var body = get_parent()
 			field.ground("smoke",global_position,{},29,.38)
 			body.move_and_collide(aim*move.reach)
@@ -287,7 +295,7 @@ func strike(target,attack,dir: Vector2) -> bool:
 	var tuned: Dictionary = curios.prepare(self,target,attack) if curios and primary else attack
 	var amount: int = target.curios.incoming(tuned.damage) if target.curios else tuned.damage
 	if not hero and weak>0 and amount>1:amount -= 1
-	if hero and not target.health.practice:amount = field.damage_for(target,{"damage":amount,"source_kind":mode})
+	if hero and not target.health.practice:amount = field.damage_for(target,{"damage":amount,"source_kind":mode,"id":attack.id,"beat":attack.get("beat",false)})
 	if target.progression and target.progression.owned("guard")>=2 and amount>=2 and target.guard_time<=0:
 		amount -= 1
 		target.guard_time = 3.0
@@ -333,7 +341,7 @@ func motion(desired: Vector2) -> Vector2:
 	var control := .79 if hero else 0.0
 	if hero and passive("lightweight"):control = .97
 	if dodging() or move.id=="bash":control = .12
-	if move.id=="vanishing_act":control = .55
+	if move.id in ["vanishing_act","blink"]:control = .55
 	return desired*control+drive+push
 
 func active_slots() -> Array:
@@ -415,7 +423,8 @@ func gain_charge(source: String):
 	var signature := {"rat":["poison"],"clown":["trick"],"mole":["ambush"],
 		"magician":["summon"],"puddle":["fluid","dodge"],
 		"toaster":["heat"],"brick":["stagger"],"turtle":["absorb"],"zombie":["drain"],
-		"pigeon":["aerial"],"moth":["light"],"mermaid":["charm"],"ghost":["phase"]}
+		"pigeon":["aerial"],"moth":["light"],"mermaid":["charm"],"ghost":["phase"],
+		"dj":["beat"],"necromancer":["soul"],"hyppoe":["spell"]}
 	var value := 0.0
 	if hero_id=="toaster" and source=="hit" and field.heat>=Order.HEAT.hot:source = "heat"
 	if source in ["hit","kill"]:value = Order.CHARGE[source]

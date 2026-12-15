@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/order_hyppoe.svg" id="2"]
+[ext_resource type="Resource" path="res://resources/combat/hyppoe.tres" id="3"]
+[resource]
+script = ExtResource("1")
+title = "Hyppoe"
+description = "A small frog with a large hat and larger questions."
+sheet = ExtResource("2")
+illustrated = true
+walk = 88.0
+sprint = 168.0
+radius = 11.0
+pivot = Vector2(0, -21)
+kit = ExtResource("3")
+rows = 9

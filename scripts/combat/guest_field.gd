@@ -66,7 +66,7 @@ func vent():
 func cast(attack: Dictionary) -> bool:
 	stoke(attack)
 	var effect: String = Data.EFFECTS.get(attack.id,"")
-	var origin: Vector2 = owner_f.global_position
+	var origin := here()
 	var aim: Vector2 = owner_f.aim
 	match effect:
 		"toast":

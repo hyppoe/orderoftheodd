@@ -16,7 +16,10 @@ const SITES = {
 	"pigeon":{"at":Vector2(745,312),"exit":Vector2(745,258),"key":"order.perch"},
 	"moth":{"at":Vector2(618,474),"key":"order.markings"},
 	"mermaid":{"at":Vector2(355,312),"key":"order.sluice"},
-	"ghost":{"at":Vector2(472,378),"exit":Vector2(536,378),"key":"order.veil"}
+	"ghost":{"at":Vector2(472,378),"exit":Vector2(536,378),"key":"order.veil"},
+	"dj":{"at":Vector2(566,522),"key":"order.pane"},
+	"necromancer":{"at":Vector2(152,428),"key":"order.soul"},
+	"hyppoe":{"at":Vector2(704,356),"key":"order.anomaly"}
 }
 var room
 var effect := 0.0
@@ -119,6 +122,27 @@ func draw_keepsake(key: String, at: Vector2, found: bool):
 			rough([Vector2(-14,5),Vector2(-15,-22),Vector2(-6,-34),Vector2(7,-34),Vector2(15,-23),Vector2(15,5),Vector2(8,5),Vector2(8,-20),Vector2(0,-27),Vector2(-7,-20),Vector2(-7,5)],at,Color("8d8595"))
 			var veil := Color(.73,.84,.78,.25 if found else .72)
 			draw_colored_polygon(PackedVector2Array([at+Vector2(-7,4),at+Vector2(-7,-19),at+Vector2(0,-26),at+Vector2(8,-19),at+Vector2(8,4),at+Vector2(3,0),at+Vector2(-2,5)]),veil)
+		"dj":
+			rough([Vector2(-17,5),Vector2(-17,-30),Vector2(-12,-34),Vector2(-11,6)],at,Color("7a5742"))
+			rough([Vector2(12,6),Vector2(12,-33),Vector2(18,-29),Vector2(17,5)],at,Color("7a5742"))
+			if found:
+				for k in [-1,0,1]:rough([Vector2(-3,2),Vector2(1,-7),Vector2(5,3)],at+Vector2(k*7,2+absf(k)*2),Color("b9d9e2"))
+			else:
+				rough([Vector2(-11,3),Vector2(-11,-31),Vector2(12,-30),Vector2(12,4)],at,Color(.73,.86,.9,.72))
+				draw_polyline(PackedVector2Array([at+Vector2(-4,-30),at+Vector2(1,-17),at+Vector2(-3,-9),at+Vector2(5,3)]),Color("f4fbfc"),1.6,true)
+		"necromancer":
+			rough([Vector2(-10,4),Vector2(-14,-10),Vector2(-7,-18),Vector2(7,-18),Vector2(13,-10),Vector2(10,5)],at,Color("8d7466"))
+			rough([Vector2(-9,-18),Vector2(-11,-23),Vector2(10,-23),Vector2(9,-18)],at,Color("6f594f"))
+			draw_polyline(PackedVector2Array([at+Vector2(-6,-9),at+Vector2(0,-6),at+Vector2(6,-10)]),INK,1.8,true)
+			if not found:
+				var drift := sin(Time.get_ticks_msec()*.004)*3
+				draw_texture_rect(preload("res://assets/illustrated/fx_soul0.svg"),Rect2(at+Vector2(-10+drift,-50),Vector2(20,26)),false,Color(1,1,1,.9))
+		"hyppoe":
+			var spin := Time.get_ticks_msec()*.0015
+			if found:
+				for k in 3:Organic.dot(self,at+Vector2.from_angle(spin+k*2.1)*Vector2(13,6)+Vector2(0,-8),2.6,Color("d27bc4"),k)
+			else:
+				draw_texture_rect(preload("res://assets/illustrated/fx_rift.svg"),Rect2(at+Vector2(-17,-46+sin(spin*2)*2),Vector2(34,48)),false)
 
 func _draw():
 	if not room:return
@@ -131,7 +155,7 @@ func _draw():
 		if key=="mole" and not found and (id!="mole" or not room.player.fighter.is_burrowed()):continue
 		# Hidden writing shows itself only to the lantern.
 		if key=="moth" and not found and (id!="moth" or room.player.position.distance_to(at)>90):continue
-		if key in ["toaster","brick","turtle","zombie","pigeon","moth","mermaid","ghost"]:
+		if key in ["toaster","brick","turtle","zombie","pigeon","moth","mermaid","ghost","dj","necromancer","hyppoe"]:
 			draw_keepsake(key,at,found)
 			continue
 		var poly := PackedVector2Array([at+Vector2(-16,3),at+Vector2(-12,-8),at+Vector2(4,-10),at+Vector2(16,-4),at+Vector2(18,4),at+Vector2(4,9),at+Vector2(-12,8)])

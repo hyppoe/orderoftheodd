@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/combat/kit.gd" id="1"]
+[resource]
+script = ExtResource("1")
+hp = 9
+resistance = 1.0
+combo = PackedStringArray("spark_a", "spark_b", "spark_c")
+primary = "elemental_weave"
+evade = "blink"

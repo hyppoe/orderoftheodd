@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/combat/kit.gd" id="1"]
+[resource]
+script = ExtResource("1")
+hp = 11
+resistance = 0.9
+combo = PackedStringArray("soul_a", "soul_b", "soul_c")
+primary = "rise_again"
+evade = "grave_mist"

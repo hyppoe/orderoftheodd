@@ -6,14 +6,13 @@ const GOLD = Color("ecd096")
 const CREAM = Color("f2e6cc")
 const FADED = Color("b3a28f")
 const Motion = preload("res://scripts/transitions/motion.gd")
-const CHART := Rect2(42,86,556,217)
+const CHART := Rect2(32,86,446,232)
+const PANEL := Rect2(486,86,120,232)
+const TreeView = preload("res://scripts/progression/tree_view.gd")
 var stamps := {}
 var portraits := {}
-var pan := Vector2.ZERO
-var pan_goal := Vector2.ZERO
-var zoom := 1.0
-var zoom_goal := 1.0
-var dragging := false
+var view: Control
+var spellbook := false
 var node_id := "nobody"
 var list_page := 0
 var closing := false
@@ -48,6 +47,12 @@ func _ready():
 	scrap_icon = load("res://assets/illustrated/odd_scrap.svg")
 	for id in Accomplishments.ITEMS:
 		stamps[id] = load("res://assets/illustrated/kept_"+id+".svg")
+	view = TreeView.new()
+	view.journal = self
+	view.position = CHART.position
+	view.size = CHART.size
+	view.hide()
+	add_child(view)
 
 func allowed() -> bool:
 	var w = game.current
@@ -73,6 +78,8 @@ func open(shop: bool):
 	choose_slot = -1
 	list_page = 0
 	node_id = Data.HEROES[hero_index]
+	view.zoom_goal = view.DEFAULT
+	view.look_at_node(node_id,true)
 	w.process_mode = Node.PROCESS_MODE_DISABLED
 	show()
 	closing = false
@@ -93,8 +100,7 @@ func close():
 		game.refresh_guest()
 
 func _process(dt):
-	pan = pan.lerp(pan_goal,1.0-exp(-15.0*dt))
-	zoom = lerpf(zoom,zoom_goal,1.0-exp(-15.0*dt))
+	view.visible = visible and tab==0 and not vendor
 	if not visible:
 		var state = game.progression
 		notice_seconds -= dt
@@ -124,7 +130,11 @@ func _input(e):
 			cursor = 0
 			list_page = 0
 	elif e.is_action_pressed("up") or e.is_action_pressed("down"):
-		if not buttons.is_empty():cursor = posmod(cursor+(1 if e.is_action_pressed("down") else -1),buttons.size())
+		if not buttons.is_empty():
+			cursor = posmod(cursor+(1 if e.is_action_pressed("down") else -1),buttons.size())
+			if tab==0 and not vendor and buttons[cursor][1][0]=="node":
+				activate(buttons[cursor][1])
+				view.look_at_node(node_id)
 	elif e.is_action_pressed("confirm") and cursor<buttons.size():activate(buttons[cursor][1])
 	elif e is InputEventKey and e.pressed and e.keycode==KEY_TAB and not vendor:
 		hero_index = posmod(hero_index+1,Data.HEROES.size())
@@ -132,6 +142,7 @@ func _input(e):
 		list_page = 0
 		choose_slot = -1
 		cursor = 0
+		if tab==0:view.look_at_node(node_id)
 	elif e is InputEventMouseMotion or e is InputEventMouseButton:
 		if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT and not vendor and e.position.y<83 and e.position.y>50:
 			tab = clampi(int((e.position.x-44)/111),0,4)
@@ -140,7 +151,7 @@ func _input(e):
 			cursor = 0
 		else:
 			for i in buttons.size():
-				if buttons[i][0].has_point(e.position):
+				if buttons[i][1][0]!="node" and buttons[i][0].has_point(e.position):
 					cursor = i
 					if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:activate(buttons[i][1])
 					break
@@ -160,6 +171,9 @@ func activate(action: Array):
 			if game.switch_guest(node_id):close()
 		"page":
 			list_page = maxi(0,list_page+action[1])
+			cursor = 0
+		"spellbook":
+			spellbook = not spellbook
 			cursor = 0
 		"loadout":
 			if state.unlocked_heroes.has(hero):state.select(hero,(state.selected[hero]+1)%3)
@@ -234,7 +248,7 @@ func _draw():
 			2:ability_rows(s,hero)
 			3:milestones(s)
 			4:accomplishment_rows(s)
-	fit("Right drag   Wheel zoom   C center   Enter select   Esc back" if tab==0 and not vendor else "Arrows select   Tab guest   Wheel or PgUp / PgDn pages   Esc back",Vector2(320,329),542,.73,GOLD)
+	fit("Drag pan   Wheel zoom   C centre   V whole tree   Enter select   Esc back" if tab==0 and not vendor else "Arrows select   Tab guest   Wheel or PgUp / PgDn pages   Esc back",Vector2(320,329),542,.73,GOLD)
 
 func browse(e: InputEvent) -> bool:
 	if e is InputEventMouseButton:
@@ -243,88 +257,115 @@ func browse(e: InputEvent) -> bool:
 				if button[0].has_point(e.position):
 					activate(button[1])
 					return true
-		if not vendor and tab==0 and e.button_index in [MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE]:
-			dragging = e.pressed and CHART.has_point(e.position)
-			return true
+	var charting := tab==0 and not vendor
+	if charting and e is InputEventMouseButton:
+		var local: Vector2 = e.position-CHART.position
+		var inside := CHART.has_point(e.position)
+		if e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT,MOUSE_BUTTON_MIDDLE]:
+			if e.pressed and inside:
+				view.pressed = true
+				view.dragging = e.button_index!=MOUSE_BUTTON_LEFT
+				view.press_at = e.position
+				return true
+			if not e.pressed and view.pressed:
+				# Only a still left click selects: dragging never does.
+				var id: String = view.node_at(local) if inside else ""
+				if e.button_index==MOUSE_BUTTON_LEFT and not view.dragging and not id.is_empty():
+					activate(["node",id])
+					view.look_at_node(id)
+				view.pressed = false
+				view.dragging = false
+				return true
 		if e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
-			var dir := 1 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -1
-			if tab==0 and not vendor:
-				var new_zoom := clampf(zoom_goal+dir*.16,.78,2.25)
-				if CHART.has_point(e.position):
-					pan_goal = (pan_goal+CHART.get_center()-e.position)*new_zoom/zoom_goal-CHART.get_center()+e.position
-				zoom_goal = new_zoom
-			else:
-				list_page = maxi(0,list_page-dir)
-				cursor = 0
+			view.zoom_by(1.16 if e.button_index==MOUSE_BUTTON_WHEEL_UP else 1.0/1.16,local if inside else CHART.size*.5)
 			return true
-	if dragging and e is InputEventMouseMotion:
-		pan_goal = (pan_goal+e.relative).clamp(Vector2(-370,-180),Vector2(370,180))
+	if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+		list_page = maxi(0,list_page-(1 if e.button_index==MOUSE_BUTTON_WHEEL_UP else -1))
+		cursor = 0
 		return true
+	if charting and e is InputEventMouseMotion:
+		view.hover = view.node_at(e.position-CHART.position) if CHART.has_point(e.position) else ""
+		if view.pressed:
+			if not view.dragging and e.position.distance_to(view.press_at)>4.0:
+				view.dragging = true
+				view.drag(e.position-view.press_at)
+			elif view.dragging:view.drag(e.relative)
+			return true
 	if e is InputEventKey and e.pressed and e.keycode in [KEY_PAGEUP,KEY_PAGEDOWN]:
 		list_page = maxi(0,list_page+(1 if e.keycode==KEY_PAGEDOWN else -1))
 		cursor = 0
 		return true
-	if tab==0 and e is InputEventKey and e.pressed and e.keycode==KEY_C:
-		pan_goal = Vector2.ZERO
-		zoom_goal = 1.0
+	if charting and e is InputEventKey and e.pressed and e.keycode==KEY_C:
+		view.zoom_goal = view.DEFAULT
+		view.look_at_node(node_id)
+		return true
+	if charting and e is InputEventKey and e.pressed and e.keycode==KEY_V:
+		view.overview()
 		return true
 	return false
 
-func chart_point(id: String) -> Vector2:
-	var point: Vector2 = Data.ROSTER_TREE[id].at
-	point.y = 99+(point.y-106)*.89
-	return CHART.get_center()+(point-CHART.get_center())*zoom+pan
-
 func tree(s):
-	var clip := PackedVector2Array([CHART.position,Vector2(CHART.end.x,CHART.position.y),CHART.end,Vector2(CHART.position.x,CHART.end.y)])
+	paper(CHART.grow(4),Color("6a5141"),Color("b9956c"))
+	# Nodes come first so the keyboard can walk them; the view draws them.
 	for id in Data.ROSTER_TREE:
-		if id=="hyppoe":continue
-		for parent in Data.ROSTER_TREE[id].ranks:
-			var a := chart_point(parent)
-			var b := chart_point(id)
-			var path := PackedVector2Array([a,a.lerp(b,.46)+Vector2(4,-3),b])
-			for fragment in Geometry2D.intersect_polyline_with_polygon(path,clip):
-				draw_polyline(fragment,Color("a58264"),1.8,true)
-	var convergence := chart_point("hyppoe")
-	for key in ["necromancer","dj","toaster"]:
-		var path := PackedVector2Array([chart_point(key),convergence])
-		for fragment in Geometry2D.intersect_polyline_with_polygon(path,clip):
-			draw_polyline(fragment,Color("867773"),1.4,true)
-	for id in Data.ROSTER_TREE:
-		var at := chart_point(id)
-		var r := Rect2(at-Vector2(44,13)*zoom,Vector2(88,27)*zoom)
-		if not CHART.encloses(r):continue
-		var status: String = s.node_state(id)
-		var selected: bool = node_id==id or cursor==buttons.size()
-		var border := GOLD if selected or s.rank(id)==5 else Color("99836d")
-		var color: Color = {"Unlocked":Color("684f3e"),"Available":Color("716145"),
-			"Locked":Color("4f453e"),"Not Implemented":Color("4d4847")}[status]
-		paper(r,color,border)
+		var r: Rect2 = view.node_rect(id)
+		r.position += CHART.position
 		buttons.append([r,["node",id]])
-		var artwork = portraits.get(id)
-		if artwork:
-			draw_texture_rect(artwork,Rect2(at+Vector2(-43,-13)*zoom,Vector2(31,26)*zoom),false,Color.WHITE if status!="Locked" else Color("ac9e8e"))
-		var shift := 11.0 if artwork else 0.0
-		fit(Data.NAMES[id].trim_prefix("The "),at+Vector2(shift,-4)*zoom,(62 if artwork else 83)*zoom,.74*zoom)
-		if s.rank(id)==5 and id in Data.HEROES:
-			draw_texture_rect(star_icon,Rect2(at+Vector2(35,-12)*zoom,Vector2(8,8)*zoom),false,GOLD)
-		var note: String = Data.RANKS[s.rank(id)]+"  "+status if id in Data.HEROES else "Not Implemented"
-		fit(note,at+Vector2(shift,6)*zoom,(65 if artwork else 83)*zoom,.56*zoom,GOLD if selected else FADED)
-	var requirements := PackedStringArray()
-	var needed: Dictionary = Data.needs(node_id) if node_id!="hyppoe" else {}
-	for id in needed:requirements.append(Data.NAMES[id].trim_prefix("The ")+" "+Data.RANKS[needed[id]])
-	var description := "Requires "+", ".join(requirements) if not requirements.is_empty() else "Starting guest"
-	if node_id=="hyppoe":description = "Requires S rank on all sixteen other guests"
+	paper(PANEL,Color("5b463a"),Color("b9956c"))
+	var mid := PANEL.get_center().x
 	var status: String = s.node_state(node_id)
+	var portrait = portraits.get(node_id)
+	draw_colored_polygon(preload("res://scripts/art/organic.gd").contour(Vector2(mid,124),33,33,7,.04,32),Color("e6cf94") if status!="Locked" else Color("52454a"))
+	if portrait:
+		var box: Vector2 = portrait.get_size()
+		box *= 72.0/maxf(box.x,box.y)
+		draw_texture_rect(portrait,Rect2(Vector2(mid,124)-Vector2(box.x*.5,box.y*.55),box),false,Color.WHITE if status!="Locked" else Color(.3,.25,.3))
+	fit(Data.NAMES[node_id],Vector2(mid,168),110,.92,GOLD)
+	fit(status+("   "+Data.RANKS[s.rank(node_id)] if status=="Unlocked" else ""),Vector2(mid,183),110,.74)
+	var y := 200.0
+	if node_id=="hyppoe":
+		var mastered := 0
+		for id in Data.HEROES:
+			if id!="hyppoe" and s.rank(id)==5:mastered += 1
+		fit("Needs S rank on",Vector2(mid,y),108,.68,FADED)
+		fit("all sixteen others",Vector2(mid,y+13),108,.68,FADED)
+		fit("%d / 16 mastered" % mastered,Vector2(mid,y+31),108,.8,GOLD if mastered==16 else CREAM)
+	else:
+		var needed: Dictionary = Data.needs(node_id)
+		fit("Starting guest" if needed.is_empty() else "Needs",Vector2(mid,y),108,.68,FADED)
+		for id in needed:
+			y += 15
+			var met: bool = s.rank(id)>=needed[id]
+			fit(Data.NAMES[id].trim_prefix("The ")+" "+Data.RANKS[needed[id]]+(" *" if met else ""),Vector2(mid,y),108,.74,Color("bcd88a") if met else CREAM)
+	if status=="Unlocked":
+		fit("%d MP" % s.mp[node_id],Vector2(mid,268),108,.74,FADED)
 	var actionable: bool = status=="Available" or (status=="Unlocked" and not game.current.dungeon)
-	fit(Data.NAMES[node_id]+"   "+description,Vector2(258 if actionable else 320,312),420 if actionable else 545,.73,GOLD)
 	if actionable:
-		var button := Rect2(485,299,104,23)
-		paper(button,Color("6a5141"),GOLD)
+		var button := Rect2(PANEL.position.x+8,284,PANEL.size.x-16,26)
+		var focus := cursor==buttons.size()
+		paper(button,Color("82634c") if focus else Color("6a5141"),GOLD)
 		buttons.append([button,["join" if status=="Available" else "play"]])
-		fit("Invite" if status=="Available" else "Switch guest",button.get_center(),98,.74)
+		fit("Invite" if status=="Available" else "Switch guest",button.get_center(),96,.78)
+
+# Every pair is listed; unknown ones show only their two runes.
+func spell_rows(s):
+	var Spells = preload("res://resources/characters/spells.gd")
+	var keys: Array = Spells.PAIRS.keys()
+	var found := 0
+	for i in keys.size():
+		var key: String = keys[i]
+		var known: bool = s.spellbook.has(key)
+		if known:found += 1
+		var at := Vector2(52+270*(i/8),124+21*(i%8))
+		for k in 2:
+			var element: Dictionary = Spells.ELEMENTS[key[k]]
+			fit(element.name.left(2),at+Vector2(9+k*22,9),18,.66,element.color.lerp(Color.WHITE,.35))
+		fit(Spells.PAIRS[key].name if known else "Undiscovered",at+Vector2(128,9),150,.76,CREAM if known else FADED)
+	var triples: int = s.spellbook.keys().filter(func(k):return k.length()==3).size()
+	fit("%d of 15 pairs     %d three-rune spells" % [found,triples],Vector2(320,305),535,.77,GOLD)
 
 func page_controls(total: int, amount: int):
+
 	var last := maxi(0,ceili(float(total)/amount)-1)
 	list_page = mini(list_page,last)
 	var at := Vector2(545,103)
@@ -355,6 +396,15 @@ func ability_rows(s,hero: String):
 	var loadout: Dictionary = s.loadout(hero)
 	var kit: Dictionary = Data.Order.KITS[hero]
 	fit(Data.NAMES[hero],Vector2(258,99),350,1.0,GOLD)
+	if hero=="hyppoe" and choose_slot<0:
+		var r := Rect2(470,89,116,20)
+		var focus := cursor==buttons.size()
+		paper(r,Color("82634c") if focus else Color("6a5141"),GOLD)
+		buttons.append([r,["spellbook"]])
+		fit("Back" if spellbook else "Spellbook",r.get_center(),108,.74)
+		if spellbook:
+			spell_rows(s)
+			return
 	if choose_slot>=0:
 		var items := [""]
 		for id in Data.ABILITIES:

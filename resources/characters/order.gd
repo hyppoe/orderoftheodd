@@ -1,6 +1,6 @@
 extends RefCounted
 
-const PLAYABLE = ["nobody", "puddle", "rat", "clown", "mole", "magician", "toaster", "brick", "turtle", "zombie", "pigeon", "moth", "mermaid", "ghost"]
+const PLAYABLE = ["nobody", "puddle", "rat", "clown", "mole", "magician", "toaster", "brick", "turtle", "zombie", "pigeon", "moth", "mermaid", "ghost", "dj", "necromancer", "hyppoe"]
 const KITS = {
 	"nobody": {"specials":["bash","scrap_toss","paper_whirl"], "passives":["making_do","seam","lining"], "style":"An earnest brawler with an awkward three-hit combo.", "ultimate":""},
 	"puddle": {"specials":["burst","glob","riptide"], "passives":["fluid_form","skate","eddy"], "style":"Grounded flowing movement and sweeping water attacks.", "ultimate":"flash_flood"},
@@ -15,7 +15,10 @@ const KITS = {
 	"pigeon": {"specials":["dive_bomb","delivery","wing_gust"], "passives":["lightweight","shiny_things","royal_presence"], "style":"Strut, flap over trouble and strike from above.", "ultimate":"birds_feather"},
 	"moth": {"specials":["hypnotic_dust","guiding_light","silk_cocoon"], "passives":["drawn_to_light","lingering_dust","soft_glow"], "style":"Muddle foes, lure them and fight beside the light.", "ultimate":"lunar_bloom"},
 	"mermaid": {"specials":["sirens_call","bubble_prison","undertow"], "passives":["resonance","encore","pearl_diver"], "style":"Sing foes close, hold them and build on one song.", "ultimate":"sea_song"},
-	"ghost": {"specials":["possession","haunting","fright_wail"], "passives":["between_worlds","skittish","long_shadow"], "style":"Slip through, haunt, and borrow a tired body.", "ultimate":"other_side"}
+	"ghost": {"specials":["possession","haunting","fright_wail"], "passives":["between_worlds","skittish","long_shadow"], "style":"Slip through, haunt, and borrow a tired body.", "ultimate":"other_side"},
+	"dj": {"specials":["bass_drop","vinyl_shot","loop_station"], "passives":["in_the_groove","perfect_pitch","feedback"], "style":"Strike with the beat, then let the loop play it back.", "ultimate":"absolute_banger"},
+	"necromancer": {"specials":["rise_again","necessary_sacrifice","miasma_cloud"], "passives":["soul_collector","grave_hunger","wisp_release"], "style":"Mark, collect, raise the fallen and spend them.", "ultimate":"dead_remember"},
+	"hyppoe": {"specials":["elemental_weave","spellcraft","cloud_burst"], "passives":["curiosity","soft_landing","rune_memory"], "style":"Choose an element (C or wheel), store runes, combine them.", "ultimate":"impossible_spell"}
 }
 # Damage, startup, active, recovery, cooldown, reach, half-angle, push, drive.
 const MOVES = {
@@ -112,7 +115,31 @@ const MOVES = {
 	"possession":[0,.20,.12,.14,9.0,110,0,0,0],
 	"haunting":[4,.16,.09,.24,6.5,190,0,20,0],
 	"fright_wail":[6,.18,.10,.28,7.5,78,180,300,0],
-	"other_side":[9,.20,.10,.30,0,150,0,130,0]
+	"other_side":[9,.20,.10,.30,0,150,0,130,0],
+	"beat_a":[4,.09,.05,.17,0,230,0,45,0],
+	"beat_b":[4,.09,.05,.17,0,230,0,45,0],
+	"beat_c":[7,.14,.06,.22,0,240,0,140,0],
+	"beat_skip":[0,0,.24,.10,.80,0,0,0,360],
+	"bass_drop":[11,.22,.10,.28,6.5,100,180,260,0],
+	"vinyl_shot":[7,.12,.08,.20,4.5,260,0,90,0],
+	"loop_station":[0,.12,.08,.18,12.0,0,0,0,0],
+	"absolute_banger":[6,.30,.10,.36,0,150,0,110,0],
+	"soul_a":[4,.11,.05,.17,0,225,0,40,0],
+	"soul_b":[4,.11,.05,.17,0,225,0,40,0],
+	"soul_c":[7,.17,.06,.23,0,240,0,130,0],
+	"grave_mist":[0,0,.32,.08,1.05,0,0,0,300],
+	"rise_again":[0,.24,.10,.28,7.0,200,0,0,0],
+	"necessary_sacrifice":[14,.20,.10,.28,6.0,72,180,220,0],
+	"miasma_cloud":[3,.18,.09,.24,8.0,150,0,0,0],
+	"dead_remember":[0,.45,.10,.40,0,0,0,0,0],
+	"spark_a":[4,.09,.05,.16,0,220,0,45,0],
+	"spark_b":[4,.09,.05,.16,0,220,0,45,0],
+	"spark_c":[7,.15,.06,.22,0,235,0,135,0],
+	"blink":[0,0,.14,.14,.90,76,0,0,0],
+	"elemental_weave":[0,.06,.04,.10,.5,0,0,0,0],
+	"spellcraft":[10,.20,.10,.26,4.0,130,0,140,0],
+	"cloud_burst":[7,.14,.10,.24,7.0,80,180,320,0],
+	"impossible_spell":[12,.35,.10,.36,0,150,0,150,0]
 }
 const ULTIMATES = {
 	"flash_flood":["Flash Flood", "Steer a wave through enemies."],
@@ -127,7 +154,10 @@ const ULTIMATES = {
 	"birds_feather":["Birds of a Feather", "Call the flock to mob your foes."],
 	"lunar_bloom":["Lunar Bloom", "Waves of moonlight weaken and slow."],
 	"sea_song":["Song of the Forgotten Sea", "Tides of song wash over the room."],
-	"other_side":["Other Side", "Fade out and send spectral waves."]
+	"other_side":["Other Side", "Fade out and send spectral waves."],
+	"absolute_banger":["Absolute Banger", "A set of pounding sound pulses."],
+	"dead_remember":["Dead Remember", "Raise an army of this run's fallen."],
+	"impossible_spell":["Impossible Spell", "Weave three runes for ten seconds."]
 }
 const CHARGE = {"maximum":100.0, "hit":3.6, "kill":4.0, "signature":5.0, "special_gap":.58, "fluid_gap":1.2}
 const STATUS = {"poison_duration":4.0,"poison_tick":.68,"poison_cap":4,"mark":4.5,"balloon":1.85,
@@ -159,7 +189,12 @@ const EFFECTS = {
 	"hypnotic_dust":"hypnosis", "guiding_light":"orb", "silk_cocoon":"cocoon", "lunar_bloom":"bloom_waves",
 	"note_a":"note", "note_b":"note", "note_c":"note", "sirens_call":"siren", "bubble_prison":"bubble",
 	"undertow":"undertow", "sea_song":"sea_song", "possession":"possess", "haunting":"haunt",
-	"fright_wail":"wail", "other_side":"other_side"
+	"fright_wail":"wail", "other_side":"other_side",
+	"beat_a":"beat", "beat_b":"beat", "beat_c":"beat", "bass_drop":"bass", "vinyl_shot":"vinyl",
+	"loop_station":"loop", "absolute_banger":"banger", "soul_a":"soul", "soul_b":"soul", "soul_c":"soul",
+	"rise_again":"rise", "necessary_sacrifice":"sacrifice", "miasma_cloud":"miasma", "dead_remember":"remember",
+	"spark_a":"spark", "spark_b":"spark", "spark_c":"spark", "elemental_weave":"weave",
+	"spellcraft":"spellcraft", "cloud_burst":"cloudburst", "impossible_spell":"impossible"
 }
 const EXPEDITIONS = {
 	"rat":{"event":"passage","hint":"E  Squeeze through","name":"Squeezed through the drain"},
@@ -173,5 +208,8 @@ const EXPEDITIONS = {
 	"pigeon":{"event":"roost","hint":"E  Flap across to the perch","name":"Claimed the high perch"},
 	"moth":{"event":"markings","hint":"E  Hold the lantern to the marks","name":"Read the hidden writing"},
 	"mermaid":{"event":"tide","hint":"E  Sing to the old sluice","name":"Sang the sluice awake"},
-	"ghost":{"event":"veil","hint":"E  Slip through the pale door","name":"Passed the spectral barrier"}
+	"ghost":{"event":"veil","hint":"E  Slip through the pale door","name":"Passed the spectral barrier"},
+	"dj":{"event":"resonate","hint":"E  Sound out the brittle pane","name":"Shattered the brittle pane"},
+	"necromancer":{"event":"commune","hint":"E  Listen to the forgotten soul","name":"Laid a forgotten soul to rest"},
+	"hyppoe":{"event":"study","hint":"E  Probe the folded space","name":"Studied the folded space"}
 }

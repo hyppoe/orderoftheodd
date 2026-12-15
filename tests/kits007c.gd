@@ -327,7 +327,7 @@ func routes():
 	check(Codec.validate_progress(old),"007B progress validates")
 	Codec.apply_progress(restored,old)
 	check(restored.mp.puddle==700 and restored.completed.has("puddle.tide") and restored.mp.ghost==0 and restored.loadout("ghost").active[0]=="possession" and restored.unlocked_heroes.has("toaster"),"nothing earned is lost")
-	check(Data.HEROES.size()==14,"fourteen guests")
+	check(Data.HEROES.size()==17,"seventeen guests")
 	for id in Data.HEROES:
 		var kit: Dictionary = Order.KITS[id]
 		check(kit.specials.all(func(a):return Data.ABILITIES.has(a)) and kit.passives.all(func(a):return Data.ABILITIES.has(a)),"complete kit "+id)

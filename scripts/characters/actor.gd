@@ -155,12 +155,11 @@ func illustrated_pose(dt: float,state: int):
 			queue_redraw()
 			return
 	else:$Body.frame = state*4+pose
-	var energy: float = [0.025,.084,.13][state]
-	# Dedicated frames already carry squash and lean, so only a little is added.
-	if profile.rows>3:energy *= .4
+	# Dedicated frames carry squash and lean, so only a whisper is added.
+	var energy: float = [0.008,.014,.02][state]
 	$Body.scale = Vector2(.25*(1.0+step*energy),.25*(1.0-step*energy*.83))
 	$Body.position.y += step*(.45+state*.99)
-	$Body.rotation = step*(.018+state*.041)*(.4 if profile.rows>3 else 1.0)
+	$Body.rotation = step*state*.006
 	if rapid and profile.rows<=3:
 		$Body.rotation += .21*(1 if facing.x>=0 else -1)
 		$Body.scale *= Vector2(1.22,.72)

@@ -15,10 +15,13 @@ const RATES = {
 	"fluid":3.0,"flood_hit":1.2,"vent":.9,"hot_kill":2.0,"chain":4.0,"stagger":3.0,"shrug":1.2,"crumble":2.0,
 	"absorb":3.0,"counter":1.4,"reflect":1.0,"mend":.5,"thorn":1.4,"lifesteal":4.0,"low_kill":1.4,"refuse":.15,
 	"aerial_hit":3.0,"shiny":1.0,"drawn":1.5,"confused_hit":2.0,"confused_kill":.5,"light_hit":4.0,"dazed_hit":4.0,
-	"charmed_hit":3.0,"bubble_combo":1.5,"resonance_max":.8,"phase":2.0,"possess":.7,"possess_hit":2.5,"haunt_spread":.8
+	"charmed_hit":3.0,"bubble_combo":1.5,"resonance_max":.8,"phase":2.0,"possess":.7,"possess_hit":2.5,"haunt_spread":.8,
+	"beat":12.0,"skip":1.2,"loop":.9,"groove_max":.8,"replay_hit":2.0,"banger_hit":2.0,
+	"soul":2.0,"raise":1.6,"risen_hit":8.0,"sacrifice":.9,"sacrifice_hit":1.2,"wisp_hit":1.0,
+	"rune":8.0,"spell":3.0,"discover":0.0,"variety":1.8,"spell_hit":9.0,"triple":.6
 }
 # One-off discoveries and first uses arrive on a schedule instead of repeating.
-const ONCE = {"passage":3.0,"plate":3.0,"tremor":3.0,"retrieve":3.0,"ember":3.0,"cairn":3.0,"rest":3.0,"grave":3.0,"shallows":5.0,"roost":3.0,"markings":3.0,"tide":3.0,"veil":3.0}
+const ONCE = {"passage":3.0,"plate":3.0,"tremor":3.0,"retrieve":3.0,"ember":3.0,"cairn":3.0,"rest":3.0,"grave":3.0,"shallows":5.0,"roost":3.0,"markings":3.0,"tide":3.0,"veil":3.0,"resonate":3.0,"commune":3.0,"study":3.0}
 
 func _initialize():
 	var failed := false
@@ -40,6 +43,7 @@ func _initialize():
 				else:
 					var rate: float = RATES.get(tag,0.0)
 					if tag.begins_with("hit."):rate = 5.0
+					if tag=="discover" and model.spellbook.size()<15:rate = .5
 					if tag.begins_with("cast."):rate = .35
 					if tag=="explore":rate = .8 if minute<10 else 0.0
 					owed[tag] = owed.get(tag,0.0)+rate*step

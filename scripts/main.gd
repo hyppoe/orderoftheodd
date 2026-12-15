@@ -9,7 +9,7 @@ const ROSTER = [preload("res://resources/characters/nobody.tres"),preload("res:/
 	preload("res://resources/characters/toaster.tres"),preload("res://resources/characters/brick.tres"),
 	preload("res://resources/characters/turtle.tres"),preload("res://resources/characters/zombie.tres"),
 	preload("res://resources/characters/pigeon.tres"),preload("res://resources/characters/moth.tres"),
-	preload("res://resources/characters/mermaid.tres"),preload("res://resources/characters/ghost.tres")]
+	preload("res://resources/characters/mermaid.tres"),preload("res://resources/characters/ghost.tres"),preload("res://resources/characters/dj.tres"),preload("res://resources/characters/necromancer.tres"),preload("res://resources/characters/hyppoe.tres")]
 var underground = preload("res://scripts/dungeon/sound.gd").new()
 var prefs := {"visit":null,"mini":true,"paper":9,"small":1,"still":false,"memory":preload("res://scripts/region/memory.gd").new(),"master":8,"voice":5,"speed":32,"waves":true}
 var progression := preload("res://scripts/progression/state.gd").new()
@@ -52,6 +52,16 @@ func _ready():
 			InputMap.add_action(action)
 			var key := InputEventKey.new()
 			key.keycode = {"third":KEY_F,"progression":KEY_P,"ultimate":KEY_X}[action]
+			InputMap.action_add_event(action,key)
+	for action in ["rune","rune_back"]:
+		if InputMap.has_action(action):continue
+		InputMap.add_action(action)
+		var wheel := InputEventMouseButton.new()
+		wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN if action=="rune" else MOUSE_BUTTON_WHEEL_UP
+		InputMap.action_add_event(action,wheel)
+		if action=="rune":
+			var key := InputEventKey.new()
+			key.keycode = KEY_C
 			InputMap.action_add_event(action,key)
 	var layer = CanvasLayer.new()
 	layer.layer = 10

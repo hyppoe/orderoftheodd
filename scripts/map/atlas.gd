@@ -32,7 +32,7 @@ func _ready():
 	for file in ["nobody","puddle","house","inn","shop","workshop","kettle","library","land","cave","cut","entrance","fight","clear","rest","puzzle","reward","secret","seal"]:
 		icons[file] = load("res://assets/roots/pin_"+file+".png")
 
-	for id in ["rat","clown","mole","magician","toaster","brick","turtle","zombie","pigeon","moth","mermaid","ghost"]:
+	for id in ["rat","clown","mole","magician","toaster","brick","turtle","zombie","pigeon","moth","mermaid","ghost","dj","necromancer","hyppoe"]:
 		icons[id] = load("res://assets/illustrated/order_"+id+"_portrait.svg")
 
 func allowed():

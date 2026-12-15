@@ -8,6 +8,7 @@ var legacy_borrowed := false
 var tier_clears := {}
 var accomplishments := {}
 var keepsakes := {}
+var spellbook := {}
 var scraps := 0
 var stars := {}
 var facts := {}
@@ -157,6 +158,15 @@ func loadout(hero: String) -> Dictionary:
 			elif legacy_borrowed and kind=="active" and slots[i] in ["bash","burst","glob"] and (is_legacy_borrow(hero,slots[i]) or hero=="puddle" and slots[i]=="glob"):continue
 			elif i>=slot_count(hero,kind) or not eligible(hero,slots[i]) or slots[i]==slots[0]:slots[i] = ""
 	return {"active":active,"passive":passive}
+
+# Returns true the first time a combination is cast.
+func discover_spell(key: String,title: String) -> bool:
+	if spellbook.has(key):return false
+	spellbook[key] = true
+	var pairs := spellbook.keys().filter(func(k):return k.length()==2).size()
+	toast("Spellbook: "+title+("" if key.length()>2 else "  (%d of 15)" % pairs))
+	changed.emit()
+	return true
 
 func select(hero: String,slot: int) -> bool:
 	if not selected.has(hero) or slot<0 or slot>=loadouts[hero].size():return false

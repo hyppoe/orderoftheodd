@@ -16,7 +16,7 @@ func _draw():
 	if f.scorch>0:
 		draw_colored_polygon(PackedVector2Array([Vector2(15,-29),Vector2(18,-42),Vector2(21,-36),Vector2(26,-49),Vector2(25,-28)]),Color("d58b4e"))
 	if f.move.is_empty():return
-	var guest: bool = f.hero and f.hero_id in ["toaster","brick","turtle","zombie","mole","pigeon","moth","mermaid","ghost"]
+	var guest: bool = f.hero and f.hero_id in ["toaster","brick","turtle","zombie","mole","pigeon","moth","mermaid","ghost","dj","necromancer","hyppoe"]
 	if guest:
 		draw_swing()
 		return
@@ -114,7 +114,7 @@ func _draw():
 func draw_swing():
 	var m: Dictionary = f.move
 	if not f.active() or m.damage==0 or m.id not in f.kit.combo and m.id not in ["shell_cannon","wing_gust"]:return
-	if f.hero_id in ["toaster","moth","mermaid"]:return
+	if f.hero_id in ["toaster","moth","mermaid","dj","necromancer","hyppoe"]:return
 	var t: float = clampf((f.elapsed-m.wind)/m.live,0,1)
 	var tint: Color = {"brick":Color("d49a72"),"turtle":Color("d8cf8f"),"zombie":Color("cfd39b"),"mole":Color("e3c093"),"pigeon":Color("e8dcc2"),"ghost":Color("bfdccb")}[f.hero_id]
 	var turn := -1.0 if m.id in ["brick_cross","cane_hook","excavate_right"] else 1.0
@@ -129,7 +129,7 @@ func draw_swing():
 func bend(sprite: Sprite2D, pivot: Vector2):
 	sprite.modulate = Color(2.4,1.6,1.2) if f.blink>.09 else Color.WHITE
 	if f.health.immunity>0 and f.dig_phase().is_empty() and int(f.health.immunity*17)%2:sprite.modulate.a = .57
-	if f.move.is_empty() or f.hero_id in ["toaster","brick","turtle","zombie","mole"]:return
+	if f.move.is_empty() or f.hero_id in ["toaster","brick","turtle","zombie","mole","dj","necromancer","hyppoe"]:return
 	sprite.scale = Vector2.ONE
 	var m: Dictionary = f.move
 	var t: float = f.elapsed/(m.wind+m.live+m.rest)

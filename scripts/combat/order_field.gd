@@ -25,6 +25,10 @@ var ambush := 0.0
 var aftershock := 0.0
 var serial := 0
 var hitboxes := false
+var cast_from = null
+
+func here() -> Vector2:
+	return owner_f.global_position if cast_from==null else cast_from
 
 func _ready():
 	z_index = 3
@@ -55,7 +59,7 @@ func ground(kind: String, at: Vector2, attack: Dictionary, radius: float, life: 
 
 func cast(attack: Dictionary) -> bool:
 	var effect: String = Data.EFFECTS.get(attack.id,"")
-	var origin: Vector2 = owner_f.global_position
+	var origin := here()
 	var aim: Vector2 = owner_f.aim
 	match effect:
 		"trail":
@@ -171,7 +175,7 @@ func harm_allies(at: Vector2, reach: float, amount: int, source, arc := 180.0, s
 
 func fx_hit(f, attack: Dictionary, at: Vector2, mode: String, tainted := false) -> bool:
 	var rule := attack.duplicate()
-	rule.source_kind = mode
+	rule.source_kind = "echo" if attack.get("echo",false) else mode
 	rule.at = at
 	rule.poison = 1 if tainted else 0
 	return owner_f.strike(f,rule,at.direction_to(f.global_position))
@@ -559,6 +563,7 @@ func _draw():
 					draw_line(top,top+Vector2(4,4*sin(i)),Color(hue,.8*peaceful_fade),2.2,true)
 				if e.attack.get("id")=="grand_finale":draw_circus_prop(at,age,peaceful_fade)
 	for a in allies:
+		if a.kind=="risen":continue
 		var large := 1.9 if a.kind=="giant" else .83
 		var rect := Rect2(a.at-Vector2(18,28)*large-Vector2(0,5*absf(sin(clock*9+a.id))+maxf(a.act,0)*29),Vector2(36,33)*large)
 		var sheet := RAT if a.kind=="rat" else BUNNY

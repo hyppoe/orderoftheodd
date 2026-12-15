@@ -57,6 +57,16 @@ def sheet(name, frames, cell_w, cell_h, scale=2):
     svg(name, cell_w * 4, cell_h * rows, body, scale)
 
 
+# Rows whose poses would cross into a neighbouring cell are eased back inside it,
+# scaled about the feet. rows: {row: (scale, dx)}.
+def contain(frames, rows):
+    out = []
+    for i, parts in enumerate(frames):
+        s, dx = rows.get(i // 4, (1, 0))
+        out.append(parts if (s, dx) == (1, 0) else [group(parts, f"translate({56+dx} 100) scale({s}) translate(-56 -100)")])
+    return out
+
+
 def posed(parts, feet_x, feet_y, lean=0, sx=1.0, sy=1.0, lift=0, dx=0, spin=0, spin_y=0):
     inner = group(parts, f"rotate({spin} {feet_x} {spin_y})") if spin else "".join(parts)
     return [group([inner], f"translate({feet_x+dx} {feet_y-lift}) rotate({lean}) scale({sx} {sy}) translate({-feet_x} {-feet_y})")]
@@ -93,6 +103,11 @@ def legs(state, f, amount=7):
     return 0, 0
 
 
+def gait(f, offset, reach, rise):
+    angle = f * pi / 2 + offset
+    return cos(angle) * reach, max(0, sin(angle)) * rise
+
+
 def eyes_for(state, f, blink):
     if state == 7:
         return "hurt"
@@ -120,11 +135,22 @@ def toaster(state, f, blink=False):
         bread = [12, 7, 2, 0][f]
     hat_lift = {4: [0, 6, 3, 0], 6: [0, 7, 14, 4], 7: [8, 6, 3, 1], 3: [0, 5, 4, 0]}.get(state, [0, 0, 0, 0])[f]
     glow = state in (5, 6) or state == 4 and f in (1, 2)
-    cord = [line(f"M32 80 C16 82 10 70 17 62 C24 55 25 70 16 68 C8 64 11 49 21 48", INK, 4.6),
-            line(f"M32 80 C16 82 10 70 17 62 C24 55 25 70 16 68 C8 64 11 49 21 48", "#8a5a47", 2.2)]
+    rock = 0
+    whip, sag = 0, 0
+    if state in (1, 2):
+        rock = [-7, 0, 7, 0][f] * (1 if state == 1 else 1.4)
+        bread = [0, -6, 1, -7][f] * (1 if state == 1 else 1.6)
+        whip, sag = [(0, 0), (-4, 9), (2, -2), (-6, -10)][f]
+    elif state == 0:
+        bread = [0, -1, -2, 0][f]
+        sag = [0, 2, 3, 1][f]
+    wire = f"M32 80 C{16+whip} {82+sag*.4} {10+whip} {70+sag} {17+whip} {62+sag} C{24+whip} {55+sag} {25+whip} {70+sag} {16+whip} {68+sag} C{8+whip} {64+sag} {11+whip*1.5} {49+sag} {21+whip*2} {48+sag}"
+    cord = [line(wire, INK, 4.6), line(wire, "#8a5a47", 2.2)]
     feet = []
-    for x, k in ((42, a), (71, b)):
+    for index, (x, k) in enumerate(((42, a), (71, b))):
         lift = max(0, k) * .5
+        if state in (1, 2):
+            k, lift = gait(f, index * pi, 9 if state == 1 else 13, 8 if state == 1 else 11)
         feet += [line(f"M{x} 84 Q{x+k*.3:.1f} {89-lift} {x+k*.7:.1f} {95-lift}", INK, 7),
                  line(f"M{x} 84 Q{x+k*.3:.1f} {89-lift} {x+k*.7:.1f} {95-lift}", "#76503f", 3.6),
                  blob(x + k * .7 + 2, 96 - lift, 9, 5.4, "#6b4035", 2.4, int(x), .08)]
@@ -184,8 +210,11 @@ def toaster(state, f, blink=False):
         for i in range(3 if state == 8 else 2):
             extra.append(blob(88 + i * 6, 40 - i * 7 - f * 2, 5 - i, 4 - i * .6, "#eadfca", 1.6, 60 + i, .2, 7))
     lean, sx, sy, lift, dx = motion(state, f)
-    parts = cord + feet + posed(toast + hat, 60, 90) + body + extra
-    return posed(posed(parts, 56, 100, lean, sx, sy, lift, dx), 56, 100, sx=.94, sy=.94)
+    hop = -abs(sin(f * pi / 2)) * 3 if state in (1, 2) else 0
+    shell = posed(cord + posed(toast + hat, 60, 90, dx=-rock * .4) + body, 56, 90, lean=rock, lift=-hop)
+    parts = feet + shell + extra
+    small = .88 if state in (1, 2) else .94
+    return posed(posed(parts, 56, 100, lean * (.4 if state == 1 else 1), sx, sy, lift if state > 2 else 0, dx), 56, 100, sx=small, sy=small)
 
 
 # ---------------------------------------------------------------- Turtle
@@ -215,6 +244,9 @@ def turtle(state, f, blink=False):
         if keep <= 0:
             break
         lift = max(0, k) * .6
+        if state in (1, 2):
+            offset = {36: 0, 73: pi / 2, 27: pi, 65: pi * 1.5}[x]
+            k, lift = gait(f, offset, 7 if state == 1 else 9, 9 if state == 1 else 12)
         feet.append(path(closed([(x - 7 + k * .3, 80), (x + 8 + k * .3, 81), (x + 10 + k, 96 - lift),
                                   (x + 6 + k, 100 - lift), (x - 8 + k, 99 - lift), (x - 10 + k * .6, 90)]), c, 2.4))
         feet.append(line(f"M{x-4+k} {99-lift} l1 -4 M{x+2+k} {100-lift} l1 -4", "#e2d3a6", 2))
@@ -245,6 +277,11 @@ def turtle(state, f, blink=False):
         blob(22, 17, 6, 4, "#77783c", 1.6, 70, .25), blob(45, 41, 5, 4, "#77783c", 1.6, 71, .25),
     ]
     sway = sin(f * pi / 2) * (2 if state else 1)
+    roll = 0
+    if state in (1, 2):
+        sway = [-4, -1, 4, 1][f] * (1 if state == 1 else 1.5)
+        roll = [2.5, 0, -2.5, 0][f] * (1 if state == 1 else 1.6)
+        nod = [0, 4, 1, -3][f]
     tree = [
         path(f"M55 44 C56 33 62 32 58 22 L65 23 C68 30 66 33 70 30 L76 24 L78 29 C71 35 66 36 66 45Z", "#80533c"),
         blob(55 + sway, 15, 12, 10, "#d8938a", 2.2, 81, .16, 9), blob(73 + sway, 14, 13, 11, "#e2a196", 2.2, 82, .16, 9),
@@ -252,6 +289,8 @@ def turtle(state, f, blink=False):
         blob(62 + sway, 10, 3, 2, "#f6d3bf", 0, 85), blob(76 + sway, 17, 2.4, 2, "#f6d3bf", 0, 86),
     ]
     swing = sin(f * pi / 2) * (4 if state else 2) + {4: -9, 3: -6, 7: 8}.get(state, 0)
+    if state in (1, 2):
+        swing = [-6, 14, 6, -12][f] * (1 if state == 1 else 1.6)
     lantern = [
         line("M24 55 C8 52 4 30 14 27 Q19 25 19 31", INK, 4.6), line("M24 55 C8 52 4 30 14 27 Q19 25 19 31", "#8a6441", 2.4),
         group([
@@ -269,7 +308,7 @@ def turtle(state, f, blink=False):
     ]
     greens = flower(33, 46, 3, 90) + flower(73, 50, 2.6, 96) + [
         line("M42 37 q-3 -8 1 -11 M45 39 q3 -7 8 -8", "#6c6f34", 2.4), blob(43, 25, 2.6, 4, "#e7c06b", 1.4, 3)]
-    dome = posed(shell + arch + tree + lantern + banner + greens, 50, 80, sx=1, sy=1, spin=spin, spin_y=64)
+    dome = posed(shell + arch + tree + lantern + banner + greens, 50, 80, sx=1, sy=1, spin=spin, spin_y=64, lean=roll, lift=abs(sin(f * pi / 2)) * 1.5 if state in (1, 2) else 0)
     extra = []
     if state == 5 and f in (1, 2) or state == 6 and f in (0, 1):
         for i in range(9):
@@ -305,8 +344,18 @@ def zombie(state, f, blink=False):
     head_off = {7: [(-9, -6), (-6, -4), (-3, -1), (0, 0)], 8: [(7, 3), (3, 0), (-2, -3), (0, 0)],
                 3: [(-3, 0), (6, 3), (5, 2), (1, 0)]}.get(state, [(wobble * 2 if state < 3 else 0, 0)] * 4)[f]
     feet = []
+    lurch, dip, tails = 0, 0, 0
+    if state in (1, 2):
+        fast = 1 if state == 1 else 1.45
+        a = [13, 3, -9, 2][f] * fast
+        b = [-8, -11, -3, 6][f] * fast
+        lurch = [8, -2, -6, 3][f] * fast
+        dip = [0, 4, 1, -1][f]
+        tails = [-6, 4, 7, -2][f] * fast
     for x, k, shade in ((46, b, "#76503e"), (66, a, "#8a5c44")):
         lift = max(0, k) * .55
+        if state in (1, 2):
+            lift = (max(0, k) * .7) if x == 66 else (2 if f == 3 else 0)
         knee = x + k * .6 + 5
         foot = x + k
         leg = f"M{x} 70 L{knee} {83-lift*.5} L{foot} {95-lift}"
@@ -316,7 +365,7 @@ def zombie(state, f, blink=False):
                               (foot + 11, 101 - lift), (foot - 7, 100 - lift)]), "#5e382f", 2.4),
                  line(f"M{foot-5} {99-lift} L{foot+10} {99-lift}", "#9c6a4c", 1.6)]
     coat = [
-        path("M41 48 Q52 40 66 47 L69 62 Q68 72 73 86 L64 80 L62 70 L52 72 L47 70 Q42 82 34 90 Q38 74 38 64Z", "#70394a"),
+        path(f"M41 48 Q52 40 66 47 L69 62 Q68 72 {73+tails*.7} 86 L64 80 L62 70 L52 72 L47 70 Q42 82 {34+tails} {90-abs(tails)*.3} Q38 74 38 64Z", "#70394a"),
         path("M50 47 L62 48 L60 66 L51 66Z", "#c29a63", 2),
         path("M50 46 L45 49 L50 66 L54 56Z", "#8b4a57", 1.8), path("M63 47 L67 51 L60 66 L58 55Z", "#8b4a57", 1.8),
         blob(55, 57, 1.5, 1.5, "#f0d18a", 1, 2), blob(55, 63, 1.5, 1.5, "#f0d18a", 1, 3),
@@ -380,7 +429,10 @@ def zombie(state, f, blink=False):
     if state == 3:
         lean = [-14, 36, 46, 8][f]
     hunch = 5 if state < 3 else 0
-    parts = back_arm + feet + coat + bow + posed(skull + hat, 58, 46, lean=hunch) + cane + front + extra
+    upper = back_arm + coat + bow + posed(skull + hat, 58, 46, lean=hunch + lurch * .6) + cane + front
+    parts = back_arm[:0] + feet + posed(upper, 56, 72, lean=lurch, lift=-dip) + extra
+    if state in (1, 2):
+        lean, lift = (4 if state == 1 else 13), 0
     return posed(posed(parts, 56, 100, lean * .9, sx, sy, lift, dx), 56, 100, sx=.95, sy=.95)
 
 
@@ -474,9 +526,20 @@ def mole_sheet():
     def dust(x, y, s, seed):
         return [blob(x, y, s, s * .7, "#d6bd93", 1.4, seed, .22, 9, "#8d6f55"), blob(x - s, y + 2, s * .65, s * .5, "#c9ad84", 1.4, seed + 1, .22, 8, "#8d6f55")]
 
-    frames = []
-    for amplitude in (1, 1.75, 2.35):
-        frames += [mole(sin(i * pi / 2) * amplitude, i == 3 and amplitude == 1) for i in range(4)]
+    frames = [place(parts(head=(0, (0, .8, 1.4, .5)[i]), left=(0, 0, (0, 5, 9, 3)[i]), right=(0, 0, (0, -4, -7, -2)[i]), blink=i == 3))
+              for i in range(4)]
+    for state in (1, 2):
+        fast = 1 if state == 1 else 1.6
+        for i in range(4):
+            angle = i * pi / 2
+            p = mole(0, False)
+            feet = [group([p[k]], f"translate({gait(i, offset, 6 * fast, 0)[0]:.1f} {-gait(i, offset, 0, 7 * fast)[1]:.1f})")
+                    for k, offset in ((0, 0), (1, pi))]
+            claw = 26 * fast * sin(angle)
+            moved = parts(head=(sin(angle) * 2 * fast, -abs(cos(angle)) * 2), left=(sin(angle) * 6 * fast, -max(0, sin(angle)) * 6, -claw),
+                          right=(-sin(angle) * 6 * fast, -max(0, -sin(angle)) * 6, -claw))
+            waddle = sin(angle) * 8 + (0 if state == 1 else 10)
+            frames.append(feet + place(moved[2:], lean=waddle, lift=abs(sin(angle)) * 3 * fast, sy=1 if state == 1 else .93, sx=1 if state == 1 else 1.06))
     # 3 Scramble: belly to the floor, claws alternating, goggles bouncing.
     for f in range(4):
         k = [1, -1, 1, -1][f]
