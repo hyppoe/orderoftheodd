@@ -55,7 +55,7 @@ func _physics_process(dt):
 	if fighter:
 		fight(dt,axis)
 		if fighter.health.hp<=0:return
-		$Actor.rapid = fighter.dodging() or fighter.move.get("id") in ["flash_flood","shell_cannon"]
+		$Actor.rapid = fighter.dodging() or fighter.move.get("id") in ["flash_flood","shell_cannon","dive_bomb","delivery"] or (fighter.field!=null and fighter.field.intangible>0)
 		collision_mask = 2 if $Actor.rapid else 6
 		$Actor.action_facing = Vector2.ZERO if fighter.move.is_empty() else fighter.aim
 		if not fighter.move.is_empty():fast = fighter.dodging() or fighter.move.id=="flash_flood"

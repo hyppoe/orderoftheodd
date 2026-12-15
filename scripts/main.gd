@@ -7,7 +7,9 @@ const ROSTER = [preload("res://resources/characters/nobody.tres"),preload("res:/
 	preload("res://resources/characters/rat.tres"),preload("res://resources/characters/clown.tres"),
 	preload("res://resources/characters/mole.tres"),preload("res://resources/characters/magician.tres"),
 	preload("res://resources/characters/toaster.tres"),preload("res://resources/characters/brick.tres"),
-	preload("res://resources/characters/turtle.tres"),preload("res://resources/characters/zombie.tres")]
+	preload("res://resources/characters/turtle.tres"),preload("res://resources/characters/zombie.tres"),
+	preload("res://resources/characters/pigeon.tres"),preload("res://resources/characters/moth.tres"),
+	preload("res://resources/characters/mermaid.tres"),preload("res://resources/characters/ghost.tres")]
 var underground = preload("res://scripts/dungeon/sound.gd").new()
 var prefs := {"visit":null,"mini":true,"paper":9,"small":1,"still":false,"memory":preload("res://scripts/region/memory.gd").new(),"master":8,"voice":5,"speed":32,"waves":true}
 var progression := preload("res://scripts/progression/state.gd").new()

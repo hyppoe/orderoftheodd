@@ -1,0 +1,16 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/order_pigeon.svg" id="2"]
+[ext_resource type="Resource" path="res://resources/combat/pigeon.tres" id="3"]
+[resource]
+script = ExtResource("1")
+title = "The Pigeon"
+description = "Royalty, in their own opinion."
+sheet = ExtResource("2")
+illustrated = true
+walk = 94.0
+sprint = 170.0
+radius = 11.0
+pivot = Vector2(0, -21)
+kit = ExtResource("3")
+rows = 10

@@ -1,9 +1,9 @@
 extends RefCounted
 
-const PLAYABLE = ["nobody", "puddle", "rat", "clown", "mole", "magician", "toaster", "brick", "turtle", "zombie"]
+const PLAYABLE = ["nobody", "puddle", "rat", "clown", "mole", "magician", "toaster", "brick", "turtle", "zombie", "pigeon", "moth", "mermaid", "ghost"]
 const KITS = {
-	"nobody": {"specials":["bash","",""], "passives":["","",""], "style":"An earnest brawler with an awkward three-hit combo.", "ultimate":""},
-	"puddle": {"specials":["burst","glob",""], "passives":["","",""], "style":"Grounded flowing movement and sweeping water attacks.", "ultimate":"flash_flood"},
+	"nobody": {"specials":["bash","scrap_toss","paper_whirl"], "passives":["making_do","seam","lining"], "style":"An earnest brawler with an awkward three-hit combo.", "ultimate":""},
+	"puddle": {"specials":["burst","glob","riptide"], "passives":["fluid_form","skate","eddy"], "style":"Grounded flowing movement and sweeping water attacks.", "ultimate":"flash_flood"},
 	"rat": {"specials":["rotten_bite","filthy_trail","plague_bomb"], "passives":["scavenger","contamination","dirty_fighter"], "style":"Scurry through gaps and wear down enemies with poison.", "ultimate":"infestation"},
 	"clown": {"specials":["jack_box","punchline","balloon_trouble"], "passives":["last_laugh","practical_joke","comedy_errors"], "style":"Lead enemies into traps and surprise them with confetti.", "ultimate":"grand_finale"},
 	"mole": {"specials":["surprise_excavation","sinkhole","fault_line"], "passives":["ambush_predator","aftershock","seismic_awareness"], "style":"Burrow, choose where to surface, and reshape the fight.", "ultimate":"underground_uprising"},
@@ -11,7 +11,11 @@ const KITS = {
 	"toaster": {"specials":["pop_bomb","cord_arc","crumb_spill"], "passives":["thermostat","conductive","warm_welcome"], "style":"Stoke the heat, lob burning toast and chain sparks.", "ultimate":"breakfast_rush"},
 	"brick": {"specials":["demolition","stone_orbit","tremor_line"], "passives":["mortar","crumbling_blow","rubble"], "style":"Heavy masonry that staggers, endures and shatters ground.", "ultimate":"cathedral_fall"},
 	"turtle": {"specials":["shell_guard","lantern_ward","shell_cannon"], "passives":["elder_patience","moss_mend","thorned_ruins"], "style":"Tuck in, soak the blow, send it back.", "ultimate":"sanctuary_bloom"},
-	"zombie": {"specials":["grasping_hand","limb_lob","grave_waltz"], "passives":["second_helping","refuses_rest","desperate_manners"], "style":"Stay in close, feed on every blow and refuse to fall.", "ultimate":"unrestful_night"}
+	"zombie": {"specials":["grasping_hand","limb_lob","grave_waltz"], "passives":["second_helping","refuses_rest","desperate_manners"], "style":"Stay in close, feed on every blow and refuse to fall.", "ultimate":"unrestful_night"},
+	"pigeon": {"specials":["dive_bomb","delivery","wing_gust"], "passives":["lightweight","shiny_things","royal_presence"], "style":"Strut, flap over trouble and strike from above.", "ultimate":"birds_feather"},
+	"moth": {"specials":["hypnotic_dust","guiding_light","silk_cocoon"], "passives":["drawn_to_light","lingering_dust","soft_glow"], "style":"Muddle foes, lure them and fight beside the light.", "ultimate":"lunar_bloom"},
+	"mermaid": {"specials":["sirens_call","bubble_prison","undertow"], "passives":["resonance","encore","pearl_diver"], "style":"Sing foes close, hold them and build on one song.", "ultimate":"sea_song"},
+	"ghost": {"specials":["possession","haunting","fright_wail"], "passives":["between_worlds","skittish","long_shadow"], "style":"Slip through, haunt, and borrow a tired body.", "ultimate":"other_side"}
 }
 # Damage, startup, active, recovery, cooldown, reach, half-angle, push, drive.
 const MOVES = {
@@ -73,7 +77,42 @@ const MOVES = {
 	"grasping_hand":[7,.17,.10,.20,4.6,190,0,30,0],
 	"limb_lob":[10,.19,.08,.24,5.5,165,0,195,0],
 	"grave_waltz":[4,.15,.62,.25,8.0,66,180,80,0],
-	"unrestful_night":[8,.36,.10,.40,0,140,0,70,0]
+	"unrestful_night":[8,.36,.10,.40,0,140,0,70,0],
+	"scrap_toss":[9,.14,.07,.20,3.4,230,0,120,0],
+	"paper_whirl":[9,.18,.12,.24,6.0,62,180,210,0],
+	"riptide":[3,.16,.09,.22,8.5,66,0,20,0],
+	"peck_a":[3,.05,.06,.09,0,44,44,45,70],
+	"peck_b":[3,.05,.06,.09,0,44,44,45,70],
+	"peck_c":[7,.12,.09,.20,0,50,52,190,125],
+	"flutter":[0,0,.34,.10,.90,0,0,0,292],
+	"dive_bomb":[14,.34,.20,.28,5.0,54,180,240,560],
+	"delivery":[7,.20,.14,.22,7.0,50,0,40,0],
+	"wing_gust":[5,.14,.11,.24,6.0,84,58,330,0],
+	"birds_feather":[5,.34,.10,.34,0,150,0,70,0],
+	"dust_a":[4,.11,.05,.16,0,120,0,30,0],
+	"dust_b":[4,.11,.05,.16,0,120,0,30,0],
+	"dust_c":[7,.18,.06,.24,0,130,0,110,0],
+	"wing_flicker":[0,0,.24,.10,.78,0,0,0,362],
+	"hypnotic_dust":[3,.22,.10,.28,8.0,112,52,0,0],
+	"guiding_light":[13,.18,.09,.24,7.5,96,0,200,0],
+	"silk_cocoon":[0,.14,.10,.18,10.0,0,0,0,0],
+	"lunar_bloom":[7,.38,.10,.40,0,155,0,90,0],
+	"note_a":[4,.10,.05,.17,0,215,0,40,0],
+	"note_b":[4,.10,.05,.17,0,215,0,45,0],
+	"note_c":[8,.18,.06,.24,0,235,0,130,0],
+	"tidal_glide":[0,0,.30,.10,.90,0,0,0,305],
+	"sirens_call":[3,.24,.12,.28,8.5,150,48,0,0],
+	"bubble_prison":[12,.16,.09,.24,7.5,185,40,120,0],
+	"undertow":[3,.18,.09,.24,8.0,68,0,20,0],
+	"sea_song":[10,.40,.10,.40,0,170,0,150,0],
+	"touch_a":[5,.08,.08,.13,0,52,58,60,62],
+	"touch_b":[5,.09,.08,.14,0,54,70,75,62],
+	"touch_c":[10,.17,.11,.24,0,60,88,210,100],
+	"phase_shift":[0,0,.34,.08,1.10,0,0,0,300],
+	"possession":[0,.20,.12,.14,9.0,110,0,0,0],
+	"haunting":[4,.16,.09,.24,6.5,190,0,20,0],
+	"fright_wail":[6,.18,.10,.28,7.5,78,180,300,0],
+	"other_side":[9,.20,.10,.30,0,150,0,130,0]
 }
 const ULTIMATES = {
 	"flash_flood":["Flash Flood", "Steer a wave through enemies."],
@@ -84,7 +123,11 @@ const ULTIMATES = {
 	"breakfast_rush":["Breakfast Rush", "A hail of blazing toast and sparks."],
 	"cathedral_fall":["Cathedral Fall", "Call down the old masonry."],
 	"sanctuary_bloom":["Sanctuary in Bloom", "Blossom, ward off harm and mend."],
-	"unrestful_night":["Unrestful Night", "Hands rise and drink from the living."]
+	"unrestful_night":["Unrestful Night", "Hands rise and drink from the living."],
+	"birds_feather":["Birds of a Feather", "Call the flock to mob your foes."],
+	"lunar_bloom":["Lunar Bloom", "Waves of moonlight weaken and slow."],
+	"sea_song":["Song of the Forgotten Sea", "Tides of song wash over the room."],
+	"other_side":["Other Side", "Fade out and send spectral waves."]
 }
 const CHARGE = {"maximum":100.0, "hit":3.6, "kill":4.0, "signature":5.0, "special_gap":.58, "fluid_gap":1.2}
 const STATUS = {"poison_duration":4.0,"poison_tick":.68,"poison_cap":4,"mark":4.5,"balloon":1.85,
@@ -92,7 +135,8 @@ const STATUS = {"poison_duration":4.0,"poison_tick":.68,"poison_cap":4,"mark":4.
 const PASSIVE = {"scavenger":.26,"contamination_targets":3,"dirty_fighter":.25,"last_laugh":.31,
 	"practical_joke":.36,"comedy_errors":.38,"ambush_predator":.55,"aftershock_gap":2.4,"seismic_awareness":.32,
 	"multiply":.38,"numbers_step":.09,"numbers_cap":.36,"gift_radius":50.0,
-	"hot_bonus":.25,"crumble":.35,"patience":.6,"drink":.14,"desperate":.30}
+	"hot_bonus":.25,"crumble":.35,"patience":.6,"drink":.14,"desperate":.30,
+	"light":.25,"soft":.2,"encore":.25,"resonance":.08,"resonance_cap":5,"between":.6,"flow":.3,"making_do":.15,"shiny":.25}
 const HEAT = {"main":8.0,"special":17.0,"borrowed":8.0,"decay":7.0,"rest":1.1,"hot":60.0,"maximum":100.0,"after_vent":30.0,"dodge":24.0}
 const SUMMON = {
 	"cap":12,"persistent_cap":8,"army_size":10,"rat_cap":5,"giant_cap":1,"bunny_life":17.0,"giant_life":14.0,"swarm_life":9.0,"army_life":12.0,
@@ -109,7 +153,13 @@ const EFFECTS = {
 	"toast_a":"toast", "toast_b":"toast", "toast_c":"toast", "pop_bomb":"pop", "cord_arc":"arc", "crumb_spill":"crumbs",
 	"breakfast_rush":"breakfast", "demolition":"demolition", "stone_orbit":"orbit", "tremor_line":"tremor_line",
 	"cathedral_fall":"cathedral", "shell_guard":"guard", "lantern_ward":"ward", "sanctuary_bloom":"bloom",
-	"grasping_hand":"grasp", "limb_lob":"limb", "grave_waltz":"waltz", "unrestful_night":"night"
+	"grasping_hand":"grasp", "limb_lob":"limb", "grave_waltz":"waltz", "unrestful_night":"night",
+	"scrap_toss":"scrap", "paper_whirl":"whirl", "riptide":"riptide", "dive_bomb":"dive", "delivery":"delivery",
+	"wing_gust":"gust", "birds_feather":"flock", "dust_a":"dust", "dust_b":"dust", "dust_c":"dust",
+	"hypnotic_dust":"hypnosis", "guiding_light":"orb", "silk_cocoon":"cocoon", "lunar_bloom":"bloom_waves",
+	"note_a":"note", "note_b":"note", "note_c":"note", "sirens_call":"siren", "bubble_prison":"bubble",
+	"undertow":"undertow", "sea_song":"sea_song", "possession":"possess", "haunting":"haunt",
+	"fright_wail":"wail", "other_side":"other_side"
 }
 const EXPEDITIONS = {
 	"rat":{"event":"passage","hint":"E  Squeeze through","name":"Squeezed through the drain"},
@@ -119,5 +169,9 @@ const EXPEDITIONS = {
 	"toaster":{"event":"ember","hint":"E  Warm the cold stove","name":"Rekindled the little stove"},
 	"brick":{"event":"cairn","hint":"E  Set the fallen stone","name":"Rebuilt the leaning cairn"},
 	"turtle":{"event":"rest","hint":"E  Light the wayside lantern","name":"Lit a traveller's lantern"},
-	"zombie":{"event":"grave","hint":"E  Tidy your own grave","name":"Paid respects, to yourself"}
+	"zombie":{"event":"grave","hint":"E  Tidy your own grave","name":"Paid respects, to yourself"},
+	"pigeon":{"event":"roost","hint":"E  Flap across to the perch","name":"Claimed the high perch"},
+	"moth":{"event":"markings","hint":"E  Hold the lantern to the marks","name":"Read the hidden writing"},
+	"mermaid":{"event":"tide","hint":"E  Sing to the old sluice","name":"Sang the sluice awake"},
+	"ghost":{"event":"veil","hint":"E  Slip through the pale door","name":"Passed the spectral barrier"}
 }

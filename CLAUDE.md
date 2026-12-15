@@ -15,7 +15,7 @@ Claude Code guidance for Order of the Odd. **Read [AGENTS.md](AGENTS.md) first**
 - Platform: Windows 11. Shell: PowerShell; Bash is also available.
 - Python: `python` (3.15.x) is on PATH.
 - Godot: `C:\Tools\Godot_v4.8-stable_win64.exe` (version 4.8.stable.official, verified). Use the console build for headless tests: `C:\Tools\Godot_v4.8-stable_win64_console.exe`.
-- Git: main branch is `main`; restoration point is tag `v0.7a` (commit `b6de627`). Development for the current milestone uses `milestone/<id>` branches (current: `milestone/007b`).
+- Git: main branch is `main`; restoration point is tag `v0.7a` (commit `b6de627`). Development for the current milestone uses `milestone/<id>` branches (current: `milestone/007c`).
 
 ## Git
 - Commit only when asked. Commit messages end with the attribution line specified by the session.

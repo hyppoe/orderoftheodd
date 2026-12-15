@@ -16,7 +16,7 @@ func _draw():
 	if f.scorch>0:
 		draw_colored_polygon(PackedVector2Array([Vector2(15,-29),Vector2(18,-42),Vector2(21,-36),Vector2(26,-49),Vector2(25,-28)]),Color("d58b4e"))
 	if f.move.is_empty():return
-	var guest: bool = f.hero and f.hero_id in ["toaster","brick","turtle","zombie","mole"]
+	var guest: bool = f.hero and f.hero_id in ["toaster","brick","turtle","zombie","mole","pigeon","moth","mermaid","ghost"]
 	if guest:
 		draw_swing()
 		return
@@ -113,10 +113,10 @@ func _draw():
 # A tapered brush swipe for guests whose frames carry the body motion.
 func draw_swing():
 	var m: Dictionary = f.move
-	if not f.active() or m.damage==0 or m.id not in f.kit.combo and m.id!="shell_cannon":return
-	if f.hero_id=="toaster":return
+	if not f.active() or m.damage==0 or m.id not in f.kit.combo and m.id not in ["shell_cannon","wing_gust"]:return
+	if f.hero_id in ["toaster","moth","mermaid"]:return
 	var t: float = clampf((f.elapsed-m.wind)/m.live,0,1)
-	var tint: Color = {"brick":Color("d49a72"),"turtle":Color("d8cf8f"),"zombie":Color("cfd39b"),"mole":Color("e3c093")}[f.hero_id]
+	var tint: Color = {"brick":Color("d49a72"),"turtle":Color("d8cf8f"),"zombie":Color("cfd39b"),"mole":Color("e3c093"),"pigeon":Color("e8dcc2"),"ghost":Color("bfdccb")}[f.hero_id]
 	var turn := -1.0 if m.id in ["brick_cross","cane_hook","excavate_right"] else 1.0
 	for layer in 2:
 		var arc := PackedVector2Array()

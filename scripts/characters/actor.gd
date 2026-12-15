@@ -124,7 +124,8 @@ func action_frame() -> int:
 		if id=="scramble":return 12+int(dirt*17)%4
 		return 12+clampi(int(t/(move.live+move.rest*.5)*4),0,3)
 	var row := 5
-	if id in profile.kit.combo:row = 4
+	if id in ["dive_bomb","delivery","possession"] and profile.rows>9:row = 9
+	elif id in profile.kit.combo:row = 4
 	elif fighter.Order.ULTIMATES.has(id):row = 6
 	var step := 0
 	if t>=move.wind+move.live:step = 3
@@ -134,7 +135,7 @@ func action_frame() -> int:
 
 func illustrated_pose(dt: float,state: int):
 	dirt += dt
-	$Body.visible = not buried and not rig
+	$Body.visible = not buried and not rig and not (fighter and fighter.field and fighter.field.host!=null)
 	var pose := 3 if fmod(dirt,4.6)>4.43 else int(dirt*3.7)%3
 	if state>0:pose = int(phase)%4
 	if rig:

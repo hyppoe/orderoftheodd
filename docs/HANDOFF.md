@@ -1,23 +1,19 @@
-# Handoff — 007B
+# Handoff — 007C (implemented, awaiting manual approval)
 
-Branch `milestone/007b`, uncommitted. Restoration point: tag `v0.7a` (`b6de627`). Awaiting manual gameplay approval; do not start 007C.
+Branch `milestone/007c`. 007B is approved and committed (`66f82ae`); `v0.7a` is the older restore point. 007C is **not committed**. Nothing pushed or merged.
 
-## Done
-- Toaster, Brick, Turtle, Zombie: art, kits, unlocks, exploration spots, saves.
-- Mole: Scramble dodge, Surprise Excavation with steerable underground travel, drawn soil.
-- Mastery catalogue rebuilt for all ten guests and paced by model.
-- Art pass: room windows, rugs and boxy props, dungeon bells, training dummy, effect rings, dots and eruptions.
-- Report: `docs/PROMPT_007B_REPORT.md`.
+## Design decisions
+- Kits (signature first): pigeon dive_bomb, delivery, wing_gust / lightweight, shiny_things, royal_presence. moth hypnotic_dust, guiding_light, silk_cocoon / drawn_to_light, lingering_dust, soft_glow. mermaid sirens_call, bubble_prison, undertow / resonance, encore, pearl_diver. ghost possession, haunting, fright_wail / between_worlds, skittish, long_shadow. nobody adds scrap_toss, paper_whirl / making_do, seam, lining. puddle adds riptide / fluid_form, skate, eddy.
+- Control effects live on enemy fighters (confused, charmed, weak, haunted). Bosses (anything with a `state`) ignore confusion, charm, possession and immobilize; heavy foes (resistance <= .5) get half duration.
+- Possession: the hero stays the controller (camera and input unchanged), the host follows with its own AI off, and hits on the hero land on the host. Ends on time, re-cast, dodge or host death.
+- Toaster's interim unlock ends once Mermaid exists (user decision): now Mermaid rank A. Already-unlocked Toasters stay.
 
-## Where things live
-- `art_source/007b.py` regenerates all 007B SVGs (`python art_source/007b.py`, then `--import`).
-- `scripts/combat/guest_field.gd` (four kits), `earth.gd` (soil), `scripts/characters/brick_rig.gd`.
-- Mastery targets: `resources/progression/mastery.gd` (`PACE` multipliers per guest and rank).
+## Status
+- [x] Art, mechanics, four kits, completed Nobody/Puddle kits, unlocks, mastery, exploration, saves.
+- [x] Tests and captures; details and known limitations in `docs/PROMPT_007C_REPORT.md`.
+- [ ] Manual gameplay approval. Stop here until then; do not start DJ, Necromancer or Hyppoe.
 
-## Tests
-Console Godot, from the project root: `-s tests/<name>.gd`. `kits007b`, `art` and `fit` need a window; the rest run `--headless`.
-`art.gd` needs `-- check`. `tests/shots_007b.gd -- after` retakes comparison captures into `tests/007b/`; `tests/record007b.gd` records the clip. Last full run: all passing (see the report).
-
-## Outstanding
-- Manual play: feel of the four kits and Mole, real mastery timing, art approval.
-- Decided by the user: Toaster unlocks at Turtle rank B until the Mermaid exists, then revisit (`interim` in `resources/progression/odd.gd`).
+## Resume
+- New tests: `tests/kits007c.gd` (windowed), `tests/record007c.gd` (movie).
+- Test runs overwrite tracked screenshots; restore them with `git checkout -- 'tests/*.png'`.
+- `play`'s "window" check fails on this laptop for 007B too.

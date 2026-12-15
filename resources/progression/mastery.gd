@@ -46,7 +46,9 @@ const OWN = {
 		["n.final","shared_kill",35,3,"Finish {n} more foes with borrowed abilities",70,"n.roll"],
 		["n.bag","hit.bash",100,3,"Land {n} more Bag Bashes",60,"n.punch"],
 		["n.hero","shared",140,4,"Land {n} more borrowed ability hits",100,"n.shared"],
-		["n.closer","hit.finish",140,4,"Land {n} more combo finishers",100,"n.follow"]
+		["n.closer","hit.finish",140,4,"Land {n} more combo finishers",100,"n.follow"],
+		["n.toss","hit.scrap_toss",15,1,"Hit {n} foes with Scrap Toss",30],
+		["n.whirl","hit.paper_whirl",30,3,"Catch foes in Paper Whirl {n} times",60]
 	],
 	"puddle":[
 		["p.lash","hit.lash",30,0,"Land {n} Liquid Lashes",15],
@@ -60,7 +62,8 @@ const OWN = {
 		["puddle.downpour","hit.glob",60,3,"Land {n} more Water Globs",65,"p.glob"],
 		["puddle.wave","multi",20,3,"Catch 3 foes at once {n} more times",70,"p.surge"],
 		["puddle.deluge","flood_hit",30,4,"Sweep {n} foes with Flash Flood",100],
-		["puddle.ocean","fluid",90,4,"Flow under pressure {n} more times",100,"puddle.tide"]
+		["puddle.ocean","fluid",90,4,"Flow under pressure {n} more times",100,"puddle.tide"],
+		["puddle.riptide","hit.riptide",30,3,"Drag foes through Riptide {n} times",60]
 	],
 	"rat":[
 		["rat.poison","poison",15,0,"Apply poison {n} times",15],
@@ -181,6 +184,58 @@ const OWN = {
 		["zombie.brink","low_kill",35,3,"Defeat {n} more foes while badly hurt",70,"zombie.low"],
 		["zombie.glutton","lifesteal",130,4,"Recover {n} more HP",100,"zombie.drain3"],
 		["zombie.gentleman","low_kill",80,4,"Defeat {n} more foes on the brink",100,"zombie.brink"]
+	],
+	"pigeon":[
+		["pigeon.dive","hit.dive_bomb",8,0,"Land {n} Dive Bombs",15],
+		["pigeon.aerial","aerial_hit",10,0,"Strike {n} times from the air",15],
+		["pigeon.roost","roost",1,0,"Claim the high perch",15],
+		["pigeon.delivery","hit.delivery",20,1,"Splatter foes {n} times",30],
+		["pigeon.peck","hit.peck_c",25,1,"Land {n} final pecks",30],
+		["pigeon.aerial2","aerial_hit",35,1,"Strike {n} more times from the air",30,"pigeon.aerial"],
+		["pigeon.flock","cast.birds_feather",3,2,"Summon 3 flocks",40],
+		["pigeon.shiny","shiny",6,2,"Pocket {n} shiny things",40],
+		["pigeon.gust","hit.wing_gust",30,3,"Buffet foes {n} times",60],
+		["pigeon.ace","aerial_hit",100,3,"Strike {n} more times from the air",75,"pigeon.aerial2"],
+		["pigeon.monarch","hit.dive_bomb",60,4,"Land {n} more Dive Bombs",100,"pigeon.dive"]
+	],
+	"moth":[
+		["moth.hypno","hit.hypnotic_dust",10,0,"Dust {n} foes with Hypnotic Dust",15],
+		["moth.lit","light_hit",15,0,"Strike {n} times beside a light",15],
+		["moth.markings","markings",1,0,"Read the hidden writing",15],
+		["moth.confused","confused_hit",6,1,"Make confused foes hit friends {n} times",30],
+		["moth.drawn","drawn",8,1,"Draw {n} foes to your light",25],
+		["moth.bloom","cast.lunar_bloom",3,2,"Open 3 Lunar Blooms",40],
+		["moth.dazed","dazed_hit",30,2,"Strike dazed foes {n} times",45],
+		["moth.confused2","confused_hit",20,2,"Turn friends on each other {n} more times",50,"moth.confused"],
+		["moth.betray","confused_kill",12,3,"Fell {n} foes by their friends",75],
+		["moth.lantern","light_hit",160,4,"Strike {n} more times beside a light",100,"moth.lit"],
+		["moth.weaver","dazed_hit",130,4,"Strike dazed foes {n} more times",100,"moth.dazed"]
+	],
+	"mermaid":[
+		["mermaid.siren","hit.sirens_call",10,0,"Charm {n} foes",15],
+		["mermaid.charmed","charmed_hit",10,0,"Strike charmed foes {n} times",15],
+		["mermaid.tide","tide",1,0,"Sing to the old sluice",15],
+		["mermaid.bubble","hit.bubble_prison",10,1,"Burst {n} bubbles on foes",30],
+		["mermaid.combo","bubble_combo",10,1,"Strike bubbled foes {n} times",30],
+		["mermaid.charmed2","charmed_hit",35,1,"Strike charmed foes {n} more times",30,"mermaid.charmed"],
+		["mermaid.song","cast.sea_song",3,2,"Sing the Forgotten Sea 3 times",40],
+		["mermaid.resonate","resonance_max",8,2,"Reach full Resonance {n} times",45],
+		["mermaid.undertow","hit.undertow",30,3,"Batter foes {n} times in the Undertow",60],
+		["mermaid.combo2","bubble_combo",45,3,"Strike bubbled foes {n} more times",70,"mermaid.combo"],
+		["mermaid.diva","charmed_hit",120,4,"Strike charmed foes {n} more times",100,"mermaid.charmed2"]
+	],
+	"ghost":[
+		["ghost.phase","phase",5,0,"Phase through {n} foes",15],
+		["ghost.possess","possess",3,0,"Possess {n} tired foes",15],
+		["ghost.veil","veil",1,0,"Pass the spectral barrier",15],
+		["ghost.hosted","possess_hit",12,1,"Land {n} strikes in a borrowed body",35],
+		["ghost.haunt","hit.haunting",15,1,"Haunt {n} foes",25],
+		["ghost.other","cast.other_side",3,2,"Open the Other Side 3 times",40],
+		["ghost.spread","haunt_spread",8,2,"Spread a haunting {n} times",45],
+		["ghost.hosted2","possess_hit",30,2,"Land {n} more borrowed strikes",50,"ghost.hosted"],
+		["ghost.wail","hit.fright_wail",30,3,"Shriek at foes {n} times",60],
+		["ghost.poltergeist","possess",30,4,"Possess {n} more tired foes",100,"ghost.possess"],
+		["ghost.phantom","phase",90,4,"Phase through {n} more foes",100,"ghost.phase"]
 	]
 }
 
@@ -196,6 +251,10 @@ const PACE = {
 	"toaster":[2.87,1.58,1.60,2.20,0.89],
 	"brick":[2.87,1.31,2.08,2.50,0.84],
 	"turtle":[2.87,1.31,2.12,2.50,1.08],
+	"pigeon":[1.80,1.60,1.60,2.40,1.60],
+	"moth":[1.80,1.60,1.50,2.00,1.00],
+	"mermaid":[1.80,1.60,1.50,2.00,1.00],
+	"ghost":[1.80,1.60,1.50,2.00,1.00],
 	"zombie":[2.87,1.43,2.00,2.20,0.60]
 }
 

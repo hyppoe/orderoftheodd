@@ -26,6 +26,8 @@ func setup(id,texture,at,factor):
 	# Redrawn room props share the old sprites' size, so placement is unchanged.
 	if texture in ["bed","junk","map","lamp","seat"]:path = "res://assets/illustrated/prop_"+texture+".svg"
 	art.texture = load(path)
+	# Lamps count as light for anyone drawn to it.
+	if texture=="lamp":add_to_group("light_source")
 	art.scale = Vector2.ONE*factor
 	height = art.texture.get_height()*factor
 	art.position.y = -height*.5+5

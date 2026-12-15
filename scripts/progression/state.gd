@@ -194,7 +194,8 @@ func owned(id: String) -> int:
 	return globals.get(id,abilities.get(id,0))
 
 func speed_for(hero: String) -> float:
-	return 1.0+.04*owned("pace")+(.05 if "skate" in loadout(hero).passive else 0.0)
+	var passives: Array = loadout(hero).passive
+	return 1.0+.04*owned("pace")+(.05 if "skate" in passives else 0.0)+(.12 if "lightweight" in passives else 0.0)
 
 func costs(id: String) -> Array:
 	if Data.GLOBALS.has(id):return Data.GLOBALS[id][2]

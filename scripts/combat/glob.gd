@@ -5,13 +5,22 @@ var attack: Dictionary
 var dir: Vector2
 var distance := 0.0
 var wet: bool
+var firer
 func setup(f,definition):
 	source = f
 	attack = definition
 	dir = f.aim
 	global_position = f.global_position
 	wet = f.hero
+	firer = f
 	z_index = 3
+	if not f.hero and f.confused>0:
+		# A confused spit counts as the guest's own doing.
+		source = f.arena.player.fighter
+		attack = attack.duplicate()
+		attack.damage *= 5
+		attack.source_kind = "turned"
+		wet = true
 
 func _physics_process(dt):
 	if not is_instance_valid(source):
@@ -41,7 +50,10 @@ func _physics_process(dt):
 			pop()
 			return
 	for target in source.arena.fighters:
-		if target.hero!=wet and target.health.hp>0 and target.global_position.distance_to(position)<target.radius+8:
+		var foe: bool = target.hero!=wet and target!=firer
+		var worn = source.arena.player.fighter.field
+		if wet and worn and target==worn.host:foe = false
+		if foe and target.health.hp>0 and target.global_position.distance_to(position)<target.radius+8:
 			source.strike(target,attack,dir)
 			pop()
 			return

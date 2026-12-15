@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/combat/kit.gd" id="1"]
+[resource]
+script = ExtResource("1")
+hp = 10
+resistance = 0.9
+combo = PackedStringArray("dust_a", "dust_b", "dust_c")
+primary = "hypnotic_dust"
+evade = "wing_flicker"

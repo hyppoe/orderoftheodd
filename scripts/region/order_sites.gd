@@ -12,7 +12,11 @@ const SITES = {
 	"toaster":{"at":Vector2(330,505),"key":"order.stove"},
 	"brick":{"at":Vector2(880,420),"key":"order.cairn"},
 	"turtle":{"at":Vector2(640,300),"key":"order.lantern"},
-	"zombie":{"at":Vector2(205,366),"key":"order.grave"}
+	"zombie":{"at":Vector2(205,366),"key":"order.grave"},
+	"pigeon":{"at":Vector2(745,312),"exit":Vector2(745,258),"key":"order.perch"},
+	"moth":{"at":Vector2(618,474),"key":"order.markings"},
+	"mermaid":{"at":Vector2(355,312),"key":"order.sluice"},
+	"ghost":{"at":Vector2(472,378),"exit":Vector2(536,378),"key":"order.veil"}
 }
 var room
 var effect := 0.0
@@ -44,6 +48,11 @@ func inspect() -> bool:
 	effect = .58
 	launch = player.position
 	if id=="mole" and player.fighter.is_burrowed():player.fighter.surface(true)
+	if id=="pigeon":
+		var actor = player.get_node("Actor")
+		var hop: Tween = actor.create_tween()
+		hop.tween_property(actor,"position:y",-54.0,.18).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		hop.tween_property(actor,"position:y",0.0,.30).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if site.has("exit"):
 		player.position = site.exit
 		player.stride = Vector2.ZERO
@@ -90,6 +99,26 @@ func draw_keepsake(key: String, at: Vector2, found: bool):
 			draw_polyline(PackedVector2Array([at+Vector2(-5,-10),at+Vector2(4,-9)]),INK,2.0,true)
 			if found:
 				for k in [-1,0,1]:Organic.dot(self,at+Vector2(k*7,7-absf(k)*2),3.0,Color("d8938a"),k+2)
+		"pigeon":
+			rough([Vector2(-4,6),Vector2(-3,-20),Vector2(4,-21),Vector2(5,6)],at,Color("8a6a4c"))
+			rough([Vector2(-17,-22),Vector2(-12,-28),Vector2(15,-27),Vector2(18,-21),Vector2(0,-18)],at,Color("a78a62"))
+			if found:rough([Vector2(-6,-28),Vector2(-8,-37),Vector2(-2,-32),Vector2(1,-40),Vector2(5,-32),Vector2(10,-36),Vector2(8,-28)],at,glow)
+		"moth":
+			var ink := glow if found else Color("b9a7d8")
+			for k in 3:
+				var p: Vector2 = at+Vector2(-13+k*13,-4+(k%2)*4)
+				draw_polyline(PackedVector2Array([p+Vector2(-4,3),p+Vector2(0,-6),p+Vector2(4,1),p+Vector2(-1,5),p+Vector2(-2,0)]),ink,2.2,true)
+		"mermaid":
+			rough([Vector2(-18,4),Vector2(-16,-12),Vector2(-9,-14),Vector2(-8,5)],at,Color("75827c"))
+			rough([Vector2(9,5),Vector2(10,-14),Vector2(17,-11),Vector2(19,4)],at,Color("75827c"))
+			var lift := -15 if found else 0
+			rough([Vector2(-9,-3+lift),Vector2(10,-4+lift),Vector2(10,4+lift*.7),Vector2(-9,5+lift*.7)],at,Color("6f93a8"))
+			if found:
+				for k in [-1,0,1]:draw_polyline(PackedVector2Array([at+Vector2(k*5-2,-6),at+Vector2(k*5+2,0),at+Vector2(k*5-2,6)]),Color("a9d6dd"),2.0,true)
+		"ghost":
+			rough([Vector2(-14,5),Vector2(-15,-22),Vector2(-6,-34),Vector2(7,-34),Vector2(15,-23),Vector2(15,5),Vector2(8,5),Vector2(8,-20),Vector2(0,-27),Vector2(-7,-20),Vector2(-7,5)],at,Color("8d8595"))
+			var veil := Color(.73,.84,.78,.25 if found else .72)
+			draw_colored_polygon(PackedVector2Array([at+Vector2(-7,4),at+Vector2(-7,-19),at+Vector2(0,-26),at+Vector2(8,-19),at+Vector2(8,4),at+Vector2(3,0),at+Vector2(-2,5)]),veil)
 
 func _draw():
 	if not room:return
@@ -100,7 +129,9 @@ func _draw():
 		if room.player.position.distance_to(at)>380:continue
 		var found: bool = room.memory.seen.has(site.key)
 		if key=="mole" and not found and (id!="mole" or not room.player.fighter.is_burrowed()):continue
-		if key in ["toaster","brick","turtle","zombie"]:
+		# Hidden writing shows itself only to the lantern.
+		if key=="moth" and not found and (id!="moth" or room.player.position.distance_to(at)>90):continue
+		if key in ["toaster","brick","turtle","zombie","pigeon","moth","mermaid","ghost"]:
 			draw_keepsake(key,at,found)
 			continue
 		var poly := PackedVector2Array([at+Vector2(-16,3),at+Vector2(-12,-8),at+Vector2(4,-10),at+Vector2(16,-4),at+Vector2(18,4),at+Vector2(4,9),at+Vector2(-12,8)])

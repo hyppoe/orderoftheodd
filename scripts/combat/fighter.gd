@@ -1,7 +1,7 @@
 extends Node2D
 const Moves = preload("res://resources/combat/moves.gd")
 const Order = preload("res://resources/characters/order.gd")
-const Field = preload("res://scripts/combat/guest_field.gd")
+const Field = preload("res://scripts/combat/spectral_field.gd")
 # Surprise Excavation: tumble in, travel below, bulge, erupt, shake off.
 const DIG = {"enter":.50,"under":2.35,"bulge":.22}
 var field
@@ -30,6 +30,10 @@ var boost := 0.0
 var fired := false
 var curios: RefCounted
 var slow := 0.0
+# Control effects other guests can place on an enemy.
+var confused := 0.0
+var charmed := 0.0
+var weak := 0.0
 var scorch := 0.0
 var scorch_tick := 0.0
 var scorch_source: Node2D
@@ -95,12 +99,26 @@ func dig_phase() -> String:
 	if elapsed<move.wind:return "bulge"
 	return "rise" if elapsed<move.wind+move.live else "land"
 
+# A confused enemy fights its own side.
+func hostile(target) -> bool:
+	if hero:return not target.hero and (not field or target!=field.host)
+	if confused>0:return target!=self and not target.hero
+	return target.hero
+
 func start(id: String, direction: Vector2) -> bool:
+	var wearing: bool = hero and field!=null and field.host!=null
+	if wearing:
+		if id=="possession" or id==kit.evade:
+			field.unpossess()
+			return true
+		if id not in kit.combo:return false
+		id = field.host.kit.combo[0]
 	if is_burrowed() and (id=="surprise_excavation" or id==kit.evade):
 		surface(true)
 		return true
 	var free: bool = hero and arena.prefs.get("dev",{}).get("nocooldown",false)
 	if id.is_empty() or not move.is_empty() or stun>0 or (not free and cooldown.get(id,0)>0) or health.hp<=0:return false
+	if id=="possession" and not field.possession_target():return false
 	if Order.ULTIMATES.has(id):
 		if ultimate_id()!=id or charge<Order.CHARGE.maximum:return false
 		charge = 0.0
@@ -108,6 +126,13 @@ func start(id: String, direction: Vector2) -> bool:
 	move = Moves.get_move(id)
 	if move.is_empty():return false
 	if progression:move = adjust_permanent(move)
+	if wearing:
+		move.damage = field.HOSTED.get(id,move.damage*4)+progression.owned("force")
+		move.wind *= .45
+		move.rest *= .6
+		move.cool = 0.0
+		move.source_kind = "possessed"
+	if not hero and weak>0:move.wind *= 1.3
 	if curios:move = curios.adjust(move,self)
 	if not hero and arena.dungeon and arena.running():
 		var tempo: float = arena.visit.tuning().tempo
@@ -119,7 +144,7 @@ func start(id: String, direction: Vector2) -> bool:
 	hits.clear()
 	summon_hits.clear()
 	trail_tick = 0.0
-	if hero and id in kit.combo:
+	if hero and not wearing and id in kit.combo:
 		if id==kit.combo[0]:chain_hits = 0
 		combo = (combo+1)%kit.combo.size()
 		grace = move.wind+move.live+move.rest+.39
@@ -130,6 +155,13 @@ func start(id: String, direction: Vector2) -> bool:
 	if id=="surprise_excavation":
 		dodge_reported = false
 		if field:field.soil().toss(global_position,6,50)
+	# Airborne strikes leave the ground for their whole flight.
+	if id in ["dive_bomb","delivery"]:health.immunity = maxf(health.immunity,move.wind+move.live)
+	if id=="dive_bomb":
+		var prey = field.nearest(global_position,175,aim,55)
+		if prey:
+			aim = global_position.direction_to(prey.global_position)
+			move.drive = minf(move.drive,global_position.distance_to(prey.global_position)/move.live)
 	return true
 
 func tick(dt: float):
@@ -156,10 +188,14 @@ func tick(dt: float):
 			if health.damage(1,Vector2.ZERO,.06) and health.hp==0 and is_instance_valid(scorch_source):
 				scorch_source.curios.burst(scorch_source,self)
 	stun = maxf(0,stun-dt)
+	confused = maxf(0,confused-dt)
+	charmed = maxf(0,charmed-dt)
+	weak = maxf(0,weak-dt)
 	blink = maxf(0,blink-dt)
 	boost = maxf(0,boost-dt)
 	push = push.move_toward(Vector2.ZERO,dt*935)
-	for id in cooldown:cooldown[id] = maxf(0,cooldown[id]-dt)
+	var haste: float = 1.5 if field and field.lit() else 1.0
+	for id in cooldown:cooldown[id] = maxf(0,cooldown[id]-dt*haste)
 	follow_time = maxf(0,follow_time-dt)
 	link_time = maxf(0,link_time-dt)
 	guard_time = maxf(0,guard_time-dt)
@@ -189,12 +225,12 @@ func tick(dt: float):
 			arena.get_node("Depth").add_child(glob)
 			glob.setup(self,move)
 	if move.damage==0 or move.id in ["glob","spit"]:return
-	if hero and Order.EFFECTS.get(move.id,"poison")!="poison":return
-	if not hero:
+	if hero and Order.EFFECTS.get(move.id,"poison") not in ["poison","gust"]:return
+	if not hero and confused<=0:
 		var defence = arena.player.fighter.field
 		if defence:defence.harm_allies(global_position,move.reach,move.damage,self,move.arc,summon_hits)
 	for target in arena.fighters:
-		if target.hero==hero or target in hits or target.health.hp<=0:continue
+		if not hostile(target) or target in hits or target.health.hp<=0:continue
 		var v: Vector2 = target.global_position-global_position
 		if v.length()>move.reach+target.radius:continue
 		if v.length()>target.radius and absf(aim.angle_to(v))>deg_to_rad(move.arc):continue
@@ -204,6 +240,9 @@ func tick(dt: float):
 		if move.id=="flash_flood":
 			attack = move.duplicate()
 			attack.source_kind = "ultimate"
+		if not hero and confused>0:
+			arena.player.fighter.field.turned_hit(self,target,attack)
+			continue
 		strike(target,attack,v.normalized() if move.id in ["burst","flash_flood"] else aim)
 
 func dig(dt: float):
@@ -244,9 +283,10 @@ func strike(target,attack,dir: Vector2) -> bool:
 	if target.hero and target.field and target.health.hp>0:target.field.struck_by(self)
 	if target.health.immunity>0 or target.health.hp<=0:return false
 	var mode: String = attack.get("source_kind","")
-	var primary := mode not in ["echo","poison","cloud","offspring","ultimate","summon"]
+	var primary := mode not in ["echo","poison","cloud","offspring","ultimate","summon","turned","curse"]
 	var tuned: Dictionary = curios.prepare(self,target,attack) if curios and primary else attack
 	var amount: int = target.curios.incoming(tuned.damage) if target.curios else tuned.damage
+	if not hero and weak>0 and amount>1:amount -= 1
 	if hero and not target.health.practice:amount = field.damage_for(target,{"damage":amount,"source_kind":mode})
 	if target.progression and target.progression.owned("guard")>=2 and amount>=2 and target.guard_time<=0:
 		amount -= 1
@@ -254,7 +294,7 @@ func strike(target,attack,dir: Vector2) -> bool:
 	if target.health.damage(amount,dir*tuned.push,.72 if target.hero else .06):
 		if progression and not target.health.practice:
 			engaged_time = 3.0
-			if mode not in ["echo","poison","ultimate"]:record_hit(target,attack.id)
+			if mode not in ["echo","poison","ultimate","turned","curse","possessed"]:record_hit(target,attack.id)
 			field.on_hit(target,attack)
 			if primary:gain_charge("hit")
 			if target.health.hp==0:
@@ -287,9 +327,11 @@ func motion(desired: Vector2) -> Vector2:
 		"bulge":return Vector2.ZERO
 		"rise","land":return push
 	if move.id=="flash_flood" and active():return desired*1.27
+	if move.id=="dive_bomb":return aim*move.drive if active() else Vector2.ZERO
 	var drive := Vector2.ZERO
 	if active() and move.id not in ["glob","spit"]:drive = aim*move.drive
 	var control := .79 if hero else 0.0
+	if hero and passive("lightweight"):control = .97
 	if dodging() or move.id=="bash":control = .12
 	if move.id=="vanishing_act":control = .55
 	return desired*control+drive+push
@@ -372,7 +414,8 @@ func gain_charge(source: String):
 	if ultimate_id().is_empty() or (not move.is_empty() and Order.ULTIMATES.has(move.id)):return
 	var signature := {"rat":["poison"],"clown":["trick"],"mole":["ambush"],
 		"magician":["summon"],"puddle":["fluid","dodge"],
-		"toaster":["heat"],"brick":["stagger"],"turtle":["absorb"],"zombie":["drain"]}
+		"toaster":["heat"],"brick":["stagger"],"turtle":["absorb"],"zombie":["drain"],
+		"pigeon":["aerial"],"moth":["light"],"mermaid":["charm"],"ghost":["phase"]}
 	var value := 0.0
 	if hero_id=="toaster" and source=="hit" and field.heat>=Order.HEAT.hot:source = "heat"
 	if source in ["hit","kill"]:value = Order.CHARGE[source]

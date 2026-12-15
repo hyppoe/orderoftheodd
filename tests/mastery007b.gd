@@ -13,10 +13,12 @@ const RATES = {
 	"surface":3.0,"scramble":1.4,"ambush":3.0,"aftershock":1.6,"under_strike":2.2,"seismic":2.0,
 	"mark":8.0,"summon_hit":22.0,"rally_hit":10.0,"multiply":.9,"summon_kill":2.0,"numbers":10.0,"marked_kill":1.6,"troupe":3.0,"gift":.5,
 	"fluid":3.0,"flood_hit":1.2,"vent":.9,"hot_kill":2.0,"chain":4.0,"stagger":3.0,"shrug":1.2,"crumble":2.0,
-	"absorb":3.0,"counter":1.4,"reflect":1.0,"mend":.5,"thorn":1.4,"lifesteal":4.0,"low_kill":1.4,"refuse":.15
+	"absorb":3.0,"counter":1.4,"reflect":1.0,"mend":.5,"thorn":1.4,"lifesteal":4.0,"low_kill":1.4,"refuse":.15,
+	"aerial_hit":3.0,"shiny":1.0,"drawn":1.5,"confused_hit":2.0,"confused_kill":.5,"light_hit":4.0,"dazed_hit":4.0,
+	"charmed_hit":3.0,"bubble_combo":1.5,"resonance_max":.8,"phase":2.0,"possess":.7,"possess_hit":2.5,"haunt_spread":.8
 }
 # One-off discoveries and first uses arrive on a schedule instead of repeating.
-const ONCE = {"passage":3.0,"plate":3.0,"tremor":3.0,"retrieve":3.0,"ember":3.0,"cairn":3.0,"rest":3.0,"grave":3.0,"shallows":5.0}
+const ONCE = {"passage":3.0,"plate":3.0,"tremor":3.0,"retrieve":3.0,"ember":3.0,"cairn":3.0,"rest":3.0,"grave":3.0,"shallows":5.0,"roost":3.0,"markings":3.0,"tide":3.0,"veil":3.0}
 
 func _initialize():
 	var failed := false

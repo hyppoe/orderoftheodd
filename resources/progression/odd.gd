@@ -3,7 +3,7 @@ extends Resource
 const Order = preload("res://resources/characters/order.gd")
 const Mastery = preload("res://resources/progression/mastery.gd")
 const HEROES = Order.PLAYABLE
-const NAMES = {"nobody":"The Nobody","rat":"The Rat","puddle":"The Puddle","mole":"The Mole","clown":"The Clown","brick":"The Brick","pigeon":"Pigeon","zombie":"The Zombie","magician":"The Magician","turtle":"The Turtle","moth":"Moth","ghost":"Ghost","mermaid":"Mermaid","necromancer":"Necromancer","dj":"DJ","toaster":"The Toaster","hyppoe":"Hyppoe"}
+const NAMES = {"nobody":"The Nobody","rat":"The Rat","puddle":"The Puddle","mole":"The Mole","clown":"The Clown","brick":"The Brick","pigeon":"The Pigeon","zombie":"The Zombie","magician":"The Magician","turtle":"The Turtle","moth":"The Moth","ghost":"The Ghost","mermaid":"The Mermaid","necromancer":"Necromancer","dj":"DJ","toaster":"The Toaster","hyppoe":"Hyppoe"}
 const RANKS = ["F","D","C","B","A","S"]
 const POINTS = [0,100,250,450,700,1000]
 const OLD_POINTS = [0,3,5,7,9,10]
@@ -68,6 +68,35 @@ const ABILITIES = {
 	"second_helping":["Second Helping","zombie",0,"passive","Heal from damage dealt by any attack."],
 	"refuses_rest":["Refuses to Rest","zombie",2,"passive","Survive one fatal blow in each room."],
 	"desperate_manners":["Desperate Manners","zombie",4,"passive","At low HP, hit and heal harder."],
+	"scrap_toss":["Scrap Toss","nobody",1,"active","Fling a balled-up scrap a long way."],
+	"paper_whirl":["Paper Whirl","nobody",3,"active","Spin your bag and clear the space around you."],
+	"making_do":["Making Do","nobody",0,"passive","Borrowed abilities hit harder for you."],
+	"riptide":["Riptide","puddle",3,"active","A whirlpool that drags foes together."],
+	"fluid_form":["Fluid Form","puddle",0,"passive","A long flow empowers your next attack."],
+	"dive_bomb":["Dive Bomb","pigeon",0,"active","Take off and crash onto a target."],
+	"delivery":["Unfortunate Delivery","pigeon",1,"active","Drop a slowing mess from above."],
+	"wing_gust":["Wing Gust","pigeon",3,"active","Beat foes back with a great flap."],
+	"lightweight":["Lightweight","pigeon",0,"passive","Move faster, even while attacking."],
+	"shiny_things":["Shiny Things","pigeon",2,"passive","Defeated foes sometimes drop Scraps."],
+	"royal_presence":["Royal Presence","pigeon",4,"passive","Foes near you move more slowly."],
+	"hypnotic_dust":["Hypnotic Dust","moth",0,"active","Confused foes attack one another."],
+	"guiding_light":["Guiding Light","moth",1,"active","An orb that draws foes in, then bursts."],
+	"silk_cocoon":["Silk Cocoon","moth",3,"active","Block one blow and burst with dust."],
+	"drawn_to_light":["Drawn to Light","moth",0,"passive","Near light: more power, faster cooldowns."],
+	"lingering_dust":["Lingering Dust","moth",2,"passive","Dust drifts wider and longer."],
+	"soft_glow":["Soft Glow","moth",4,"passive","Hurt weakened and confused foes more."],
+	"sirens_call":["Siren's Call","mermaid",0,"active","Charm foes and draw them close."],
+	"bubble_prison":["Bubble Prison","mermaid",1,"active","Hold a foe until the bubble bursts."],
+	"undertow":["Undertow","mermaid",3,"active","A current that pulls and batters."],
+	"resonance":["Resonance","mermaid",0,"passive","Repeated hits on one foe grow stronger."],
+	"encore":["Encore","mermaid",2,"passive","Hurt charmed and bubbled foes more."],
+	"pearl_diver":["Pearl Diver","mermaid",4,"passive","Every fourth defeat heals 1, twice a room."],
+	"possession":["Possession","ghost",0,"active","Wear a weakened foe and use its attack."],
+	"haunting":["Haunting","ghost",1,"active","A curse that spreads when its host falls."],
+	"fright_wail":["Frightened Wail","ghost",3,"active","Shriek, and shove everything away."],
+	"between_worlds":["Between Worlds","ghost",0,"passive","Phasing through a foe empowers a strike."],
+	"skittish":["Skittish","ghost",2,"passive","Flee faster after being hurt."],
+	"long_shadow":["Long Shadow","ghost",4,"passive","Curses last longer and spread further."],
 	"multiplying_rabbits":["Multiplying Like Rabbits","magician",0,"passive","Bunny kills can produce an additional bunny."],
 	"strength_numbers":["Strength in Numbers","magician",2,"passive","Gain damage per allied summon, up to a cap."],
 	"parting_gift":["Parting Gift","magician",4,"passive","Defeated summons burst with magic."]

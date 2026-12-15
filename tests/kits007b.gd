@@ -214,7 +214,8 @@ func guests():
 	model.mp.brick = 450
 	check(model.node_state("turtle")=="Available","Brick B opens Turtle")
 	model.mp.turtle = 450
-	check(model.node_state("toaster")=="Available","provisional Toaster route")
+	model.mp.mermaid = 1000
+	check(model.node_state("toaster")=="Available","Mermaid A opens Toaster")
 	model.mp.mole = 450
 	check(model.node_state("zombie")=="Available","Mole B opens Zombie")
 	# Saves written before these guests existed still load.

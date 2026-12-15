@@ -53,7 +53,22 @@ func think() -> Vector2:
 	var ranged := kind=="spore"
 	var target_at: Vector2 = f.arena.player.position
 	var field = f.arena.player.fighter.field
-	if field:
+	if f.charmed>0:
+		# Drawn to the singer, and in no mood to fight.
+		brain = "charmed"
+		var toward := target_at-position
+		return toward.normalized()*stats.speed*.8 if toward.length()>36 else Vector2.ZERO
+	var prey = null
+	if f.confused>0:
+		for other in f.arena.fighters:
+			if other==f or other.hero or other.health.hp<=0:continue
+			if field and other==field.host:continue
+			if not prey or position.distance_to(other.global_position)<position.distance_to(prey.global_position):prey = other
+		if not prey:
+			brain = "confused"
+			return Vector2.from_angle(time*4)*20
+		target_at = prey.global_position
+	if field and not prey:
 		var alternative: Dictionary = field.tactic(position)
 		if not alternative.is_empty():target_at = alternative.at
 	delta = target_at-position
