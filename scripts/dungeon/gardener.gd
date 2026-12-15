@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const Organic = preload("res://scripts/art/organic.gd")
 const LOOK = ["idle","walk","wind","strike","recover","hurt","phase","defeat"]
 const NAMES = ["Root Sweep","Unwanted Growth","Gardening Slam","Seed Scatter","Pulling Weeds"]
 const ORDER = [[0,1,2,0,3],[3,1,4,0,2],[4,2,0,3,1,0]]
@@ -206,7 +207,7 @@ func _draw():
 					root_ink(at_root,17)
 	if art.is_empty():return
 	draw_set_transform(Vector2(-16,7),0,Vector2(1,.26))
-	draw_circle(Vector2.ZERO,47,Color("36282765"))
+	Organic.dot(self,Vector2.ZERO,47,Color("36282765"))
 	var pose = {"wind":2,"strike":3,"recover":4,"phase":6,"defeat":7}.get(state,0)
 	if state=="hunt" and velocity.length()>0:pose = 1 if int(time*7)%2 else 0
 	if f.blink>.04 and state!="defeat":pose = 5

@@ -3,12 +3,12 @@ extends Resource
 const Order = preload("res://resources/characters/order.gd")
 const Mastery = preload("res://resources/progression/mastery.gd")
 const HEROES = Order.PLAYABLE
-const NAMES = {"nobody":"The Nobody","rat":"The Rat","puddle":"The Puddle","mole":"The Mole","clown":"The Clown","brick":"Brick","pigeon":"Pigeon","zombie":"Zombie","magician":"The Magician","turtle":"Turtle","moth":"Moth","ghost":"Ghost","mermaid":"Mermaid","necromancer":"Necromancer","dj":"DJ","toaster":"Toaster","hyppoe":"Hyppoe"}
+const NAMES = {"nobody":"The Nobody","rat":"The Rat","puddle":"The Puddle","mole":"The Mole","clown":"The Clown","brick":"The Brick","pigeon":"Pigeon","zombie":"The Zombie","magician":"The Magician","turtle":"The Turtle","moth":"Moth","ghost":"Ghost","mermaid":"Mermaid","necromancer":"Necromancer","dj":"DJ","toaster":"The Toaster","hyppoe":"Hyppoe"}
 const RANKS = ["F","D","C","B","A","S"]
 const POINTS = [0,100,250,450,700,1000]
 const OLD_POINTS = [0,3,5,7,9,10]
 const SLOTS = {"active":[1,2,2,3,3,3],"passive":[1,1,2,2,3,3]}
-const CHALLENGES = Mastery.CHALLENGES
+static var CHALLENGES: Dictionary = Mastery.build()
 const RANK_REWARDS = ["Main, dodge, signature and innate","Second special and first custom special slot",
 	"Second passive, first custom passive slot and ultimate","Third special and second custom special slot",
 	"Third passive and second custom passive slot","Mastery cosmetic, portrait border and emblem"]
@@ -44,6 +44,30 @@ const ABILITIES = {
 	"hat_trick":["Hat Trick","magician",0,"active","Summon three independently attacking bunnies."],
 	"rabbit_rally":["Rabbit Rally","magician",1,"active","Boost allied summons' speed and damage."],
 	"big_bunny":["The Big Bunny","magician",3,"active","Summon a giant bunny that charges and slams."],
+	"pop_bomb":["Pop Bomb","toaster",0,"active","Lob a charred slice that bursts wider when hot."],
+	"cord_arc":["Cord Arc","toaster",1,"active","A spark that leaps from foe to foe."],
+	"crumb_spill":["Crumb Spill","toaster",3,"active","Strew burning crumbs across the ground."],
+	"thermostat":["Thermostat","toaster",0,"passive","Hit harder above three fifths heat."],
+	"conductive":["Conductive","toaster",2,"passive","Sparks leap one foe further."],
+	"warm_welcome":["Warm Welcome","toaster",4,"passive","Dodging leaves hot crumbs behind."],
+	"demolition":["Demolition","brick",0,"active","A slam that sends a destructive shockwave."],
+	"stone_orbit":["Orbiting Masonry","brick",1,"active","Whirl loose stones around yourself."],
+	"tremor_line":["Foundation Crack","brick",3,"active","Split the ground in a staggering line."],
+	"mortar":["Old Mortar","brick",0,"passive","Shrug off every third blow."],
+	"crumbling_blow":["Crumbling Blow","brick",2,"passive","Deal more damage to staggered foes."],
+	"rubble":["Leave Rubble","brick",4,"passive","Heavy finishers leave slowing rubble."],
+	"shell_guard":["Shell Guard","turtle",0,"active","Absorb and reflect, then burst outward."],
+	"lantern_ward":["Lantern Ward","turtle",1,"active","A circle of light that turns projectiles."],
+	"shell_cannon":["Shell Cannon","turtle",3,"active","Spin forward through everything."],
+	"elder_patience":["Elder Patience","turtle",0,"passive","Absorbing empowers your next main attack."],
+	"moss_mend":["Moss Mend","turtle",2,"passive","Every third absorbed harm heals 1 HP."],
+	"thorned_ruins":["Thorned Ruins","turtle",4,"passive","Attackers who reach you are hurt."],
+	"grasping_hand":["Grasping Hand","zombie",0,"active","Throw a hand that clings and drinks."],
+	"limb_lob":["Borrowed Leg","zombie",1,"active","Hurl a leg that bursts on landing."],
+	"grave_waltz":["Grave Waltz","zombie",3,"active","Spin through foes, striking repeatedly."],
+	"second_helping":["Second Helping","zombie",0,"passive","Heal from damage dealt by any attack."],
+	"refuses_rest":["Refuses to Rest","zombie",2,"passive","Survive one fatal blow in each room."],
+	"desperate_manners":["Desperate Manners","zombie",4,"passive","At low HP, hit and heal harder."],
 	"multiplying_rabbits":["Multiplying Like Rabbits","magician",0,"passive","Bunny kills can produce an additional bunny."],
 	"strength_numbers":["Strength in Numbers","magician",2,"passive","Gain damage per allied summon, up to a cap."],
 	"parting_gift":["Parting Gift","magician",4,"passive","Defeated summons burst with magic."]
@@ -64,7 +88,7 @@ const ROSTER_TREE = {
 	"mermaid":{"at":Vector2(460,245),"ranks":{"turtle":3,"moth":3}},
 	"necromancer":{"at":Vector2(100,274),"ranks":{"ghost":4}},
 	"dj":{"at":Vector2(305,274),"ranks":{"ghost":3,"mermaid":3}},
-	"toaster":{"at":Vector2(538,274),"ranks":{"mermaid":4}},
+	"toaster":{"at":Vector2(538,274),"ranks":{"mermaid":4},"interim":{"turtle":3}},
 	"hyppoe":{"at":Vector2(305,303),"ranks":{"nobody":5,"rat":5,"puddle":5,"mole":5,"clown":5,"brick":5,"pigeon":5,"zombie":5,"magician":5,"turtle":5,"moth":5,"ghost":5,"mermaid":5,"necromancer":5,"dj":5,"toaster":5}}
 }
 # Reward ID maps to [star flag, scraps].
@@ -95,6 +119,13 @@ const GLOBALS = {
 }
 const SPECIAL_COSTS = [13,24,39]
 const ACCESS = {"roots":{"stars":0,"power":1}}
+
+# A guest whose authored prerequisite is not implemented yet uses its provisional route.
+static func needs(id: String) -> Dictionary:
+	var node: Dictionary = ROSTER_TREE[id]
+	for hero in node.ranks:
+		if hero not in HEROES and node.has("interim"):return node.interim
+	return node.ranks
 
 static func rank_reward(hero: String,level: int) -> String:
 	if level not in [1,2,3,4]:return RANK_REWARDS[level]

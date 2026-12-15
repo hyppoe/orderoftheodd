@@ -1,4 +1,5 @@
 extends "res://scripts/menus/ink.gd"
+const Organic = preload("res://scripts/art/organic.gd")
 const Roads = preload("res://resources/region/roads.gd")
 const CHART = preload("res://assets/roots/chart.png")
 const GRAIN = preload("res://assets/roots/grain.png")
@@ -35,7 +36,7 @@ func _draw():
 	var actor = w.player
 	var v = actor.stride.normalized() if actor.stride.length()>5 else actor.get_node("Actor").facing
 	var r = 13 if big else 10
-	draw_circle(p,r,Color("fff2b9"))
+	Organic.dot(self,p,r,Color("fff2b9"))
 	var tip = p+v*(r+8)
 	var side = v.orthogonal()*4
 	var arrow = PackedVector2Array([p+v*r+side,tip,p+v*r-side,p+v*r+side])
@@ -54,7 +55,7 @@ func forest():
 			var path = PackedVector2Array()
 			for p in row:path.append(point(Vector2(p[0],p[1])))
 			draw_polyline(path,Color("efd584"),maxf(3,44*scale_px))
-	draw_circle(center,184*scale_px,Color("ffe29160"))
+	Organic.dot(self,center,184*scale_px,Color("ffe29160"))
 	draw_texture_rect(atlas.fog,area,false)
 	for id in atlas.pins:
 		var item = atlas.pins[id]

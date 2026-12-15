@@ -163,7 +163,7 @@ func execute(value: String) -> String:
 		"unlock":
 			if arg=="all":
 				for id in Data.HEROES:state.unlock(id,true)
-				return "All six implemented guests unlocked."
+				return "All %d implemented guests unlocked." % Data.HEROES.size()
 			return "%s unlocked." % Data.NAMES[arg] if state.unlock(arg,true) else "Choose an implemented guest or all."
 		"character":
 			if not state.unlock(arg,true):return "Choose an implemented guest."

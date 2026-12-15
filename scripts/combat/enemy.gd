@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const Organic = preload("res://scripts/art/organic.gd")
 var brain := "idle"
 var kind: String
 var reward_id := ""
@@ -18,14 +19,14 @@ func setup(arena,id,at):
 	f.health.practice = kind=="dummy"
 	$Feet.shape = CircleShape2D.new()
 	$Feet.shape.radius = f.radius*.83
-	$Body.texture = load("res://assets/combat/"+kind+".png")
+	$Body.texture = load("res://assets/illustrated/training_dummy.svg" if kind=="dummy" else "res://assets/combat/"+kind+".png")
 	$Body.hframes = 7
 	time = at.x*.04
 	queue_redraw()
 
 func _draw():
 	draw_set_transform(Vector2.ZERO,0,Vector2(1,.32))
-	draw_circle(Vector2.ZERO,f.radius+5,Color("28152470"))
+	Organic.dot(self,Vector2.ZERO,f.radius+5,Color("28152470"))
 
 func think() -> Vector2:
 	var delta: Vector2 = f.arena.player.position-position

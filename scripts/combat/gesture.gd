@@ -1,4 +1,5 @@
 extends Node2D
+const Organic = preload("res://scripts/art/organic.gd")
 var f
 const INK = Color("31232a")
 const CREAM = Color("ffdf94")
@@ -15,6 +16,10 @@ func _draw():
 	if f.scorch>0:
 		draw_colored_polygon(PackedVector2Array([Vector2(15,-29),Vector2(18,-42),Vector2(21,-36),Vector2(26,-49),Vector2(25,-28)]),Color("d58b4e"))
 	if f.move.is_empty():return
+	var guest: bool = f.hero and f.hero_id in ["toaster","brick","turtle","zombie","mole"]
+	if guest:
+		draw_swing()
+		return
 	var m: Dictionary = f.move
 	var t: float = clampf((f.elapsed-m.wind)/m.live,0,1)
 	var wind: float = minf(f.elapsed/maxf(.001,m.wind),1)
@@ -32,8 +37,8 @@ func _draw():
 			draw_line(a*19,a*tip.length()*wind,Color("f3af66bb"),2)
 		draw_set_transform(Vector2(0,-67-4*wind))
 		stroke(PackedVector2Array([Vector2(-2,-12),Vector2(0,-4)]),CREAM,4)
-		draw_circle(Vector2(1,2),4,INK)
-		draw_circle(Vector2(1,2),2,CREAM)
+		Organic.dot(self,Vector2(1,2),4,INK)
+		Organic.dot(self,Vector2(1,2),2,CREAM)
 		return
 	if m.id in ["roll","surge","spit","glob","burrow","vanishing_act","scurry","slapstick"]:return
 	if m.id=="flash_flood":
@@ -77,10 +82,10 @@ func _draw():
 			var fin := v+unit*(13+sin(i)*7)*fade
 			var curve := PackedVector2Array([v*.78,v,fin+unit.orthogonal()*5])
 			stroke(curve,WATER,7*fade)
-			draw_circle(curve[2],5*fade,INK)
-			draw_circle(curve[2],4*fade,WATER)
+			Organic.dot(self,curve[2],5*fade,INK)
+			Organic.dot(self,curve[2],4*fade,WATER)
 			draw_line(v,v+unit*6,Color("e4f7ce"),2)
-			draw_circle(fin+unit*10,3*fade,Color("acf2d2"))
+			Organic.dot(self,fin+unit*10,3*fade,Color("acf2d2"))
 		return
 	if m.id in ["punch","hook","finish","lash"]:
 		var wet: bool = m.id=="lash"
@@ -95,8 +100,8 @@ func _draw():
 			limb.append(start.lerp(end,u)+side*sin(u*PI)*(sin(u*6-t*7)*9 if wet else k*4))
 		stroke(limb,WATER if wet else Color("654435"),8 if wet else 6)
 		var size := 12 if m.id=="finish" else 8
-		draw_circle(end,size+2,INK)
-		draw_circle(end,size,WATER if wet else Color("845c42"))
+		Organic.dot(self,end,size+2,INK)
+		Organic.dot(self,end,size,WATER if wet else Color("845c42"))
 		draw_line(end-Vector2(3,4),end+Vector2(2,-5),CREAM,2)
 	if f.active():
 		var arc := PackedVector2Array()
@@ -105,10 +110,26 @@ func _draw():
 			arc.append(center+dir.rotated(angle)*(m.reach+sin(i*.7)*2))
 		draw_polyline(arc,WATER if m.id=="lash" else CREAM,4 if m.push>200 else 2)
 
+# A tapered brush swipe for guests whose frames carry the body motion.
+func draw_swing():
+	var m: Dictionary = f.move
+	if not f.active() or m.damage==0 or m.id not in f.kit.combo and m.id!="shell_cannon":return
+	if f.hero_id=="toaster":return
+	var t: float = clampf((f.elapsed-m.wind)/m.live,0,1)
+	var tint: Color = {"brick":Color("d49a72"),"turtle":Color("d8cf8f"),"zombie":Color("cfd39b"),"mole":Color("e3c093")}[f.hero_id]
+	var turn := -1.0 if m.id in ["brick_cross","cane_hook","excavate_right"] else 1.0
+	for layer in 2:
+		var arc := PackedVector2Array()
+		for i in 12:
+			var angle := deg_to_rad(m.arc)*(i/5.5-1)*turn*minf(1.0,.4+t)
+			arc.append(Vector2(0,-17)+f.aim.rotated(angle)*(m.reach*(.86-layer*.2)+sin(i*1.9+layer)*2.5))
+		draw_polyline(arc,Color(INK,.8-t*.5),5.0-layer*2.0,true)
+		draw_polyline(arc,Color(tint,1.0-t*.55),2.8-layer,true)
+
 func bend(sprite: Sprite2D, pivot: Vector2):
 	sprite.modulate = Color(2.4,1.6,1.2) if f.blink>.09 else Color.WHITE
-	if f.health.immunity>0 and int(f.health.immunity*17)%2:sprite.modulate.a = .57
-	if f.move.is_empty():return
+	if f.health.immunity>0 and f.dig_phase().is_empty() and int(f.health.immunity*17)%2:sprite.modulate.a = .57
+	if f.move.is_empty() or f.hero_id in ["toaster","brick","turtle","zombie","mole"]:return
 	sprite.scale = Vector2.ONE
 	var m: Dictionary = f.move
 	var t: float = f.elapsed/(m.wind+m.live+m.rest)

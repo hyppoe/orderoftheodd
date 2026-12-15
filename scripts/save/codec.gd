@@ -143,7 +143,7 @@ static func valid_run(data: Variant,progress: Dictionary) -> bool:
 	if not stats.get("cd") is Dictionary:return false
 	for key in stats.cd:
 		if not stable_id(key) or not number(stats.cd[key],120):return false
-	if not number(stats.get("charge",0.0),100) or not number(stats.get("rally",0.0),6):return false
+	if not number(stats.get("heat",0.0),100) or not number(stats.get("charge",0.0),100) or not number(stats.get("rally",0.0),6):return false
 	if stats.has("kit_rng") and not stats.kit_rng is int:return false
 	var summons = stats.get("summons",[])
 	if not summons is Array or summons.size()>8:return false

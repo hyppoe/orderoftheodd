@@ -64,6 +64,7 @@ func remember(f):
 	stats.summons = f.field.snapshot()
 	stats.kit_rng = f.field.rng.state
 	stats.rally = f.field.rally
+	stats.heat = f.field.heat
 
 func restore(f):
 	effects.attach(f,current)
@@ -76,6 +77,7 @@ func restore(f):
 	f.field.restore(stats.get("summons",[]))
 	f.field.rng.state = stats.get("kit_rng",f.field.rng.state)
 	f.field.rally = stats.get("rally",0.0)
+	f.field.heat = stats.get("heat",0.0)
 
 func record_foe():
 	defeated += 1

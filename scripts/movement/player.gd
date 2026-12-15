@@ -29,7 +29,8 @@ func fight(dt,axis):
 	if fighter.health.hp<=0 or locked or (peaceful and fighter.hero_id!="mole"):return
 	for action in ["basic","primary","secondary","third","dodge","ultimate"]:
 		if Input.is_action_just_pressed(action):
-			if peaceful and action!="dodge":continue
+			# Mole may still tunnel in peaceful places.
+			if peaceful and action!="dodge" and not (action=="primary" and fighter.hero_id=="mole"):continue
 			buffered = action
 			buffer_time = .14
 	buffer_time -= dt
@@ -54,7 +55,7 @@ func _physics_process(dt):
 	if fighter:
 		fight(dt,axis)
 		if fighter.health.hp<=0:return
-		$Actor.rapid = fighter.dodging() or fighter.move.get("id")=="flash_flood"
+		$Actor.rapid = fighter.dodging() or fighter.move.get("id") in ["flash_flood","shell_cannon"]
 		collision_mask = 2 if $Actor.rapid else 6
 		$Actor.action_facing = Vector2.ZERO if fighter.move.is_empty() else fighter.aim
 		if not fighter.move.is_empty():fast = fighter.dodging() or fighter.move.id=="flash_flood"

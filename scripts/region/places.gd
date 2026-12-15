@@ -112,6 +112,13 @@ static func interior(w,id):
 	room.position = center
 	room.z_index = -1
 	w.add_child(room)
+	# Hand-drawn window and rug laid over the older rounded ones; floorboards remain.
+	var redraw := Sprite2D.new()
+	redraw.scale = room.scale
+	redraw.texture = load("res://assets/illustrated/over_"+id+".svg")
+	redraw.position = center
+	redraw.z_index = -1
+	w.add_child(redraw)
 	for wall in [[0,-52,540,22],[0,156,540,24],[-273,54,27,224],[273,54,27,224]]:
 		w.obstacle(center+Vector2(wall[0],wall[1]),Vector2(wall[2],wall[3]))
 	for row in ROOMS[id]:

@@ -1,7 +1,9 @@
 extends Node2D
 const Moves = preload("res://resources/combat/moves.gd")
 const Order = preload("res://resources/characters/order.gd")
-const Field = preload("res://scripts/combat/order_field.gd")
+const Field = preload("res://scripts/combat/guest_field.gd")
+# Surprise Excavation: tumble in, travel below, bulge, erupt, shake off.
+const DIG = {"enter":.50,"under":2.35,"bulge":.22}
 var field
 var charge := 0.0
 var charge_gap := 0.0
@@ -59,6 +61,10 @@ func setup(room,stats,is_player: bool,size_px: float):
 		field = Field.new()
 		field.owner_f = self
 		arena.get_node("Depth").add_child(field)
+		health.absorber = field.absorbs
+		health.last_stand = field.refuses
+		var actor = get_parent().get_node_or_null("Actor")
+		if actor:actor.fighter = self
 		var dev: Dictionary = arena.prefs.get("dev",{})
 		health.god = dev.get("god",false)
 		field.hitboxes = dev.get("hitboxes",false)
@@ -80,13 +86,19 @@ func active() -> bool:
 	return not move.is_empty() and elapsed>=move.wind and elapsed<move.wind+move.live
 
 func dodging() -> bool:
-	return active() and move.id==kit.evade
+	return is_burrowed() or active() and move.id==kit.evade
+
+func dig_phase() -> String:
+	if move.is_empty() or move.id!="surprise_excavation":return ""
+	if elapsed<DIG.enter:return "enter"
+	if elapsed<DIG.enter+DIG.under:return "under"
+	if elapsed<move.wind:return "bulge"
+	return "rise" if elapsed<move.wind+move.live else "land"
 
 func start(id: String, direction: Vector2) -> bool:
-	if id=="burrow" and is_burrowed():
+	if is_burrowed() and (id=="surprise_excavation" or id==kit.evade):
 		surface(true)
 		return true
-	if id=="surprise_excavation" and is_burrowed():surface(true)
 	var free: bool = hero and arena.prefs.get("dev",{}).get("nocooldown",false)
 	if id.is_empty() or not move.is_empty() or stun>0 or (not free and cooldown.get(id,0)>0) or health.hp<=0:return false
 	if Order.ULTIMATES.has(id):
@@ -114,6 +126,10 @@ func start(id: String, direction: Vector2) -> bool:
 	if id==kit.evade or id=="flash_flood":
 		dodge_reported = false
 		health.immunity = maxf(health.immunity,move.live+move.wind)
+		if id==kit.evade and field:field.stepped(id,aim)
+	if id=="surprise_excavation":
+		dodge_reported = false
+		if field:field.soil().toss(global_position,6,50)
 	return true
 
 func tick(dt: float):
@@ -153,9 +169,8 @@ func tick(dt: float):
 		chain_hits = 0
 	if move.is_empty():return
 	elapsed += dt
-	if move.id=="burrow" and elapsed>=move.live:
-		surface(false)
-		return
+	if move.id=="surprise_excavation":
+		dig(dt)
 	if elapsed>=move.wind+move.live+move.rest:
 		move = {}
 		return
@@ -191,6 +206,27 @@ func tick(dt: float):
 			attack.source_kind = "ultimate"
 		strike(target,attack,v.normalized() if move.id in ["burst","flash_flood"] else aim)
 
+func dig(dt: float):
+	var phase := dig_phase()
+	var before := elapsed-dt
+	if phase in ["enter","under","bulge"]:health.immunity = maxf(health.immunity,.08)
+	if phase=="under" and before<DIG.enter:
+		field.soil().toss(global_position,14,85)
+	if phase=="under":
+		if Engine.get_physics_frames()%4==0:
+			var stride: Vector2 = get_parent().velocity
+			field.soil().disturb(global_position,stride if stride.length()>8 else aim)
+			if stride.length()>8 and Engine.get_physics_frames()%8==0:field.soil().toss(global_position,2,38,-stride.normalized())
+	if phase=="bulge" and before<DIG.enter+DIG.under:
+		# Reaching the time limit surfaces on its own.
+		field.soil().toss(global_position,7,45)
+	if phase=="rise" and before<move.wind:
+		field.soil().toss(global_position,26,150)
+		field.jolt(3.4)
+	if phase=="land" and before<move.wind+move.live+.08 and elapsed>=move.wind+move.live+.08:
+		field.ambush = Order.STATUS.ambush
+		field.soil().toss(global_position,6,46)
+
 func blocked(a: Vector2,b: Vector2) -> bool:
 	return not get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(a,b,2)).is_empty()
 
@@ -205,6 +241,7 @@ func strike(target,attack,dir: Vector2) -> bool:
 			target.field.on_dodge()
 			target.gain_charge("dodge")
 		return false
+	if target.hero and target.field and target.health.hp>0:target.field.struck_by(self)
 	if target.health.immunity>0 or target.health.hp<=0:return false
 	var mode: String = attack.get("source_kind","")
 	var primary := mode not in ["echo","poison","cloud","offspring","ultimate","summon"]
@@ -244,7 +281,11 @@ func motion(desired: Vector2) -> Vector2:
 	if stun>0:return push
 	if slow>0:desired *= .68
 	if move.is_empty():return desired+push
-	if is_burrowed():return desired*1.29
+	match dig_phase():
+		"enter":return desired*.25+aim*46
+		"under":return desired*1.29
+		"bulge":return Vector2.ZERO
+		"rise","land":return push
 	if move.id=="flash_flood" and active():return desired*1.27
 	var drive := Vector2.ZERO
 	if active() and move.id not in ["glob","spit"]:drive = aim*move.drive
@@ -330,8 +371,10 @@ func ultimate_id() -> String:
 func gain_charge(source: String):
 	if ultimate_id().is_empty() or (not move.is_empty() and Order.ULTIMATES.has(move.id)):return
 	var signature := {"rat":["poison"],"clown":["trick"],"mole":["ambush"],
-		"magician":["summon"],"puddle":["fluid","dodge"]}
+		"magician":["summon"],"puddle":["fluid","dodge"],
+		"toaster":["heat"],"brick":["stagger"],"turtle":["absorb"],"zombie":["drain"]}
 	var value := 0.0
+	if hero_id=="toaster" and source=="hit" and field.heat>=Order.HEAT.hot:source = "heat"
 	if source in ["hit","kill"]:value = Order.CHARGE[source]
 	elif source in signature.get(hero_id,[]) and charge_gap<=0:
 		charge_gap = Order.CHARGE.special_gap
@@ -346,11 +389,11 @@ func fluid(_dt: float,speed: float,flowing: bool):
 	gain_charge("fluid")
 
 func is_burrowed() -> bool:
-	return not move.is_empty() and move.id=="burrow"
+	return dig_phase()=="under"
 
 func surface(deliberate: bool):
-	move = {}
-	health.immunity = minf(health.immunity,.12)
-	field.ambush = Order.STATUS.ambush
-	field.ground("smoke",global_position,{},29,.37)
+	if not is_burrowed():return
+	elapsed = DIG.enter+DIG.under
+	health.immunity = DIG.bulge
+	field.soil().toss(global_position,7,45)
 	if deliberate:progress_event("surface")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/order_brick.svg" id="2"]
+[ext_resource type="Resource" path="res://resources/combat/brick.tres" id="3"]
+[resource]
+script = ExtResource("1")
+title = "The Brick"
+description = "A fractured construct held together by will."
+sheet = ExtResource("2")
+illustrated = true
+walk = 82.0
+sprint = 150.0
+radius = 13.0
+pivot = Vector2(0, -21)
+kit = ExtResource("3")
+rows = 9
+rig = true

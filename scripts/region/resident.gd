@@ -1,4 +1,5 @@
 extends Node2D
+const Organic = preload("res://scripts/art/organic.gd")
 var story := []
 var key: String
 var art := Sprite2D.new()
@@ -21,7 +22,10 @@ func setup(id,texture,at,factor):
 	add_child(art)
 	var drawn = texture in ["library","shop","workshop","inn","empty","shelf","journal","cap","bush","gardener_sprout"]
 	if drawn:factor /= 3.0
-	art.texture = load(("res://assets/illustrated/" if drawn else "res://assets/region/")+texture+(".svg" if texture=="gardener_sprout" else ".png"))
+	var path: String = ("res://assets/illustrated/" if drawn else "res://assets/region/")+texture+(".svg" if texture=="gardener_sprout" else ".png")
+	# Redrawn room props share the old sprites' size, so placement is unchanged.
+	if texture in ["bed","junk","map","lamp","seat"]:path = "res://assets/illustrated/prop_"+texture+".svg"
+	art.texture = load(path)
 	art.scale = Vector2.ONE*factor
 	height = art.texture.get_height()*factor
 	art.position.y = -height*.5+5
@@ -59,4 +63,4 @@ func live(dt,player,talking,fx):
 func _draw():
 	if resident:
 		draw_set_transform(Vector2.ZERO,0,Vector2(1,.32))
-		draw_circle(Vector2.ZERO,16,Color("25183266"))
+		Organic.dot(self,Vector2.ZERO,16,Color("25183266"))

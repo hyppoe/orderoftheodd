@@ -182,7 +182,7 @@ func dungeon_roundtrip(slot: int):
 	var loot: int = run.unbanked
 	await travel("lamp")
 	var lamp: Dictionary = run.checkpoint.duplicate(true)
-	check(game.progression.counters.get("n.punch" if hero==0 else "p.lash")==1,"only the completed attempt credits the basic challenge once")
+	check(game.progression.counters.get("nobody.first" if hero==0 else "puddle.first")==1,"only the completed attempt credits the basic challenge once")
 	check(lamp.states.nest=="cleared" and lamp.unbanked==loot and not lamp.rewards.is_empty(),"following room commits finished fight and curio")
 	var banker: int = game.progression.scraps
 	var proof := preload("res://scripts/save/slots.gd").new()

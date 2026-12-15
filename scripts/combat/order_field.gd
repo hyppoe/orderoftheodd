@@ -3,6 +3,8 @@ const Data = preload("res://resources/characters/order.gd")
 const Moves = preload("res://resources/combat/moves.gd")
 const BUNNY = preload("res://assets/illustrated/order_bunny.svg")
 const RAT = preload("res://assets/illustrated/order_rat.svg")
+const Organic = preload("res://scripts/art/organic.gd")
+const Earth = preload("res://scripts/combat/earth.gd")
 const INK = Color("3a282b")
 const POISON = Color("a1aa55")
 const CIRCUS = Color("d38a6e")
@@ -441,12 +443,43 @@ func step_ally(a: Dictionary,dt: float):
 		break
 
 func draw_ring(at: Vector2,radius: float,tint: Color,filled := false):
-	var points := PackedVector2Array()
-	for i in 25:
-		var angle := i*TAU/24.0
-		points.append(at+Vector2(cos(angle)*radius,sin(angle)*radius*.53)*(1+.09*sin(angle*5)+.045*cos(angle*9)))
-	if filled:draw_colored_polygon(points,Color(tint,.20))
-	draw_polyline(points,tint,1.7,true)
+	if filled:draw_colored_polygon(Organic.contour(at,radius,radius*.53,int(radius),.1),Color(tint,tint.a*.18))
+	Organic.ring(self,at,radius,radius*.53,tint,1.8,int(radius))
+
+# Guests add their own effect art.
+func draw_guest(_e: Dictionary,_at: Vector2,_tint: Color,_age: float) -> bool:
+	return false
+
+# Broken ground: heaved mounds and loose stones instead of spikes.
+func draw_earth(e: Dictionary,at: Vector2,shade: Color,age: float):
+	var fade := clampf(e.life/.38,0,1)
+	var hue := shade.lerp(Color.WHITE,.72)
+	var radius: float = e.radius
+	if e.kind=="sink":
+		draw_colored_polygon(Organic.contour(at,radius*.8,radius*.42,3,.07,36),Color(.24,.16,.14,.55*fade))
+		draw_colored_polygon(Organic.contour(at+Vector2(0,3),radius*.48,radius*.25,8,.1,30),Color(.16,.10,.10,.7*fade))
+		for i in 11:
+			var orbit := i*TAU/11-age*1.9
+			var depth := fposmod(1.0-age*.8-i*.13,1.0)*.55+.42
+			var p := at+Vector2(cos(orbit),sin(orbit)*.53)*radius*depth
+			Earth.stamp(self,Earth.CLODS[i%7],p,Vector2.ONE*(8+i%4*2),orbit*2,Color(hue,fade))
+		for i in 3:
+			var side := Vector2.from_angle(i*2.2+.5)*Vector2(1,.55)*radius*.86
+			Earth.stamp(self,Earth.MOUNDS[i],at+side,Vector2(34,16),0.0,Color(hue,fade))
+		return
+	# A large wait means the eruption has already happened.
+	if e.wait>0 and e.wait<5.0:
+		Organic.ring(self,at,radius*.5,radius*.27,Color(shade,.55),1.6,int(radius))
+		Earth.stamp(self,Earth.PATCHES[int(e.total*10)%3],at,Vector2(radius,radius*.46),0.0,Color(hue,.85))
+		return
+	var burst := clampf((.52-e.life)/.32,0,1)
+	if burst<.8:Organic.ring(self,at,radius*(.45+.5*burst),radius*(.25+.22*burst),Color(shade,(1.0-burst)*.8),2.2,int(radius)+2,.8)
+	Earth.stamp(self,Earth.MOUNDS[int(e.total*10)%3],at,Vector2(radius*1.15,radius*.6)*(.8+.2*burst),0.0,Color(hue,fade))
+	for i in 9:
+		var dir := Vector2.from_angle(i*2.399+radius)*Vector2(1,.6)
+		var lift := sin(burst*PI)*(16+i%4*9)
+		var p: Vector2 = at+dir*radius*(.25+.55*burst)*(.7+.15*(i%3))-Vector2(0,lift)
+		Earth.stamp(self,Earth.CLODS[(i+int(radius))%7],p,Vector2.ONE*(8+i%3*4),i+burst*5,Color(hue,fade))
 
 func draw_circus_prop(at: Vector2,age: float,fade: float):
 	var p := at+Vector2(sin(at.x+clock)*6,-17-42*maxf(0,1-age*1.75))
@@ -473,7 +506,7 @@ func _draw():
 		if s.poison>0:
 			draw_ring(at,target.radius+3,POISON)
 			for i in s.stacks:
-				draw_circle(at+Vector2(i*6-9,-47+2*sin(clock*7+i)),2.3,POISON)
+				Organic.dot(self,at+Vector2(i*6-9,-47+2*sin(clock*7+i)),2.3,POISON)
 		if s.mark>0:
 			var p := at+Vector2(0,-65+3*sin(clock*6))
 			draw_colored_polygon(PackedVector2Array([p+Vector2(-5,0),p+Vector2(0,-8),p+Vector2(5,0),p+Vector2(0,7)]),MAGIC)
@@ -494,14 +527,14 @@ func _draw():
 					draw_colored_polygon(q,Color("e8d7b0"))
 					draw_line(q[0],q[2],Color("a75d55"),2,true)
 				else:
-					draw_circle(p,7,INK)
-					draw_circle(p,5,c)
+					Organic.dot(self,p,7,INK)
+					Organic.dot(self,p,5,c)
 					draw_line(p+Vector2(-3,-2),p+Vector2(1,-4),MAGIC,2,true)
 			"balloon":
 				var lift := at+Vector2(sin(clock*8)*6,-60-age*6)
 				draw_polyline(PackedVector2Array([at+Vector2(0,-29),lift+Vector2(4,13),lift]),MAGIC,1.3,true)
-				draw_circle(lift,9+age*6,INK)
-				draw_circle(lift-Vector2(1,1),7+age*6,c)
+				Organic.dot(self,lift,9+age*6,INK)
+				Organic.dot(self,lift-Vector2(1,1),7+age*6,c)
 			"decoy","trap":
 				draw_ring(at,e.radius,c)
 				var p := at+Vector2(0,-7)
@@ -509,22 +542,21 @@ func _draw():
 				draw_colored_polygon(PackedVector2Array([p+Vector2(-12,2),p+Vector2(-9,-13),p+Vector2(11,-13),p+Vector2(12,1),p+Vector2(0,4)]),c)
 				var top := p+Vector2(sin(clock*8)*4,-25-(12 if e.kind=="decoy" else 0))
 				draw_line(p-Vector2(0,12),top,MAGIC,2)
-				draw_circle(top,8,INK)
-				draw_circle(top-Vector2(0,1),6,MAGIC)
+				Organic.dot(self,top,8,INK)
+				Organic.dot(self,top-Vector2(0,1),6,MAGIC)
 				draw_line(top+Vector2(-3,0),top+Vector2(3,1),CIRCUS,2)
+			"eruption","sink":draw_earth(e,at,c,age)
 			_:
+				if draw_guest(e,at,c,age):continue
 				var peaceful_fade := clampf(e.life/.38,0,1)
 				draw_ring(at,e.radius*(.91+.09*sin(age*12)),Color(c,.74*peaceful_fade),true)
 				for i in 7:
 					var v := Vector2.from_angle(i*2.399+e.radius)
 					var p: Vector2 = at+v*Vector2(.63,.36)*e.radius+Vector2(0,-9)
 					var height := (8+i%3*5)*minf(1,age*6)*peaceful_fade
-					if e.kind=="eruption":
-						draw_colored_polygon(PackedVector2Array([p-Vector2(9,-6),p+Vector2(-4,-height),p+Vector2(2,-height*1.48),p+Vector2(8,6)]),Color(c,peaceful_fade))
-					else:
-						var hue: Color = [c,MAGIC,POISON][i%3] if e.kind=="confetti" else c
-						var top := p+Vector2(2*sin(age*11+i),-height)
-						draw_line(top,top+Vector2(4,4*sin(i)),Color(hue,.8*peaceful_fade),2.2,true)
+					var hue: Color = [c,MAGIC,POISON][i%3] if e.kind=="confetti" else c
+					var top := p+Vector2(2*sin(age*11+i),-height)
+					draw_line(top,top+Vector2(4,4*sin(i)),Color(hue,.8*peaceful_fade),2.2,true)
 				if e.attack.get("id")=="grand_finale":draw_circus_prop(at,age,peaceful_fade)
 	for a in allies:
 		var large := 1.9 if a.kind=="giant" else .83

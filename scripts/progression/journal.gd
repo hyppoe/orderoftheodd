@@ -311,7 +311,8 @@ func tree(s):
 		var note: String = Data.RANKS[s.rank(id)]+"  "+status if id in Data.HEROES else "Not Implemented"
 		fit(note,at+Vector2(shift,6)*zoom,(65 if artwork else 83)*zoom,.56*zoom,GOLD if selected else FADED)
 	var requirements := PackedStringArray()
-	for id in Data.ROSTER_TREE[node_id].ranks:requirements.append(Data.NAMES[id].trim_prefix("The ")+" "+Data.RANKS[Data.ROSTER_TREE[node_id].ranks[id]])
+	var needed: Dictionary = Data.needs(node_id) if node_id!="hyppoe" else {}
+	for id in needed:requirements.append(Data.NAMES[id].trim_prefix("The ")+" "+Data.RANKS[needed[id]])
 	var description := "Requires "+", ".join(requirements) if not requirements.is_empty() else "Starting guest"
 	if node_id=="hyppoe":description = "Requires S rank on all sixteen other guests"
 	var status: String = s.node_state(node_id)
@@ -344,8 +345,9 @@ func mastery(s,hero: String):
 	page_controls(items.size(),9)
 	for i in mini(9,items.size()-list_page*9):
 		var item = items[i+list_page*9]
-		var detail: String = "Done" if s.completed.has(item[0]) else ("%d / %d" % [s.counters.get(item[0],0),item[2]] if rank>=item[3] else "Rank "+Data.RANKS[item[3]])
-		row(Rect2(48,126+17*i,544,17),["detail"],item[4],"%s    +%d MP" % [detail,item[5]],rank<item[3])
+		var waiting: bool = item.size()>6 and not s.completed.has(item[6])
+		var detail: String = "Done" if s.completed.has(item[0]) else ("Rank "+Data.RANKS[item[3]] if rank<item[3] else ("After earlier" if waiting else "%d / %d" % [s.counters.get(item[0],0),item[2]]))
+		row(Rect2(48,126+17*i,544,17),["detail"],item[4],"%s    +%d MP" % [detail,item[5]],rank<item[3] or waiting)
 	var reward: String = "Next "+Data.RANKS[rank+1]+"   "+Data.rank_reward(hero,rank+1) if rank<5 else Data.rank_reward(hero,5)
 	fit(reward,Vector2(320,303),540,.76,GOLD)
 

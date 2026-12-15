@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://scripts/combat/kit.gd" id="1"]
+[resource]
+script = ExtResource("1")
+hp = 11
+resistance = 0.84
+combo = PackedStringArray("toast_a", "toast_b", "toast_c")
+primary = "pop_bomb"
+evade = "pop_up"

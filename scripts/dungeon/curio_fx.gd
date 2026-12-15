@@ -1,4 +1,5 @@
 extends Node2D
+const Organic = preload("res://scripts/art/organic.gd")
 var source: Node2D
 var kind: String
 var skip: int
@@ -41,9 +42,9 @@ func _draw():
 	if kind=="soap":
 		for i in 3:
 			var p := Vector2(i*8-7,sin(i*2.0)*4)
-			draw_circle(p,6-i,Color(.69,.79,.68,.7*(1-age/1.8)))
+			Organic.dot(self,p,6-i,Color(.69,.79,.68,.7*(1-age/1.8)))
 	else:
-		draw_circle(Vector2(0,-8),6,Color("493536"))
-		draw_circle(Vector2(0,-8),4,Color("bd9ca7"))
+		Organic.dot(self,Vector2(0,-8),6,Color("493536"))
+		Organic.dot(self,Vector2(0,-8),4,Color("bd9ca7"))
 		draw_line(Vector2(-2,-10),Vector2(1,-7),Color("ffe3b5"),1)
 

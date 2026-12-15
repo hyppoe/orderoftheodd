@@ -1,4 +1,5 @@
 extends "res://scripts/menus/ink.gd"
+const Organic = preload("res://scripts/art/organic.gd")
 const Motion = preload("res://scripts/transitions/motion.gd")
 const Places = preload("res://scripts/region/places.gd")
 const GOLD = Color("ffcc77")
@@ -31,7 +32,7 @@ func _ready():
 	for file in ["nobody","puddle","house","inn","shop","workshop","kettle","library","land","cave","cut","entrance","fight","clear","rest","puzzle","reward","secret","seal"]:
 		icons[file] = load("res://assets/roots/pin_"+file+".png")
 
-	for id in ["rat","clown","mole","magician"]:
+	for id in ["rat","clown","mole","magician","toaster","brick","turtle","zombie"]:
 		icons[id] = load("res://assets/illustrated/order_"+id+"_portrait.svg")
 
 func allowed():
@@ -157,8 +158,8 @@ func frame(r):
 	draw_polyline(pts,DARK,5)
 	draw_rect(r.grow(1),DARK,false,2)
 	for p in [a-Vector2(2,2),b+Vector2(1,1)]:
-		draw_circle(p,5,DARK)
-		draw_circle(p,3,GOLD)
+		Organic.dot(self,p,5,DARK)
+		Organic.dot(self,p,3,GOLD)
 
 func _draw():
 	if not rect.has_area():return
@@ -175,7 +176,7 @@ func _draw():
 			y += 24 if world.dungeon and world.running() else 29
 		if not world.dungeon and not world.indoors:
 			for i in 3:
-				draw_circle(Vector2(491,y),8,[Color("eaca83"),Color("a08559"),Color("614639")][i])
+				Organic.dot(self,Vector2(491,y),8,[Color("eaca83"),Color("a08559"),Color("614639")][i])
 				write(["Nearby","Visited","Unknown"][i],Vector2(565,y),.88)
 				y += 29
 		write("WASD  Pan     Wheel  Zoom     C  Center     M  Close",Vector2(320,334),.98,GOLD)

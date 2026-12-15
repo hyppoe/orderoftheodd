@@ -10,3 +10,5 @@ extends Resource
 @export var pivot := Vector2(0,-24)
 @export var kit: Resource
 @export var pitch := 1.0
+@export var rows := 3
+@export var rig := false

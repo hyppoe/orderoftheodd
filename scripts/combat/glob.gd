@@ -1,4 +1,5 @@
 extends Node2D
+const Organic = preload("res://scripts/art/organic.gd")
 var source
 var attack: Dictionary
 var dir: Vector2
@@ -25,6 +26,17 @@ func _physics_process(dt):
 	position = dest
 	if not wet:
 		var field = source.arena.player.fighter.field
+		if field and position.distance_to(source.arena.player.position)<19+source.arena.player.fighter.radius and field.reflecting(position):
+			# Turned back toward whoever spat it.
+			dir = position.direction_to(source.global_position)
+			source = source.arena.player.fighter
+			attack = attack.duplicate()
+			attack.damage *= 4
+			attack.source_kind = "terrain"
+			distance = 0.0
+			wet = true
+			field.reflected()
+			return
 		if field and field.harm_allies(position,9,attack.damage,source):
 			pop()
 			return
@@ -42,12 +54,12 @@ func pop():
 
 func _draw():
 	draw_set_transform(position*0,0,Vector2(1,.34))
-	draw_circle(Vector2.ZERO,9,Color("39212a71"))
+	Organic.dot(self,Vector2.ZERO,9,Color("39212a71"))
 	var wobble := sin(distance*.13)*.12
 	draw_set_transform(Vector2(0,-16),dir.angle(),Vector2(1.1+wobble,.95-wobble))
 	var c := Color("7ed7cd") if wet else Color("ed7842")
 	for i in 3:
 		var p := Vector2(-i*10,2*sin(i+distance*.1))
-		draw_circle(p,10-i*4,Color("37212a"))
-		draw_circle(p,8-i*4,c)
-	draw_circle(Vector2(1,-3),3,Color("fff1b4"))
+		Organic.dot(self,p,10-i*4,Color("37212a"))
+		Organic.dot(self,p,8-i*4,c)
+	Organic.dot(self,Vector2(1,-3),3,Color("fff1b4"))

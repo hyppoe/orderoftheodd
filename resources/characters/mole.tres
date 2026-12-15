@@ -13,3 +13,4 @@ sprint = 164.0
 radius = 12.0
 pivot = Vector2(0, -15)
 kit = ExtResource("3")
+rows = 11

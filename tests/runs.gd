@@ -303,6 +303,9 @@ func run():
 		quit()
 		return
 	for hero in 2:
+		# Mastery no longer floods in mid-run; start the bot with its second special.
+		var guest: String = game.progression.Data.HEROES[hero]
+		game.progression.mp[guest] = maxi(game.progression.mp[guest],100)
 		await full_run(hero)
 		if found_error():return
 	check(attacks.size()==5 and phases.size()==3,"five attacks and three phases")

@@ -38,8 +38,11 @@ func rank(hero: String) -> int:
 func event(hero: String,tag: String):
 	if hero not in Data.HEROES:return
 	var current := rank(hero)
+	# Chained goals begin counting only after the goal before them is finished.
+	var ready := completed.duplicate()
 	for row in Data.CHALLENGES.get(hero,[]):
 		if current<row[3] or row[1]!=tag or completed.has(row[0]):continue
+		if row.size()>6 and not ready.has(row[6]):continue
 		counters[row[0]] = mini(row[2],counters.get(row[0],0)+1)
 		if counters[row[0]]==row[2]:
 			completed[row[0]] = true
@@ -50,7 +53,7 @@ func event(hero: String,tag: String):
 		toast(Data.NAMES[hero]+" reached rank "+Data.RANKS[rank(hero)])
 		for level in range(current+1,rank(hero)+1):toast(Data.rank_reward(hero,level))
 		for id in Data.HEROES:
-			if node_state(id)=="Available" and Data.ROSTER_TREE[id].ranks.get(hero,6) in range(current+1,rank(hero)+1):
+			if node_state(id)=="Available" and Data.needs(id).get(hero,6) in range(current+1,rank(hero)+1):
 				toast(Data.NAMES[id]+" is available in The Odd")
 	if rank(hero)==Data.POINTS.size()-1:accomplish("rank."+hero+".s")
 	if tag=="shared":accomplish("shared."+hero)
@@ -176,7 +179,7 @@ func is_legacy_borrow(hero: String,id: String) -> bool:
 func node_state(id: String) -> String:
 	if id not in Data.HEROES:return "Not Implemented"
 	if unlocked_heroes.has(id):return "Unlocked"
-	return "Available" if requirements(Data.ROSTER_TREE[id]) else "Locked"
+	return "Available" if requirements({"ranks":Data.needs(id)}) else "Locked"
 
 func unlock(id: String,force := false) -> bool:
 	if id not in Data.HEROES:return false

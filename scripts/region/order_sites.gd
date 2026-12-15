@@ -1,4 +1,5 @@
 extends Node2D
+const Organic = preload("res://scripts/art/organic.gd")
 const Data = preload("res://resources/characters/order.gd")
 const Moves = preload("res://resources/combat/moves.gd")
 const INK := Color("624939")
@@ -7,7 +8,11 @@ const SITES = {
 	"rat":{"at":Vector2(244,466),"exit":Vector2(403,480),"key":"order.drain"},
 	"clown":{"at":Vector2(791,422),"key":"order.plate"},
 	"mole":{"at":Vector2(492,412),"exit":Vector2(351,493),"key":"order.tunnel"},
-	"magician":{"at":Vector2(738,525),"key":"order.relay"}
+	"magician":{"at":Vector2(738,525),"key":"order.relay"},
+	"toaster":{"at":Vector2(330,505),"key":"order.stove"},
+	"brick":{"at":Vector2(880,420),"key":"order.cairn"},
+	"turtle":{"at":Vector2(640,300),"key":"order.lantern"},
+	"zombie":{"at":Vector2(205,366),"key":"order.grave"}
 }
 var room
 var effect := 0.0
@@ -54,6 +59,38 @@ func inspect() -> bool:
 		room.prefs.progression.credit("expedition/"+site.key,4)
 	return true
 
+func rough(points: Array, at: Vector2, fill: Color):
+	var shape := PackedVector2Array()
+	for v in points:shape.append(at+v)
+	draw_colored_polygon(shape,fill)
+	shape.append(shape[0])
+	draw_polyline(shape,INK,2.0,true)
+
+func draw_keepsake(key: String, at: Vector2, found: bool):
+	var glow := Color("f6c66a")
+	draw_colored_polygon(Organic.contour(at+Vector2(0,4),19,7,3,.14),Color("32202c55"))
+	match key:
+		"toaster":
+			rough([Vector2(-15,4),Vector2(-13,-17),Vector2(0,-21),Vector2(14,-16),Vector2(15,3),Vector2(2,6)],at,Color("75605a"))
+			rough([Vector2(-8,-1),Vector2(-7,-10),Vector2(1,-12),Vector2(8,-9),Vector2(8,-1),Vector2(0,1)],at,Color("3d2b2d"))
+			rough([Vector2(3,-20),Vector2(4,-32),Vector2(10,-31),Vector2(10,-18)],at,Color("5f4d4b"))
+			if found:rough([Vector2(-4,0),Vector2(-2,-7),Vector2(1,-3),Vector2(3,-9),Vector2(5,0)],at,glow)
+		"brick":
+			var lean := 0.0 if found else 7.0
+			rough([Vector2(-15,3),Vector2(-12,-7),Vector2(3,-9),Vector2(14,-4),Vector2(13,5),Vector2(-2,7)],at,Color("8d8174"))
+			rough([Vector2(-9,-8),Vector2(-6,-17),Vector2(8,-18),Vector2(10,-9),Vector2(-1,-7)],at+Vector2(lean*.3,0),Color("9b7466"))
+			rough([Vector2(-6,-17),Vector2(-2,-27),Vector2(7,-25),Vector2(5,-17)],at+Vector2(lean,lean*.8),Color("a98a74"))
+		"turtle":
+			rough([Vector2(-3,6),Vector2(-2,-22),Vector2(3,-23),Vector2(4,6)],at,Color("7a5742"))
+			rough([Vector2(-9,-35),Vector2(0,-40),Vector2(10,-34),Vector2(5,-31),Vector2(-5,-31)],at,Color("8a5a3b"))
+			rough([Vector2(-6,-31),Vector2(7,-31),Vector2(6,-20),Vector2(-1,-18),Vector2(-7,-21)],at,glow if found else Color("9a8d78"))
+		"zombie":
+			rough([Vector2(-12,4),Vector2(-13,-18),Vector2(-6,-27),Vector2(4,-28),Vector2(12,-20),Vector2(12,3),Vector2(0,6)],at,Color("968d82"))
+			draw_polyline(PackedVector2Array([at+Vector2(-6,-16),at+Vector2(-1,-17),at+Vector2(5,-15)]),INK,2.0,true)
+			draw_polyline(PackedVector2Array([at+Vector2(-5,-10),at+Vector2(4,-9)]),INK,2.0,true)
+			if found:
+				for k in [-1,0,1]:Organic.dot(self,at+Vector2(k*7,7-absf(k)*2),3.0,Color("d8938a"),k+2)
+
 func _draw():
 	if not room:return
 	var id := hero()
@@ -63,6 +100,9 @@ func _draw():
 		if room.player.position.distance_to(at)>380:continue
 		var found: bool = room.memory.seen.has(site.key)
 		if key=="mole" and not found and (id!="mole" or not room.player.fighter.is_burrowed()):continue
+		if key in ["toaster","brick","turtle","zombie"]:
+			draw_keepsake(key,at,found)
+			continue
 		var poly := PackedVector2Array([at+Vector2(-16,3),at+Vector2(-12,-8),at+Vector2(4,-10),at+Vector2(16,-4),at+Vector2(18,4),at+Vector2(4,9),at+Vector2(-12,8)])
 		draw_colored_polygon(poly,Color("715643") if key in ["rat","mole"] else Color("8a7855"))
 		poly.append(poly[0])
@@ -71,7 +111,7 @@ func _draw():
 			draw_polyline(PackedVector2Array([at+Vector2(-9,4),at+Vector2(-2,-4),at+Vector2(8,-4),at+Vector2(11,4)]),Color("483733"),4,true)
 		else:
 			draw_polyline(PackedVector2Array([at+Vector2(-8,-3),at+Vector2(8,-1),at+Vector2(6,4),at+Vector2(-8,3),at+Vector2(-8,-3)]),PAPER,1.8,true)
-		if found:draw_circle(at+Vector2(10,-5),2.5,Color("a4a067"))
+		if found:Organic.dot(self,at+Vector2(10,-5),2.5,Color("a4a067"))
 	if effect>0 and used=="magician":
 		var at: Vector2 = SITES.magician.at
 		var t := 1.0-effect/.58

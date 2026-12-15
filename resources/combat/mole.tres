@@ -6,4 +6,4 @@ hp = 12
 resistance = 0.61
 combo = PackedStringArray("excavate_left", "excavate_right", "excavate_up")
 primary = "surprise_excavation"
-evade = "burrow"
+evade = "scramble"

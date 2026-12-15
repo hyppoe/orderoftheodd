@@ -11,29 +11,32 @@ var foe
 
 func mastery_model():
 	var model := State.new()
-	check(Data.ROSTER_TREE.size()==17 and Data.HEROES.size()==6,"17 nodes, six live guests")
+	check(Data.ROSTER_TREE.size()==17 and Data.HEROES.size()==10,"17 nodes, ten live guests")
 	check(model.node_state("nobody")=="Unlocked" and model.node_state("puddle")=="Locked","new-profile roster")
 	check(not model.unlock("clown"),"branch prerequisite enforced")
-	for tag in ["basic","signature","dodge","follow"]:model.event("nobody",tag)
-	check(model.rank("nobody")==1 and model.node_state("rat")=="Available","four learning goals earn D")
+	for row in Data.CHALLENGES.nobody:
+		if row[3]==0 and model.rank("nobody")<1:
+			for i in row[2]:model.event("nobody",row[1])
+	check(model.rank("nobody")==1 and model.node_state("rat")=="Available","opening lessons earn D")
 	check(model.unlock("rat") and model.unlock("puddle"),"both D invitations can be accepted")
 	var money := model.scraps
 	for id in Data.HEROES:
-		check(Data.CHALLENGES[id].size() in range(25,31),"challenge count "+id)
+		check(Data.CHALLENGES[id].size() in range(30,41),"challenge count "+id)
 		var challenge_ids := {}
 		var mp := 0
 		for row in Data.CHALLENGES[id]:
-			check(not challenge_ids.has(row[0]) and row[5] in [25,50,75,100,150],"unique mastery reward "+row[0])
+			check(not challenge_ids.has(row[0]) and row[5]>=10 and row[5]<=150,"unique mastery reward "+row[0])
 			challenge_ids[row[0]] = true
 			mp += row[5]
 		check(mp>1000,"excess MP "+id)
-		for tier in 6:
+		for tier in 8:
 			for row in Data.CHALLENGES[id]:
-				if row[3]<=tier:
+				if row[3]<=mini(tier,5):
 					for i in row[2]+1:model.event(id,row[1])
 		check(model.rank(id)==5,"S reachable through achievements "+id)
 	check(model.node_state("magician")=="Available","Clown B opens magician")
-	check(model.node_state("brick")=="Not Implemented" and not model.unlock("brick",true),"placeholder cannot be forced playable")
+	check(model.node_state("pigeon")=="Not Implemented" and not model.unlock("pigeon",true),"placeholder cannot be forced playable")
+	check(model.node_state("brick")=="Available" and model.node_state("toaster")=="Available","authored and provisional routes open")
 	check(model.scraps>=money and model.mp.nobody>=1000,"mastery never spends currency")
 	var previous: int = model.mp.rat
 	for i in 30:model.event("rat","poison")
@@ -107,7 +110,7 @@ func kit(hero: int):
 	await cast(f.kit.combo[0],21)
 	check(foe.health.hp<original,"main dealt damage "+id)
 	var signature: String = f.ability(0)
-	await cast(signature,33)
+	if id!="mole":await cast(signature,33)
 	match id:
 		"rat":
 			check(f.field.statuses.has(foe.get_instance_id()),"poison applied")
@@ -125,14 +128,16 @@ func kit(hero: int):
 			await cast(f.ability(2),22)
 			check(f.field.effects.any(func(e):return e.kind=="balloon"),"balloon attached")
 		"mole":
-			await cast(f.kit.evade,8)
+			await cast("surprise_excavation",40)
 			check(f.is_burrowed() and w.player.get_node("Actor").buried,"visible dirt and underground state")
 			var start: Vector2 = w.player.position
 			key(KEY_S,true)
 			await frames(13)
 			key(KEY_S,false)
 			check(w.player.position.y>start.y+14,"burrow steering")
-			check(f.start(f.kit.evade,Vector2.LEFT) and not f.is_burrowed() and f.field.ambush>0,"deliberate resurfacing")
+			check(f.start(f.kit.evade,Vector2.LEFT) and not f.is_burrowed(),"deliberate resurfacing")
+			await frames(46)
+			check(f.field.ambush>0,"emergence primes an ambush")
 			await cast(f.ability(1),25,Vector2.UP)
 			check(f.field.effects.any(func(e):return e.kind=="sink"),"sinkhole pulls")
 			await cast(f.ability(2),28,Vector2.UP)
@@ -194,7 +199,7 @@ func check_passive_limits():
 	var wall_x: float = w.player.position.x+40
 	w.obstacle(Vector2(wall_x,w.player.position.y),Vector2(13,64))
 	await frames(3)
-	await cast("burrow",3)
+	await cast("surprise_excavation",33)
 	key(KEY_D,true)
 	await frames(19)
 	key(KEY_D,false)
@@ -221,9 +226,9 @@ func expedition(hero: int):
 	await place(site.at.x,site.at.y+8)
 	if id=="mole":
 		check(not w.order_sites.nearby(),"buried find hidden at surface")
-		await tap(KEY_CTRL,2)
-		if not f.is_burrowed():f.start("burrow",Vector2.RIGHT)
-		await frames(4)
+		f.start("surprise_excavation",Vector2.RIGHT)
+		await frames(34)
+		await place(site.at.x,site.at.y+8)
 	await tap(KEY_E,10)
 	check(w.memory.seen.has(site.key),"exploration interaction "+id)
 	var scraps: int = game.progression.scraps
@@ -277,7 +282,7 @@ func developer_checks():
 		"/nocooldown","/heal","/spawn grub","/killall","/difficulty severe","/speed 2.4","/hitboxes"]:
 		check(not c.execute(command).is_empty(),"developer feedback "+command)
 	check(game.progression.scraps==78 and game.progression.stars.size()==3 and game.current.player.fighter.health.god,"temporary grants and god mode")
-	check(c.execute("/unlock toaster").begins_with("Choose") and c.execute("/spawn frog").begins_with("Supported"),"invalid dev requests safe")
+	check(c.execute("/unlock pigeon").begins_with("Choose") and c.execute("/spawn frog").begins_with("Supported"),"invalid dev requests safe")
 	await shot(OUT+"console")
 	c.submit("/character magician")
 	await frames(23)
