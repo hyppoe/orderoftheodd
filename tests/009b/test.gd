@@ -77,6 +77,7 @@ func run():
 	await services()
 	await passages()
 	await boundaries()
+	await rewards()
 	await stair()
 	saves()
 	await switching()
@@ -116,7 +117,8 @@ func survey():
 	ok(not escaped,"walking never reaches the edge of the world")
 	print("walkable cells: ",reached.size())
 	for item in host.spots:
-		ok(near(item.position,item.reach),"reachable: %s at %s" % [item.key,item.position])
+		if item.key=="rim":ok(not near(item.position,item.reach),"the island key is out of a walker's reach")
+		else:ok(near(item.position,item.reach),"reachable: %s at %s" % [item.key,item.position])
 	for name in host.content.get_node("Arrivals").get_children():
 		ok(near(name.position,STEP),"arrival %s at %s" % [name.name,name.position])
 	for exit in host.content.exits():
@@ -257,6 +259,49 @@ func boundaries():
 			Input.action_release("dodge")
 			var at: Vector2 = game.current.player.position
 			ok(Rect2(-2300,-1680,4600,3200).has_point(at),"hero %d held %s at %s" % [hero,trial[1],at])
+
+# ------------------------------------------------------------------ carried-over finds
+# Every discovery that only the old overworld held can be made in the city.
+func rewards():
+	var memory = game.prefs.memory
+	var state = game.prefs.progression
+	await arrive("region/nowhere/start",0)
+	for id in game.current.WALKED:
+		await stand(game.current.WALKED[id])
+		ok(state.facts.has(id),"walking finds "+id)
+	await read("forgotten_well")
+	await read("vista")
+	await read("cave")
+	ok(state.facts.has("well") and state.facts.has("lookout") and state.facts.has("nook"),"well, lookout and nook")
+	ok(not state.facts.has("rain.diary"),"no diary before the rain song")
+	for key in ["large","small","medium","large"]:await read(key)
+	ok(state.facts.has("rain"),"the caps sung smallest first")
+	await read("hidden")
+	ok(state.facts.has("rain.diary"),"the diary")
+	await read("thimble")
+	ok(not state.facts.has("patched"),"Tack wants the cork first")
+	await read("stopper")
+	await read("thimble")
+	ok(memory.flags.has("cork") and state.facts.has("patched"),"the cork mends Tack's roof")
+	await arrive("region/nowhere/start",1)
+	await stand(game.current.POOL.get_center())
+	ok(game.current.player.shallow and state.facts.has("puddle.shallows"),"Puddle wades the pool")
+	await read("rim")
+	ok(state.facts.has("puddle.key"),"the island key")
+	var scraps: int = state.scraps
+	await read("rim")
+	ok(state.scraps==scraps,"a find pays only once")
+
+func read(key: String):
+	var item = null
+	for spot in game.current.spots:
+		if spot.key==key:item = spot
+	ok(item!=null,"spot "+key)
+	if not item:return
+	await stand(item.position)
+	ok(game.current.focus==item,"can use "+key+" (%s)" % (game.current.focus.key if game.current.focus else "none"))
+	await press("inspect")
+	await close_bubble()
 
 # ------------------------------------------------------------------ the root stair
 func stair():

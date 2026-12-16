@@ -7,7 +7,7 @@ Branch `milestone/009b`. Nothing pushed or merged. Do not start 009C until appro
 - In play: `scripts/world/nowhere_host.gd` (doors, keepers, expeditions, map data) and `nowhere_content.gd` (scenery, collision, rooms).
 - Check: `bash tests/009a/batch.sh` (includes `tests/009b/test.gd`).
 - Restore point: tag `restore/pre-009b`.
-- Open: traversal is shorter than the target, and some prototype-only discoveries have no new home (see the report).
+- Open: traversal is shorter than the target (see the report).
 
 ---
 

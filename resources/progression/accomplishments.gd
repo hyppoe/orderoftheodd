@@ -16,7 +16,7 @@ const ITEMS = {
 	"severe":["Deep Roots","Clear Severe Rotten Roots.","tier.severe",1,2,"visible",16],
 	"nightmare":["Up All Night","Clear Nightmare Rotten Roots.","tier.nightmare",1,2,"visible",24],
 	"peculiar":["Against the Grain","Clear Peculiar Rotten Roots.","tier.peculiar",1,3,"visible",36],
-	"nowhere":["A Place Called Nowhere","Find Nowhere in the Discarded Woods.","fact.Nowhere",1,0,"visible",4],
+	"nowhere":["A Place Called Nowhere","Find your way to Nowhere.","fact.Nowhere",1,0,"visible",4],
 	"box":["Good Health, Allegedly","Take the Unhelpful Box's sure thing.","box.sure",1,0,"hidden",5],
 	"pea":["A Name Crossed Out","Read the label in the secret room.","fact.roots.pickled_pea",1,1,"mysterious",9,"lore.pea_label","Something pickled refuses a name."]
 }

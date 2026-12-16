@@ -4,6 +4,7 @@ extends "res://scripts/world/region_host.gd"
 # "region/nowhere/<arrival>"; an arrival of "in_<building>" is that building's room.
 
 const Notes = preload("res://resources/world/nowhere_notes.gd")
+const Lives = preload("res://resources/region/lives.gd")
 const Buildings = preload("res://resources/world/buildings.gd")
 const Difficulty = preload("res://resources/dungeon/difficulty.gd")
 const Passage = preload("res://scripts/environment/passage.gd")
@@ -12,6 +13,23 @@ const Mechanism = preload("res://scripts/environment/mechanism.gd")
 const YARD := Rect2(-1890,330,760,390)
 const FORD := Rect2(-1160,-468,118,62)
 const GAP := Rect2(1110,-440,160,74)
+# A shallow pool with something on its island; only waders can reach it.
+const POOL := Rect2(-1405,880,130,100)
+# Old overworld discoveries, under their old keys. Walking up to these two is enough.
+const WALKED := {"Overgrown Trail":Vector2(-760,-1060),"Crooked Crossroads":Vector2(960,130)}
+# id, picture, position, size, what reading it finds (and the words shown).
+const KEEPSAKES := [
+	["vista","bench",Vector2(1890,-1080),1.0,"lookout","The lost lookout"],
+	["cave","cave",Vector2(-1960,-280),.6,"nook","The dry nook"],
+	["rim","key",Vector2(-1340,932),.4,"puddle.key","An island key"],
+	["hidden","journal",Vector2(-1510,-1168),.5,"rain.diary","The rain diary"],
+	["hint","journal",Vector2(-1362,-1092),.5,"",""],
+	["spoon","spoon",Vector2(900,772),.8,"",""]
+]
+# Rain caps, sung smallest first.
+const CAPS := [["smallcap",Vector2(-1580,-1100)],["bellcap",Vector2(-1508,-1108)],["toad",Vector2(-1430,-1098)]]
+const TACK := Vector2(580,1110)
+const CORK := Vector2(952,790)
 const DUMMIES := [Vector2(-1700,520),Vector2(-1560,560),Vector2(-1420,580),Vector2(-1300,510)]
 # Buildings that can be entered, and what to call them.
 const ROOMS := {"home":"Home","odd_shop":"The Odd Shop","workshop":"Workshop","town_hall":"Town Hall"}
@@ -69,6 +87,11 @@ class Spot extends Node2D:
 	var height := 60.0
 	var resident := false
 	var pitch := 1.0
+	# A discovery made by using it, its words, and the picture that goes with it.
+	var find := ""
+	var found := ""
+	var note := 0
+	var picture: Node2D
 
 func setup(screen,roster,selected,settings):
 	memory = settings.memory
@@ -109,6 +132,7 @@ func progression_visit():
 		state.changed.emit()
 	if memory.discover("Nowhere"):
 		state.discover("Nowhere")
+		state.event(state.Data.HEROES[index],"explore")
 		notify("Nowhere")
 
 func view_rect() -> Rect2:
@@ -174,11 +198,85 @@ func populate():
 		dummy.setup(self,"dummy",at)
 		enemies.append(dummy)
 	ways()
+	keepsakes()
+
+func drawn(id: String,texture: String,at: Vector2,factor := 1.0) -> Node2D:
+	var item := preload("res://scripts/region/resident.gd").new()
+	$Depth.add_child(item)
+	item.setup(id,texture,at,factor)
+	return item
+
+# The small finds carried over from the old overworld.
+func keepsakes():
+	for row in KEEPSAKES:
+		var at: Vector2 = row[2]
+		var item := spot(row[0],"note",at+Vector2(0,8),"",40.0,48.0)
+		# The lookout is one of the city's own benches, turned to the drop.
+		item.picture = content.piece("bench",at,false,$Depth) if row[1]=="bench" else drawn("",row[1],at,row[3])
+		item.story = Lives.NOTES[row[0]]
+		item.find = row[4]
+		item.found = row[5]
+		sites[row[0]] = item
+	for i in CAPS.size():
+		var item := spot(["small","medium","large"][i],"cap",CAPS[i][1]+Vector2(0,8),"",34.0,48.0)
+		item.picture = drawn("",CAPS[i][0],CAPS[i][1])
+		item.note = i
+		sites[item.key] = item
+	var tack := drawn("thimble","thimble",TACK)
+	people.append(tack)
+	var talk := spot("thimble","tack",TACK+Vector2(0,10),"",52.0,70.0)
+	talk.resident = true
+	talk.pitch = tack.pitch
+	sites.thimble = talk
+	var cork := spot("stopper","cork",CORK+Vector2(0,6),"",40.0,36.0)
+	cork.picture = drawn("","stopper",CORK,.5)
+	sites.stopper = cork
+	refresh()
+
+func refresh():
+	sites.stopper.picture.visible = not memory.flags.has("cork")
+	sites.hidden.picture.visible = memory.flags.has("rain")
+	for i in 3:
+		sites[["small","medium","large"][i]].picture.modulate = Color(1.6,1.45,.8) if i<memory.sequence else Color.WHITE
+
+# Spots that are not there yet, or not any more.
+func gone(item: Spot) -> bool:
+	return (item.key=="stopper" and memory.flags.has("cork")) or (item.key=="hidden" and not memory.flags.has("rain"))
+
+func sing(item: Spot):
+	if memory.flags.has("rain"):
+		item.story = ["Rain caps","Three small voices hum together."]
+		speak(item)
+		return
+	if item.note==memory.sequence:
+		memory.sequence += 1
+		audio.play_cue(["roll","punch","glob"][item.note])
+	else:
+		memory.sequence = 0
+		notify("The caps fall quiet")
+	if memory.sequence==3:
+		memory.flags.rain = true
+		mark("rain","Somewhere, a page dries out")
+	refresh()
+	get_parent().request_save()
+
+func tack_lines() -> Array:
+	var words: Array = Lives.CAST.thimble
+	if memory.flags.has("cork") and not memory.flags.has("patched"):
+		memory.flags.patched = true
+		mark("patched","A dry night for two")
+		get_parent().request_save()
+		return [words[0],"My cork! Just the right size for the sky.","Listen. That is the sound of it not raining."]
+	if not memory.flags.has("cork"):
+		return [words[0],words[2],"Could you fetch my cork? I dropped it by the giant spoon, north-east of here."]
+	return [words[0],words[5]]
 
 # A few optional routes for particular guests. Every place is also reachable on foot.
 func ways():
-	for row in [["ford","shallow",FORD],["washed_steps","gap",GAP]]:
+	for row in [["ford","shallow",FORD],["washed_steps","gap",GAP],["island_pool","shallow",POOL]]:
 		var ground := Terrain.new()
+		# Lies on the ground, under anyone wading through it.
+		ground.z_index = -1
 		ground.kind = row[1]
 		ground.name = row[0]
 		ground.position = row[2].position
@@ -269,6 +367,8 @@ func notify(text):
 func mark(id,text):
 	if memory.discover(id):
 		prefs.progression.discover(id)
+		var event := "shallows" if id=="puddle.shallows" else "explore"
+		if not id.begins_with("order."):prefs.progression.event(prefs.progression.Data.HEROES[index],event)
 		notify(text)
 
 func speak(site):
@@ -298,7 +398,10 @@ func _process(dt):
 		var yard := YARD.has_point(at)
 		wild = yard
 		player.peaceful = not yard
-		player.shallow = index==1 and FORD.has_point(at)
+		player.shallow = index==1 and (FORD.has_point(at) or POOL.has_point(at))
+		if player.shallow:mark("puddle.shallows","A path under the water")
+		for id in WALKED:
+			if at.distance_to(WALKED[id])<84:mark(id,id)
 		for id in content.city.landmarks:
 			var row: Array = content.city.landmarks[id]
 			if at.distance_squared_to(Vector2(row[0]+row[2],row[1]+30))<28900:memory.pins["nowhere."+id] = true
@@ -311,7 +414,7 @@ func _process(dt):
 	focus = null
 	var best := INF
 	for item in spots:
-		if item.kind=="leave":continue
+		if item.kind=="leave" or gone(item):continue
 		var d := at.distance_to(item.position)
 		if d<item.reach and d<best:
 			best = d
@@ -404,7 +507,22 @@ func use(item: Spot):
 		"door":
 			departing = true
 			navigate.emit("region/nowhere/in_"+item.key,index)
-		"note":speak(item)
+		"note":
+			# The well in the outskirts answers once.
+			if item.key=="forgotten_well":mark("well","An echo with furniture")
+			if item.find!="":mark(item.find,item.found)
+			speak(item)
+		"cap":sing(item)
+		"cork":
+			memory.flags.cork = true
+			mark("cork","A cork marked T")
+			refresh()
+			get_parent().request_save()
+			item.story = ["Cork","It smells of tea. Someone has stitched a T into the side."]
+			speak(item)
+		"tack":
+			item.story = tack_lines()
+			speak(item)
 		"keeper":
 			# The first visit is a greeting; "Talk" at the counter repeats it.
 			item.story = Notes.GREET[item.key]

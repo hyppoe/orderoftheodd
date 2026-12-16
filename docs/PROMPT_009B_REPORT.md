@@ -34,7 +34,20 @@ Date: 2026-12-15. Branch: `milestone/009b`. Nothing is pushed or merged.
 - Rotten Roots is entered from the north stair (temporary, until Discarded Woods in 010) and returns there.
 - The prototype overworld is unchanged, reachable with the developer console (`teleport forgotten`).
 
-**Known gap:** a new player can no longer reach discoveries that exist only in the prototype: the `patched`, `rain` and `puddle.key` Stars, and the Scrap rewards `Crooked Crossroads`, `Overgrown Trail`, `rain.diary`, `lookout`, `nook` and `well`. Existing saves keep what they earned. These need new homes, probably in 009C or 010.
+**Carried-over discoveries.** Everything that existed only in the old overworld now has a place in the city, under the same save keys, so an existing save is never paid twice:
+
+| Discovery | Where |
+|---|---|
+| Overgrown Trail, Crooked Crossroads | Walking up to the woods gate road, and the eastern crossroads |
+| Well echo | The Forgotten Well |
+| Lost lookout | A bench at the north-east rim |
+| Dry nook | A small cave on the western edge |
+| Rain Star | Three caps near the Observatory, sung smallest first; a note hints at it |
+| Rain diary | Appears by the caps after the song |
+| Tack's roof Star | Tack stands in the south; the cork lies by the giant spoon |
+| Island key Star | A pool in the south-west that only waders reach |
+
+The Puddle pond challenge and the landmark count for mastery work again as well. These spots reuse the old overworld's pictures, not new art.
 
 ## Performance
 Ground is 80 tiles of 1024 px, loaded only near the camera. No frame-time measurement was taken.
@@ -47,7 +60,7 @@ One full run of `tests/009a/batch.sh` (25 suites and the new `tests/009b/test.gd
 | Script errors in `009a-world` | The map treated any region called `nowhere`, including a test fixture, as the city | The map now asks for the city's own host |
 | `keeps`, `play` | Both expected a new journey to begin in the old overworld | The tests now travel there explicitly |
 
-After the fixes `keeps`, `play`, `009a-world` and `009b` (185 checks) pass. The full suite has not been re-run since. `play` failed its `window` and `skip` checks in one re-run and passed the next; `window` is a known failure on this laptop, the cause of `skip` was not confirmed.
+After the fixes `keeps`, `play`, `009a-world` and `009b` (185 checks) pass. The full suite has not been re-run since. The carried-over discoveries were added afterwards; `009b` (233 checks), `progression` and `009a-world` were run for them. `play` failed its `window` and `skip` checks in one re-run and passed the next; `window` is a known failure on this laptop, the cause of `skip` was not confirmed.
 
 ## Not covered
 - Manual play: feel of walking and collision along walls and water, camera lift near tall buildings, occlusion fading, each guest's optional route, controller input.
