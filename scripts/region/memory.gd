@@ -3,6 +3,8 @@ extends RefCounted
 var seen := {}
 var flags := {}
 var conversations := {}
+# Nowhere's keepsakes: what is owned, and where each placed piece stands.
+var town := {"owned":{},"placed":[]}
 var sequence := 0
 
 func discover(id: String) -> bool:

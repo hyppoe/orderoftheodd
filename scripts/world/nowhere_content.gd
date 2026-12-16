@@ -6,6 +6,7 @@ const DATA := "res://resources/world/nowhere_city.json"
 const ART := "res://resources/world/nowhere_art.json"
 const Exit = preload("res://scripts/world/region_exit.gd")
 const Buildings = preload("res://resources/world/buildings.gd")
+const Town = preload("res://resources/world/town_data.gd")
 # Where the ways out stand: region, arrival there, position.
 const WAYS := [["discarded_woods","start",Vector2(-760,-1182)],["dustlands","start",Vector2(2102,300)]]
 const ARRIVALS := {"start":Vector2(300,1290),"roots":Vector2(-360,-1062),"woods":Vector2(-760,-1112),
@@ -157,6 +158,9 @@ func build_city():
 	for s in city.segments:edge(body,Vector2(s[0],s[1]),Vector2(s[2],s[3]))
 	for r in city.rects:block(body,Rect2(r[0],r[1],r[2],r[3]))
 	for id in ARRIVALS:marker(id,ARRIVALS[id])
+	for id in Town.DOORWAYS:
+		var door: Array = Town.DOORWAYS[id]
+		if door[1]=="nowhere":marker(door[2],door[3]+Vector2(0,44))
 	for name in city.landmarks:
 		var row: Array = city.landmarks[name]
 		marker("door_"+name,Vector2(row[0]+row[2],row[1]+32))

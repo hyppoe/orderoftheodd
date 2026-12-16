@@ -1,6 +1,18 @@
-# Handoff — 009B (implemented, awaiting manual approval)
+# Handoff — 009C (implemented, awaiting manual approval)
 
-Branch `milestone/009b`. Nothing pushed or merged. Do not start 009C until approved.
+Branch `milestone/009c`. Nothing pushed or merged. Do not start 010 until approved.
+
+- Content, rewards, controls, limitations and playtest steps: `docs/PROMPT_009C_REPORT.md`.
+- Data: `resources/world/town_data.gd` (residents, quests, projects, decorations, doorways, mysteries). Saved IDs: never rename.
+- Logic: `scripts/world/town.gd` (ledger), `nowhere_town.gd` (the city's life), `decorator.gd`, `townsfolk.gd`, `scripts/menus/town_panel.gd`.
+- Art: `art_source/nowhere_folk.py` and `nowhere_town.py`, built by `python art_source/nowhere.py`.
+- Check: `bash tests/009a/batch.sh` (includes `tests/009b/test.gd` and `tests/009c/test.gd`).
+
+---
+
+## Earlier: 009B (taken as confirmed when 009C was requested)
+
+Branch `milestone/009b`.
 
 - Status, decisions, limitations and playtest steps: `docs/PROMPT_009B_REPORT.md`.
 - City layout and art: `art_source/nowhere*.py`; after changes run `python art_source/nowhere.py`, then Godot `--import`, `python art_source/import_settings.py`, `--import`.

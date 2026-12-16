@@ -91,17 +91,30 @@ static func validate_progress(data: Variant) -> bool:
 
 static func memory_data(memory) -> Dictionary:
 	return {"seen":memory.seen,"flags":memory.flags,"pins":memory.pins,
-		"conversations":memory.conversations,"sequence":memory.sequence,
+		"conversations":memory.conversations,"sequence":memory.sequence,"town":memory.town.duplicate(true),
 		"fog":memory.fog.get_data() if memory.fog else PackedByteArray()}
 
 static func validate_memory(data: Variant) -> bool:
 	if not data is Dictionary:return false
 	for key in ["seen","flags","pins","conversations"]:
 		if not ledger(data.get(key,{}),key!="conversations"):return false
+	if not valid_town(data.get("town",{})):return false
 	var fog = data.get("fog",PackedByteArray())
 	return data.get("sequence",0) is int and data.get("sequence",0) in [0,1,2,3] and fog is PackedByteArray and fog.size() in [0,684*520*4]
 
+# Keepsakes are optional: saves from before 009C have none.
+static func valid_town(data: Variant) -> bool:
+	if not data is Dictionary or not ledger(data.get("owned",{})):return false
+	var placed = data.get("placed",[])
+	if not placed is Array or placed.size()>400:return false
+	for item in placed:
+		if not item is Dictionary or not stable_id(item.get("id")) or not stable_id(item.get("zone")) or not item.get("flip") is bool:return false
+		for axis in ["x","y"]:
+			if not (item.get(axis) is float or item.get(axis) is int) or not is_finite(float(item[axis])):return false
+	return true
+
 static func apply_memory(memory,data: Dictionary):
+	if data.has("town"):memory.town.merge(data.town.duplicate(true),true)
 	for key in ["seen","flags","pins","conversations","sequence"]:
 		if data.has(key):
 			var value = data[key]

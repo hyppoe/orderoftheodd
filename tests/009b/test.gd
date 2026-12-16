@@ -150,7 +150,10 @@ func buildings():
 	for entry in host.content.city.sprites:placed[entry[0]] = true
 	for id in Buildings.LIST:
 		ok(placed.has(id) or id=="training_grounds",id+" stands in the city")
+	var shut: Array = host.RESTORED
 	for id in host.ROOMS:
+		# 009C's restored rooms stay shut until the city repairs them (tests/009c).
+		if id in shut:continue
 		await arrive("region/nowhere/door_"+id)
 		var item = game.current.focus
 		ok(item!=null and item.key==id,"at the door of "+id+" (focus %s)" % (item.key if item else "none"))
@@ -198,9 +201,9 @@ func services():
 	await press("inspect")
 	await close_bubble()
 	await press("inspect")
-	await wait(20)
-	ok(game.journal.visible and game.journal.vendor,"Odd Shop sells")
-	await game.journal.close()
+	await wait(40)
+	ok(game.current.sheet!=null,"Odd Shop sells")
+	await shut_board()
 	await arrive("region/nowhere/in_home")
 	await stand(Vector2(-190,44))
 	await press("inspect")
@@ -210,8 +213,9 @@ func services():
 	await arrive("region/nowhere/in_town_hall")
 	await stand(Vector2(0,40))
 	await press("inspect")
-	ok(game.current.bubble.active,"the ledger reads")
-	await close_bubble()
+	await wait(40)
+	ok(game.current.sheet!=null,"the ledger opens restoration")
+	await shut_board()
 	# The training yard fights; the streets do not.
 	await arrive("region/nowhere/training")
 	ok(game.current.wild and not game.current.player.peaceful,"the yard is for practice")
@@ -354,3 +358,9 @@ func switching():
 		if game.current.player.position.y<1270:moved += 1
 		await ticks(20)
 	ok(moved==17,"all seventeen walk the streets (%d)" % moved)
+
+# 009C's boards replace the journal at the shop and the ledger.
+func shut_board():
+	await create_timer(.5).timeout
+	if game.current.sheet!=null:game.current.sheet.close()
+	await create_timer(.5).timeout

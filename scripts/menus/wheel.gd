@@ -30,7 +30,7 @@ func _ready():
 func available() -> bool:
 	var w = game.current
 	if not is_instance_valid(w) or not w is Node2D or w.process_mode==Node.PROCESS_MODE_DISABLED:return false
-	if game.get_node("Wipe").busy or w.stopped or w.departing or w.bubble.active or w.defeat>0:return false
+	if game.get_node("Wipe").busy or w.stopped or w.departing or w.bubble.active or w.defeat>0 or w.get("sheet"):return false
 	if game.journal.visible or game.get_node("Maps/Atlas").expanded or (game.console and game.console.visible):return false
 	if not w.dungeon and (w.get("picking_tier") or w.get("tier_closing")):return false
 	return true

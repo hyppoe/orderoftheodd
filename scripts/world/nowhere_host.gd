@@ -32,7 +32,10 @@ const TACK := Vector2(580,1110)
 const CORK := Vector2(952,790)
 const DUMMIES := [Vector2(-1700,520),Vector2(-1560,560),Vector2(-1420,580),Vector2(-1300,510)]
 # Buildings that can be entered, and what to call them.
-const ROOMS := {"home":"Home","odd_shop":"The Odd Shop","workshop":"Workshop","town_hall":"Town Hall"}
+const ROOMS := {"home":"Home","odd_shop":"The Odd Shop","workshop":"Workshop","town_hall":"Town Hall","inn":"Odd Inn","archive":"The Archive"}
+# Rooms that stand shut until their building is restored.
+const RESTORED := ["inn","archive"]
+const Life = preload("res://scripts/world/nowhere_town.gd")
 const NAMES := {"home":"Home","odd_shop":"The Odd Shop","workshop":"Workshop","town_hall":"Town Hall","training_grounds":"Training Grounds",
 	"lost_doorway":"Lost Doorway","archive":"Archive","inn":"Odd Inn","wardrobe":"Wardrobe","laboratory":"Laboratory","curiosity_shop":"Curiosity Shop",
 	"observatory":"Observatory","forgotten_well":"Forgotten Well","locked_house":"Locked House","clocktower":"Clocktower"}
@@ -56,6 +59,9 @@ const EXPEDITIONS := {
 }
 
 var memory
+var life
+# The open town panel or decorating tool; the street waits while it is up.
+var sheet
 var inside := ""
 var doors := {}
 var focus
@@ -106,6 +112,9 @@ func setup(screen,roster,selected,settings):
 	progression_visit()
 	if indoors:furnish()
 	else:populate()
+	life = Life.new()
+	add_child(life)
+	life.setup(self)
 	circuit = preload("res://scripts/environment/circuit.gd").new()
 	circuit.process_priority = -1
 	add_child(circuit)
@@ -168,12 +177,12 @@ func populate():
 	for id in city.landmarks:
 		var row: Array = city.landmarks[id]
 		var door := Vector2(row[0]+row[2],row[1])
-		if ROOMS.has(id):
+		if ROOMS.has(id) and (id not in RESTORED or Buildings.state_of(id,memory)=="open"):
 			spot(id,"door",door+Vector2(0,18),ROOMS[id],46.0,86.0)
 		elif Notes.SHUT.has(id) and Buildings.state_of(id,memory)!="open":
 			var item := spot(id,"note",door+Vector2(0,18),NAMES[id],48.0,86.0)
 			item.story = Notes.SHUT[id]
-		elif Notes.LORE.has(id):
+		elif Notes.LORE.has(id) and id!="lost_doorway":
 			var item := spot(id,"note",door+Vector2(0,24),NAMES[id],58.0,86.0)
 			item.story = Notes.LORE[id]
 	for entry in city.sprites:
@@ -241,6 +250,7 @@ func refresh():
 
 # Spots that are not there yet, or not any more.
 func gone(item: Spot) -> bool:
+	if life and life.gone(item):return true
 	return (item.key=="stopper" and memory.flags.has("cork")) or (item.key=="hidden" and not memory.flags.has("rain"))
 
 func sing(item: Spot):
@@ -331,17 +341,6 @@ func furnish():
 			var board := spot("notices","note",Vector2(-176,6),"",52.0,104.0)
 			board.story = ["Notices","Lost: one shadow, answers to nothing.","The Clocktower is correct. Please adjust your mornings.","Meeting moved to the day before yesterday."]
 
-# The ledger records which of the fifteen are open, shut or barred.
-func ledger_lines() -> Array:
-	var words := {"open":[],"closed":[],"restricted":[]}
-	for id in Buildings.LIST:
-		words[Buildings.state_of(id,memory)].append(NAMES[id])
-	return ["Town ledger",
-		"Open: "+", ".join(words.open)+".",
-		"Shut: "+", ".join(words.closed)+".",
-		"Barred: "+", ".join(words.restricted)+".",
-		"A sixteenth line has been ruled, and left empty."]
-
 # ------------------------------------------------------------------ map
 # Where a landmark's door stands, for the map's pins.
 func landmark(id: String) -> Vector2:
@@ -385,6 +384,12 @@ func _process(dt):
 		player.locked = true
 		hint.wanted = false
 		return
+	life.tick(dt)
+	if sheet:
+		hint.wanted = false
+		player.locked = true
+		content.animate(dt,player.position if indoors else view_rect().get_center(),view_rect(),prefs.waves)
+		return
 	if not bubble.active:duration -= dt
 	var at: Vector2 = player.position
 	if indoors:
@@ -408,7 +413,7 @@ func _process(dt):
 		if YARD.grow(40).has_point(at):memory.pins["nowhere.training_grounds"] = true
 		frame_view(at,dt)
 	content.animate(dt,at,view_rect(),prefs.waves)
-	for person in people:person.live(0.0,player,bubble.active and bubble.anchor==keeper,prefs.waves)
+	for person in people:person.live(0.0,player,bubble.active and (bubble.anchor==keeper or bubble.anchor==sites.get("thimble")),prefs.waves)
 	sounds.blend(area,dt)
 	if circuit.travel_time<=0:player.locked = bubble.active
 	focus = null
@@ -503,6 +508,7 @@ func descend(tier := "standard"):
 
 # ------------------------------------------------------------------ input
 func use(item: Spot):
+	if life.use(item):return
 	match item.kind:
 		"door":
 			departing = true
@@ -511,6 +517,7 @@ func use(item: Spot):
 			# The well in the outskirts answers once.
 			if item.key=="forgotten_well":mark("well","An echo with furniture")
 			if item.find!="":mark(item.find,item.found)
+			if item.key=="clocktower":watch_clock(item)
 			speak(item)
 		"cap":sing(item)
 		"cork":
@@ -523,17 +530,7 @@ func use(item: Spot):
 		"tack":
 			item.story = tack_lines()
 			speak(item)
-		"keeper":
-			# The first visit is a greeting; "Talk" at the counter repeats it.
-			item.story = Notes.GREET[item.key]
-			if memory.discover("nowhere.met."+item.key):
-				get_parent().request_save()
-				speak(item)
-			else:get_parent().journal.open(true)
 		"bed":get_parent().journal.open(false)
-		"ledger":
-			item.story = ledger_lines()
-			speak(item)
 		"roots":
 			if prefs.progression.access("roots").open:open_tiers()
 		"grove":
@@ -541,8 +538,21 @@ func use(item: Spot):
 			prefs.grove_return = "region/nowhere/training"
 			navigate.emit("grove",index)
 
+# Looking again, after the town has changed a little, finds the hands elsewhere.
+func watch_clock(item: Spot):
+	item.story = Notes.SHUT.clocktower
+	if memory.flags.has("seen.clock") and life.Town.finished(memory)>0:
+		life.Town.learn("hands",prefs.progression,memory)
+		item.story = ["Clocktower","The hands have moved since you last looked.","Backwards, all three."]
+	memory.flags["seen.clock"] = true
+	get_parent().request_save()
+
 func _input(e):
 	if departing or tier_closing or get_parent().get_node("Wipe").busy:return
+	if sheet:
+		sheet.handle(e)
+		get_viewport().set_input_as_handled()
+		return
 	if picking_tier:
 		tier_input(e)
 		get_viewport().set_input_as_handled()

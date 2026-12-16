@@ -38,7 +38,7 @@ func _ready():
 		icons[id] = load("res://assets/illustrated/order_"+id+"_portrait.svg")
 
 func allowed():
-	return not game.journal.visible and is_instance_valid(world) and world==game.current and not game.get_node("Wipe").busy and not world.get("picking_tier") and not world.get("tier_closing") and not world.stopped and not world.bubble.active and not world.departing and world.defeat<=0 and not (world.dungeon and (world.confirm_exit or world.panel_closing>0 or world.opening>0 or not world.modal.is_empty()))
+	return not game.journal.visible and is_instance_valid(world) and world==game.current and not game.get_node("Wipe").busy and not world.get("picking_tier") and not world.get("sheet") and not world.get("tier_closing") and not world.stopped and not world.bubble.active and not world.departing and world.defeat<=0 and not (world.dungeon and (world.confirm_exit or world.panel_closing>0 or world.opening>0 or not world.modal.is_empty()))
 
 func _input(e):
 	if not allowed():return
@@ -138,7 +138,9 @@ func survey_city():
 		if not game.prefs.memory.pins.has("nowhere."+id):continue
 		var spot: Vector2 = host.landmark(id)
 		pins[id] = [spot,CITY_PINS.get(id,"land"),host.NAMES[id]]
-	legend = {"house":"Home","land":"Landmark","shop":"Shop"}
+	for id in host.life.Data.DOORWAYS:
+		if game.prefs.memory.flags.has("doorway."+id):pins["door_"+id] = [host.life.Data.DOORWAYS[id][3],"cut",host.life.Data.DOORWAYS[id][0]]
+	legend = {"house":"Home","land":"Landmark","shop":"Shop","cut":"Lost Doorway"}
 	here = host.NAMES.get(host.inside,"Nowhere") if host.indoors else host.district()
 
 func survey_sites():

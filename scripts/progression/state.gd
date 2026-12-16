@@ -93,6 +93,12 @@ func check_tree():
 	if not facts.has("odd.two_c") and requirements(Data.TREE["odd.two_c"]):discover("odd.two_c")
 	if requirements(Data.TREE["odd.mastered"]):facts["odd.mastered"] = true
 
+func spend(amount: int) -> bool:
+	if amount<0 or scraps<amount:return false
+	scraps -= amount
+	changed.emit()
+	return true
+
 func credit(id: String,amount: int) -> bool:
 	if id.is_empty() or claims.has(id) or amount<0:return false
 	claims[id] = true

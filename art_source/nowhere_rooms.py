@@ -13,6 +13,8 @@ THEMES = {
     "odd_shop": (("#8a6486", "#6e4c6e"), ("#8e5f4a", "#825442", "#9a6a50", "#7a4e3e"), ("#566a72", "#41525c", "#d9b07a")),
     "workshop": (("#8d7480", "#705c6a"), ("#7d6a6c", "#736062", "#877276", "#6a595c"), ("#7a6a48", "#5e5238", "#c99a5a")),
     "town_hall": (("#a98ea4", "#8a7190"), ("#b79b97", "#a98d8d", "#c2a7a0", "#9f8486"), ("#6d3f6e", "#502c54", "#e3ae55")),
+    "inn": (("#b4846c", "#94685c"), ("#9a6a50", "#8c5e48", "#a67556", "#825440"), ("#4e6a66", "#3a524e", "#e0b56c")),
+    "archive": (("#6c6488", "#524c70"), ("#7a5c5c", "#6e5254", "#866664", "#644a4c"), ("#6e3048", "#522238", "#d9b07a")),
 }
 
 
@@ -142,6 +144,43 @@ def room_town_hall(a):
     a.shape(spline([(-42, -54, 1), (-30, 60), (-46, 132, 1), (46, 130, 1), (30, 58), (40, -56, 1)], step=6), "#7a3e62", "#5a2a4a", (-.06, -.02), w=1.8)
     for s in (-1, 1):
         a.stroke([(s * 34, -52), (s * 24, 60), (s * 38, 128)], GOLD[0], 3.0, .8, .8)
+
+
+def room_inn(a):
+    shell(a, "inn", 17)
+    for x in (-184, 188):
+        window(a, x, -118, 44, 50, "square", sill=True)
+    # A key board with its hooks full again, and a welcome.
+    a.shape(hew([(-58, -164), (60, -167), (62, -104), (-56, -101)], 2), "#a5704e", "#7e4e3e")
+    for i, x in enumerate(range(-42, 56, 19)):
+        for y in (-148, -124):
+            a.fill(oval(x, y - 5, 2.2, 2.2), "#3a2a36")
+            a.stroke([(x, y - 4), (x + 1, y + 6)], GOLD[0], 2.4, .9, .9)
+            a.shape(oval(x + 1, y + 9, 3.6, 3.4), GOLD[i % 2], w=.9)
+    for x in (-108, 112):
+        a.stroke([(x, -182), (x + 1, -150)], INK, 1.4)
+        lantern(a, x, -144, .9)
+    woven_rug(a, "inn", 6, 62, 116, 46)
+
+
+def room_archive(a):
+    shell(a, "archive", 23)
+    r = Random(31)
+    # Shelves climbing out of sight either side of a tall round window.
+    for x0, x1 in ((-274, -84), (86, 276)):
+        for y in (-140, -106, -70):
+            x = x0 + 4
+            while x < x1 - 8:
+                c = r.choice(("#8e4a54", "#5a6a80", "#8a7a4c", "#6d4a6e", "#5f7b6d", "#a5704e"))
+                h = r.choice((22, 27, 19, 25))
+                a.shape(hew([(x, y), (x + 1, y - h), (x + 9, y - h - 1), (x + 9, y)], .7, 5), c, INK, (-.2, 0), w=.9)
+                x += r.choice((10, 11, 16, 10))
+            beam(a, x0, y + 3, x1, y + 1, 6)
+        for x in (x0, x1):
+            beam(a, x, -54, x, -178, 9)
+    window(a, 0, -116, 62, 62, "round", lit=False, sill=True)
+    a.glow(0, -116, 90, 80, "#c8d8ff", .3)
+    woven_rug(a, "archive", -4, 54, 128, 48)
 
 
 # ---------------------------------------------------------------- furniture
@@ -333,7 +372,7 @@ PIECES = {
     "notice_board": notice_board, "hall_bench": hall_bench,
 }
 
-SHELLS = {"home": room_home, "odd_shop": room_odd_shop, "workshop": room_workshop, "town_hall": room_town_hall}
+SHELLS = {"home": room_home, "odd_shop": room_odd_shop, "workshop": room_workshop, "town_hall": room_town_hall, "inn": room_inn, "archive": room_archive}
 
 # name, x, y, footprint (w, h) with 0 meaning walk-through
 FURNITURE = {
@@ -346,6 +385,10 @@ FURNITURE = {
                  ("barrel_pair", -244, 92, 62, 24), ("crate_stack", -190, 128, 70, 26), ("shelf", 252, -26, 80, 20)],
     "town_hall": [("ledger_desk", 0, -10, 188, 34), ("notice_board", -176, -22, 112, 18), ("shelf", 196, -34, 86, 22), ("hall_bench", -150, 62, 104, 18),
                   ("hall_bench", 150, 60, 104, 18), ("hall_bench", -158, 118, 104, 18), ("hall_bench", 156, 116, 104, 18), ("pot_plant", -262, -30, 30, 14), ("pot_plant", 262, -28, 30, 14)],
+    "inn": [("bed", -210, -18, 130, 30), ("bed", 204, -18, 130, 30), ("counter", -4, -14, 222, 34), ("table", -170, 100, 92, 26),
+            ("chair", -228, 104, 34, 14), ("chair", -112, 108, 34, 14), ("hall_bench", 180, 112, 104, 18), ("pot_plant", 258, 62, 30, 14), ("pot_plant", -256, 40, 30, 14)],
+    "archive": [("shelf", -238, -20, 86, 22), ("shelf", -148, -30, 86, 22), ("shelf", 154, -30, 86, 22), ("shelf", 244, -20, 86, 22),
+                ("ledger_desk", 0, -8, 188, 34), ("table", -180, 104, 92, 26), ("chair", -118, 112, 34, 14), ("hall_bench", 178, 104, 104, 18), ("pot_plant", 260, 140, 30, 14)],
 }
 
 
