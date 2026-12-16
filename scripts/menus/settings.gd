@@ -33,6 +33,7 @@ static func adjust(game: Node,index: int,step: int):
 	save(game)
 
 static func save(game: Node):
+	if game.settings_path.is_empty():return
 	var config := ConfigFile.new()
 	config.load(game.settings_path)
 	for section in KEPT:
@@ -46,7 +47,7 @@ static func save(game: Node):
 static func restore(game: Node):
 	var config := ConfigFile.new()
 	var prefs: Dictionary = game.prefs
-	if config.load(game.settings_path)==OK:
+	if not game.settings_path.is_empty() and config.load(game.settings_path)==OK:
 		for section in KEPT:
 			for key in KEPT[section]:
 				var value: Variant = config.get_value(section,key,prefs[key])

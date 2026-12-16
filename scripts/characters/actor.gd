@@ -134,6 +134,8 @@ func act_frame() -> int:
 	if move.is_empty() or morph>0:return -1
 	var id: String = move.id
 	var t: float = fighter.elapsed
+	# Flash Flood is the body itself turning to water, not a drawn pose.
+	if profile.liquid and id=="flash_flood":return -1
 	if id==profile.kit.evade:
 		# Puddle's dodge is its own liquid change.
 		return -1 if profile.liquid else clampi(int(t/(move.live+move.rest*.5)*4),0,3)

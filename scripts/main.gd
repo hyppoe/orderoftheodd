@@ -52,6 +52,8 @@ func _ready():
 	look.add_child(pixel_rect)
 	# A redirected save store (tests) keeps its settings beside its slots.
 	if store.directory!="user://keeps":settings_path = store.directory+"/settings.cfg"
+	# Scripted runs that keep the default store must never read or write the player's settings.
+	elif get_tree().get_script()!=null:settings_path = ""
 	Settings.restore(self)
 	get_viewport().size_changed.connect(func():apply_pixelation(prefs.pixelation))
 	get_tree().auto_accept_quit = false

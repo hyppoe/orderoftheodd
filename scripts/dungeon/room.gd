@@ -116,6 +116,9 @@ func setup(_screen,roster,selected,settings):
 		panel.room = self
 		$Overlay.add_child(panel)
 		$Overlay.move_child(bubble,-1)
+	pause = preload("res://scripts/menus/pause.gd").new()
+	pause.room = self
+	$Overlay.add_child(pause)
 
 func state():
 	return visit.states[visit.current]
