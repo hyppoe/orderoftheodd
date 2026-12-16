@@ -83,4 +83,4 @@ Automated tests do not replace these checks. Start the game:
 
 ## Readiness for 009B
 
-The architecture and documents 009B needs are in place. Before starting: confirm the concept artwork, and do the manual checks above. `docs/HANDOFF.md` has not been updated for 009A yet.
+The architecture and documents 009B needs are in place. Before starting: confirm the concept artwork, and do the manual checks above. `docs/HANDOFF.md` holds the checkpoint.

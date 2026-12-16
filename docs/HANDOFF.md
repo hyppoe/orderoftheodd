@@ -1,6 +1,22 @@
-# Handoff — 008 (implemented, awaiting manual approval)
+# Handoff — 009A (implemented, awaiting manual approval)
 
-Branch `milestone/008`, on the 007E restoration commit `f46e840`. **008 is not committed.** Nothing pushed or merged. Stop here until approved; do not start 009.
+Branch `milestone/009a`, committed. Nothing pushed or merged. Do not start 009B until approved.
+
+- Details, migration, limitations and playtest steps: `docs/PROMPT_009A_REPORT.md`.
+- Plans and canon: the blueprints listed in `AGENTS.md`.
+- Check: `bash tests/009a/batch.sh` (about 20 minutes). Since the last fixes only the affected suites were re-run, not the full set.
+- Restore points: tags `restore/pre-009a` and `legacy/prototype-overworld`.
+- Developer access to the prototype: backquote, then `teleport forgotten`.
+- Scripted runs that keep the default save folder neither read nor write the player's settings.
+- Test runs overwrite tracked screenshots; restore them with `git checkout -- 'tests/*.png'`.
+
+**Before 009B:** manual playtest (especially Nobody, Puddle and Brick actions), and confirm which artwork Nowhere follows; the repo has no separate city concept sheet.
+
+---
+
+## Earlier: 008 (awaiting manual approval)
+
+Committed as `cef0cb7` on `milestone/008`.
 
 - Details, coverage, results and limitations: `docs/PROMPT_008_REPORT.md`.
 - Play it: Tab opens the wheel; backquote then `/teleport proving` opens the testing ground.
