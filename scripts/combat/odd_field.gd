@@ -2,6 +2,7 @@ extends "res://scripts/combat/spectral_field.gd"
 # DJ's rhythm and loop, the Necromancer's souls and dead, Hyppoe's runes.
 # Built on the shared field so every borrowed ability keeps working.
 const Spells = preload("res://resources/characters/spells.gd")
+const Ink = preload("res://scripts/menus/ink.gd")
 const ART = "res://assets/illustrated/fx_%s.svg"
 const FOES = ["grub","spore","stump"]
 const BEAT := .6
@@ -700,11 +701,9 @@ func draw_guest(e: Dictionary,at: Vector2,tint: Color,age: float) -> bool:
 			for i in 3:stamp_at(art("beat%d" % (i%2)),at+Vector2(-18+i*18,-24-age*30+3*sin(i*2)),13,sin(clock*6+i)*.4,fade)
 		"label":
 			var p := at+Vector2(0,(-86 if hero()=="hyppoe" else -58)-age*14)
-			var font := ThemeDB.fallback_font
-			var size := 10
-			var half := font.get_string_size(e.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x*.5
-			draw_string_outline(font,p-Vector2(half,0),e.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,4,Color(INK,fade))
-			draw_string(font,p-Vector2(half,0),e.text,HORIZONTAL_ALIGNMENT_LEFT,-1,size,Color(e.get("tint",Color("ffe6a8")),fade))
+			var half := 0.0
+			for c in e.text:half += (Ink.WIDTH[clampi(c.unicode_at(0)-32,0,Ink.WIDTH.size()-1)]+Ink.BODY_TRACK)*.3
+			Ink.inked(self,e.text,p-Vector2(half,3),.6,Color(e.get("tint",Color("ffe6a8")),fade))
 		"grave":
 			var rise := minf(1.0,age*3)
 			stamp_at(art("grave_hand"),at+Vector2(0,-14*rise),34,sin(age*9)*.1,fade)

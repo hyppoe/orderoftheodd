@@ -12,13 +12,59 @@ func measure(s: String) -> int:
 		w += WIDTH[glyph(c)]
 	return w
 
-# Body text: a light, readable face for descriptions, captions and figures. The hand-lettered face stays for headings.
+# One hand-lettered face everywhere. Body copy differs only in size, spacing and line breaks.
+const BODY_SCALE := 1.0/16.0
+const BODY_TRACK := -1.5
+const SMALLEST := .38
+
+# Width of a run of body text at its drawn size.
+func body_width(s: String, factor: float) -> float:
+	return (measure(s)+BODY_TRACK*s.length())*factor
+
+func body_lines(s: String, width: float, factor: float) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var line := ""
+	for word in s.split(" "):
+		var trial := word if line=="" else line+" "+word
+		if line!="" and body_width(trial,factor)>width:
+			lines.append(line)
+			line = word
+		else:line = trial
+	lines.append(line)
+	return lines
+
+# Descriptions, captions and figures. Text that overflows tightens slightly, then takes a second line.
 func body(s: String, center: Vector2, width: float, size := 9, tint := Color.WHITE, align := HORIZONTAL_ALIGNMENT_CENTER):
-	var font := ThemeDB.fallback_font
-	var left := center.x-width*.5
-	var y := center.y+size*.36
-	draw_string(font,Vector2(left+.8,y+.8),s,align,width,size,Color(.12,.08,.08,.75*tint.a))
-	draw_string(font,Vector2(left,y),s,align,width,size,tint)
+	var factor := maxf(SMALLEST,size*BODY_SCALE)
+	var lines := PackedStringArray([s])
+	var full := body_width(s,factor)
+	if full>width:
+		if width/full>=.84:factor *= width/full
+		else:
+			factor = maxf(SMALLEST,factor*.92)
+			lines = body_lines(s,width,factor)
+			while lines.size()>2 and factor>SMALLEST:
+				factor = maxf(SMALLEST,factor*.94)
+				lines = body_lines(s,width,factor)
+	for i in lines.size():
+		var run := body_width(lines[i],factor)
+		if run>width:run = width
+		var x := center.x-run*.5
+		if align==HORIZONTAL_ALIGNMENT_LEFT:x = center.x-width*.5
+		elif align==HORIZONTAL_ALIGNMENT_RIGHT:x = center.x+width*.5-run
+		var y := center.y+(i-(lines.size()-1)*.5)*18.0*factor
+		inked(self,lines[i],Vector2(x,y),minf(factor,factor*width/maxf(1,body_width(lines[i],factor))),tint)
+
+# Draws glyphs from a left edge onto any canvas, for labels that live in the world.
+static func inked(canvas: CanvasItem, s: String, left: Vector2, factor: float, tint := Color.WHITE):
+	var x := 0.0
+	for c in s:
+		var id := c.unicode_at(0)-32
+		if id<0 or id>=WIDTH.size():id = 31
+		canvas.draw_set_transform(left+Vector2((x+WIDTH[id]*.5)*factor,0),0.0,Vector2.ONE*factor)
+		canvas.draw_texture_rect_region(ATLAS,Rect2(-WIDTH[id]*.5-1,-11,24,24),Rect2(id%16*96,floori(id/16.0)*96,96,96),tint)
+		x += WIDTH[id]+BODY_TRACK
+	canvas.draw_set_transform(Vector2.ZERO)
 
 func write(s: String, center: Vector2, size_factor := 1.0, tint := Color.WHITE, reveal := 9999, wave := 0.0, logo := false):
 	var x := -measure(s)*0.5

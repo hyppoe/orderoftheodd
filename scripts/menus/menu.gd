@@ -11,6 +11,7 @@ var focus := 0
 var time := 0.0
 var hovered := -1
 const Codec = preload("res://scripts/save/codec.gd")
+const Settings = preload("res://scripts/menus/settings.gd")
 var suspended_playable := false
 const SEAL = preload("res://assets/illustrated/kept_sprout.svg")
 
@@ -60,10 +61,7 @@ func _process(dt):
 	queue_redraw()
 
 func options() -> Array:
-	if screen=="settings":
-		return ["Master  %d"%prefs.master,"Voice  %d"%prefs.voice,"Text speed  %d"%prefs.speed,"Motion FX  "+("On" if prefs.waves else "Off"),"Fullscreen  "+("On" if DisplayServer.window_get_mode()==3 else "Off"),
-			"Minimap  "+("On" if prefs.mini else "Off"),"Map size  "+["Small","Medium","Large"][prefs.small],
-			"Map opacity  %d"%[prefs.paper*10],"Map motion  "+("Reduced" if prefs.still else "Full"),"Pixelation  "+["Off","Subtle","Classic"][prefs.pixelation],"Back"]
+	if screen=="settings":return Settings.labels(prefs)+["Back"]
 	return ["Play","Settings","Quit"]
 
 func option_y(i: int) -> int:
@@ -94,19 +92,7 @@ func _draw():
 		return
 	board(Rect2(156,12,328,338),Color("4a3a31ee"))
 	write("Settings",Vector2(320,38),1.75,GOLD)
-	var labels := options()
-	for i in labels.size():
-		var active := focus==i
-		var y := option_y(i)+maxf(.41+i*.045-time,0)*80
-		var tint := GOLD if active else Color("f4e7cf")
-		if active:board(Rect2(172,y-11,296,22),Color("6b503d"),true)
-		# The label sits on the left, its current value on the right.
-		var parts: PackedStringArray = labels[i].split("  ",false)
-		if parts.size()<2:
-			body(parts[0],Vector2(320,y),260,13,tint)
-			continue
-		body(parts[0],Vector2(268,y),148,12,tint,HORIZONTAL_ALIGNMENT_LEFT)
-		body("<  "+parts[1]+"  >" if active else parts[1],Vector2(396,y),120,12,tint,HORIZONTAL_ALIGNMENT_RIGHT)
+	Settings.draw_rows(self,prefs,focus,time)
 
 func slot_card(i: int) -> Rect2:
 	return Rect2(37+192*i,94,182,178)
@@ -171,20 +157,8 @@ func draw_suspended():
 		fit_line("Enter  Return to the woods     Esc  Save slots",Vector2(320,276),388,.87,GOLD)
 
 func adjust(step: int):
-	match focus:
-		0,1:
-			var key := "master" if focus==0 else "voice"
-			prefs[key] = clampi(prefs[key]+step,0,10)
-			AudioServer.set_bus_volume_linear(0,prefs.master*.1)
-		2: prefs.speed = clampi(prefs.speed+step*8,8,80)
-		3: prefs.waves = not prefs.waves
-		4: DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if DisplayServer.window_get_mode()==3 else DisplayServer.WINDOW_MODE_FULLSCREEN)
-		5: prefs.mini = not prefs.mini
-		6: prefs.small = posmod(prefs.small+step,3)
-		7: prefs.paper = clampi(prefs.paper+step,7,10)
-		8: prefs.still = not prefs.still
-		9: get_parent().set_pixelation(posmod(prefs.pixelation+step,3))
-		10: navigate.emit("title",index)
+	if focus==Settings.COUNT:navigate.emit("title",index)
+	else:Settings.adjust(get_parent(),focus,step)
 
 func _input(e):
 	if get_parent().get_node("Wipe").busy:return

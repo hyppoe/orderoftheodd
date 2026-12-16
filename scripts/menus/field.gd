@@ -38,14 +38,6 @@ func _draw():
 	var sites = room.get("order_sites")
 	if sites and sites.nearby():
 		write(sites.Data.EXPEDITIONS[sites.hero()].hint,Vector2(320,291),.93,GOLD)
-	if room.pause_phase>0:
-		var phase: float = room.Motion.eased(room.pause_phase)
-		var offset := Vector2(0,(1-phase)*14)
-		draw_rect(Rect2(0,0,640,360),Color(.14,.10,.13,.68*phase))
-		board(Rect2(Vector2(154,92)+offset,Vector2(332,176)),Color(.29,.22,.19,.96*phase))
-		write("Rest a moment",Vector2(320,129)+offset,1.6,Color(GOLD,phase))
-		write("Esc  Resume",Vector2(320,191)+offset,1.3,Color(1,1,1,phase))
-		write("E  Abandon run" if room.dungeon and room.running() else "E  Title",Vector2(320,236)+offset,1.3,Color(1,1,1,phase))
 
 
 func slot(f,id,key,x):

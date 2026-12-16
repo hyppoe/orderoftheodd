@@ -14,6 +14,7 @@ var stopped := false
 var pause_phase := 0.0
 var pause_closing := false
 var hud
+var pause
 var index: int
 var prefs: Dictionary
 var props := []
@@ -84,6 +85,9 @@ func trail():
 	hud = preload("res://scripts/menus/field.gd").new()
 	hud.room = self
 	$Overlay.add_child(hud)
+	pause = preload("res://scripts/menus/pause.gd").new()
+	pause.room = self
+	$Overlay.add_child(pause)
 
 func setup(_screen,roster,selected,settings):
 	index = selected
@@ -152,17 +156,20 @@ func _input(e):
 	if e.is_echo() or pause_closing or get_parent().get_node("Wipe").busy:return
 	var back = e.is_action_pressed("back")
 	if stopped:
-		if back or e.is_action_pressed("confirm"):
-			stopped = false
-			pause_closing = true
-		elif e.is_action_pressed("inspect"):
-			navigate.emit("title",index)
+		match pause.handle(e):
+			"resume":
+				stopped = false
+				pause_closing = true
+				player.hold_actions()
+			"title":navigate.emit("title",index)
+		get_viewport().set_input_as_handled()
 		return
 	if bubble.active:
 		if back or e.is_action_pressed("confirm") or e.is_action_pressed("inspect"):
 			bubble.advance(back)
 	elif back:
 		stopped = true
+		player.hold_actions()
 		$Depth.process_mode = Node.PROCESS_MODE_DISABLED
 	elif e.is_action_pressed("inspect") and player.position.distance_to(gate)<72:
 		navigate.emit("return" if training else "grove",index)

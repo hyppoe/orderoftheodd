@@ -357,9 +357,20 @@ func open_modal(kind: String):
 	selected_choice = 0
 	$Depth.process_mode = PROCESS_MODE_DISABLED
 
+# A live run is suspended at this room's entrance, the same as F5.
+func leave_for_title():
+	if running():
+		if not get_parent().suspend_run():
+			announce("Could not save. Try again.")
+			return
+	else:visit.remember(player.fighter)
+	departing = true
+	navigate.emit("title",index)
+
 func resume_room():
 	var previous := modal
 	modal = ""
+	player.hold_actions()
 	if panel and previous!="intro" and prefs.waves:
 		panel_closing = Motion.EXIT
 	else:$Depth.process_mode = PROCESS_MODE_INHERIT
@@ -395,8 +406,11 @@ func draft(reward: String):
 func modal_input(e):
 	if e.is_echo() or (modal_input_time>0 and e is InputEventMouseButton):return
 	if modal=="pause":
-		if e.is_action_pressed("back") or e.is_action_pressed("confirm"):resume_room()
-		elif e.is_action_pressed("inspect"):open_modal("abandon")
+		match pause.handle(e):
+			"resume":resume_room()
+			"abandon":open_modal("abandon")
+			"title":leave_for_title()
+		get_viewport().set_input_as_handled()
 		return
 	if modal=="abandon":
 		if e.is_action_pressed("back"):open_modal("pause")

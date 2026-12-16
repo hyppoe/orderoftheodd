@@ -13,6 +13,14 @@ var peaceful_speed := 1.0
 # Terrain layers this guest cannot cross, and whether the character wheel is up.
 var env_mask := 0
 var wheeling := false
+# Set around menus: a button that closed one must be let go before it acts.
+var held := false
+const ACTIONS := ["basic","primary","secondary","third","dodge","ultimate"]
+
+func hold_actions():
+	held = true
+	buffered = ""
+	buffer_time = 0.0
 
 func setup(data):
 	pointer = get_viewport().get_mouse_position()
@@ -29,11 +37,14 @@ func _input(event):
 
 func fight(dt,axis):
 	fighter.tick(dt)
+	if held:
+		held = ACTIONS.any(func(action):return Input.is_action_pressed(action))
+		return
 	if fighter.health.hp<=0 or locked or wheeling or (peaceful and fighter.hero_id!="mole"):return
 	if fighter.hero_id=="hyppoe" and fighter.field:
 		if Input.is_action_just_pressed("rune"):fighter.field.cycle()
 		if Input.is_action_just_pressed("rune_back"):fighter.field.cycle(-1)
-	for action in ["basic","primary","secondary","third","dodge","ultimate"]:
+	for action in ACTIONS:
 		if Input.is_action_just_pressed(action):
 			# Mole may still tunnel in peaceful places.
 			if peaceful and action!="dodge" and not (action=="primary" and fighter.hero_id=="mole"):continue

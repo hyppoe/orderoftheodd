@@ -13,7 +13,9 @@ const ROSTER = [preload("res://resources/characters/nobody.tres"),preload("res:/
 var underground = preload("res://scripts/dungeon/sound.gd").new()
 var prefs := {"visit":null,"mini":true,"paper":9,"small":1,"still":false,"memory":preload("res://scripts/region/memory.gd").new(),"master":8,"voice":5,"speed":32,"waves":true,"pixelation":0}
 var progression := preload("res://scripts/progression/state.gd").new()
+const Settings = preload("res://scripts/menus/settings.gd")
 const SETTINGS_PATH := "user://settings.cfg"
+var settings_path := SETTINGS_PATH
 const PIXELATION := [["Off",0.0],["Subtle",.75],["Classic",1.5]]
 var pixel_rect: ColorRect
 var journal
@@ -48,10 +50,9 @@ func _ready():
 	pixel_rect.material = ShaderMaterial.new()
 	pixel_rect.material.shader = preload("res://shaders/pixelate.gdshader")
 	look.add_child(pixel_rect)
-	var config := ConfigFile.new()
-	var level := 0
-	if config.load(SETTINGS_PATH)==OK:level = clampi(int(config.get_value("graphics","pixelation",0)),0,2)
-	apply_pixelation(level)
+	# A redirected save store (tests) keeps its settings beside its slots.
+	if store.directory!="user://keeps":settings_path = store.directory+"/settings.cfg"
+	Settings.restore(self)
 	get_viewport().size_changed.connect(func():apply_pixelation(prefs.pixelation))
 	get_tree().auto_accept_quit = false
 	progression.changed.connect(request_save)
@@ -141,10 +142,7 @@ func apply_pixelation(level: int):
 
 func set_pixelation(level: int):
 	apply_pixelation(level)
-	var config := ConfigFile.new()
-	config.load(SETTINGS_PATH)
-	config.set_value("graphics","pixelation",level)
-	config.save(SETTINGS_PATH)
+	Settings.save(self)
 
 func go(screen: String, selected: int):
 	if $Wipe.busy:
@@ -420,4 +418,5 @@ func _input(event):
 	if event.is_action_pressed("fullscreen"):
 		var full := DisplayServer.window_get_mode()==DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		Settings.save(self)
 

@@ -31,17 +31,7 @@ func icon(id: String) -> Texture2D:
 	return icons[id]
 
 func wrapped_body(text: String,width: float,size: int) -> Array:
-	var lines := []
-	var current := ""
-	var font := ThemeDB.fallback_font
-	for word in text.split(" "):
-		var trial: String = current+(" " if current!="" else "")+word
-		if font.get_string_size(trial,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>width and current!="":
-			lines.append(current)
-			current = word
-		else:current = trial
-	if current!="":lines.append(current)
-	return lines
+	return Array(j.body_lines(text,width,maxf(j.SMALLEST,size*j.BODY_SCALE)))
 
 func wrapped(text: String,width: float,size: float) -> Array:
 	var lines := []

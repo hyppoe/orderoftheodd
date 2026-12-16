@@ -45,6 +45,7 @@ func fit(line: String,p: Vector2,w: float,s := 1.0,tint := Color.WHITE):
 
 func _draw():
 	var modal := displayed
+	if modal=="pause":return
 	if modal.is_empty():
 		if room.boss and not room.stopped and room.defeat<=0:boss_bar()
 		if not room.bubble.active and not room.stopped and not room.confirm_exit and room.defeat<=0:

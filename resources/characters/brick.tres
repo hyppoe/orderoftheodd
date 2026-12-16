@@ -5,8 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/illustrated/act_brick.svg" id="20"]
 
 [resource]
-act = ExtResource("20")
 script = ExtResource("1")
+act = ExtResource("20")
 title = "The Brick"
 description = "A fractured construct held together by will."
 sheet = ExtResource("2")

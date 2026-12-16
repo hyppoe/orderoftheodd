@@ -279,7 +279,7 @@ func tier_input(e):
 
 func _input(e):
 	if departing or tier_closing or get_parent().get_node("Wipe").busy:return
-	if order_sites and e.is_action_pressed("inspect") and not e.is_echo() and order_sites.inspect():
+	if order_sites and not stopped and e.is_action_pressed("inspect") and not e.is_echo() and order_sites.inspect():
 		get_viewport().set_input_as_handled()
 		return
 	if picking_tier:

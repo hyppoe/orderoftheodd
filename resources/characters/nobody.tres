@@ -5,8 +5,8 @@
 [ext_resource type="Texture2D" path="res://assets/illustrated/act_nobody.svg" id="20"]
 
 [resource]
-act = ExtResource("20")
 script = ExtResource("1")
+act = ExtResource("20")
 title = "The Nobody"
 description = "A little thing that nobody seems to remember."
 sheet = ExtResource("2")

@@ -4,11 +4,9 @@ func run():
 	capture = DisplayServer.get_name()!="headless"
 	root.size = Vector2i(1920,1080)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://tests/007e"))
-	var cfg := ConfigFile.new()
-	cfg.set_value("graphics","pixelation",0)
-	cfg.save("user://settings.cfg")
+	var folder := ProjectSettings.globalize_path("res://.godot/007e-look-"+str(OS.get_process_id()))
 	game = load("res://scenes/main.tscn").instantiate()
-	game.store.directory = ProjectSettings.globalize_path("res://.godot/007e-look-"+str(OS.get_process_id()))
+	game.store.directory = folder
 	root.add_child(game)
 	await frames(55)
 	check(game.prefs.pixelation==0 and not game.pixel_rect.visible,"off by default")
@@ -25,12 +23,12 @@ func run():
 	check(game.prefs.pixelation==2 and classic>subtle,"classic is stronger")
 	await shot("007e/pixel-classic-settings")
 	var saved := ConfigFile.new()
-	check(saved.load("user://settings.cfg")==OK and saved.get_value("graphics","pixelation")==2,"persisted")
+	check(saved.load(game.settings_path)==OK and saved.get_value("graphics","pixelation")==2,"persisted")
 	# A fresh game reads the saved level back.
 	game.queue_free()
 	await frames(5)
 	game = load("res://scenes/main.tscn").instantiate()
-	game.store.directory = ProjectSettings.globalize_path("res://.godot/007e-look2-"+str(OS.get_process_id()))
+	game.store.directory = folder
 	root.add_child(game)
 	await frames(30)
 	check(game.prefs.pixelation==2 and game.pixel_rect.visible,"restored on launch")
