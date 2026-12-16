@@ -1,8 +1,8 @@
 extends "res://scripts/menus/ink.gd"
 const Organic = preload("res://scripts/art/organic.gd")
 const Roads = preload("res://resources/region/roads.gd")
-const CHART = preload("res://assets/roots/chart.png")
-const GRAIN = preload("res://assets/roots/grain.png")
+const CHART = preload("res://assets/roots/chart.svg")
+const GRAIN = preload("res://assets/roots/grain.svg")
 const INK = Color("4a3026")
 var atlas
 var center: Vector2

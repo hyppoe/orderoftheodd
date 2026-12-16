@@ -19,7 +19,7 @@ func setup(arena,id,at):
 	f.health.practice = kind=="dummy"
 	$Feet.shape = CircleShape2D.new()
 	$Feet.shape.radius = f.radius*.83
-	$Body.texture = load("res://assets/illustrated/training_dummy.svg" if kind=="dummy" else "res://assets/combat/"+kind+".png")
+	$Body.texture = load("res://assets/illustrated/training_dummy.svg" if kind=="dummy" else "res://assets/combat/"+kind+".svg")
 	$Body.hframes = 7
 	time = at.x*.04
 	queue_redraw()

@@ -11,11 +11,16 @@ Claude Code guidance for Order of the Odd. **Read [AGENTS.md](AGENTS.md) first**
 - Don't modify gameplay, art, or existing systems outside the current prompt's scope.
 - Keep token use low: avoid exhaustive repo scans; run only the regression tests a prompt names.
 
+## 007E conventions
+- Regenerate art with `python art_source/build.py`, then `Godot --headless --import`, `python art_source/import_settings.py`, `--import` again.
+- Permanent art standard (details in `AGENTS.md`): every shape is authored by hand with organic, asymmetric contours and thin weighted line; no bare primitives, no random-wobble "hand drawn" fakery; scenery is drawn in `world.py`/`sites.py`/`rooms.py`/`ground.py`, effects in `brush.py`/`effects.py`, engine marks go through `scripts/art/organic.gd`.
+- Also: clean high-resolution by default (pixelation only as the optional shader), smooth distance-synced movement, illustrated combat pieces and interactive menus. New content follows this from the start.
+
 ## Environment
 - Platform: Windows 11. Shell: PowerShell; Bash is also available.
 - Python: `python` (3.15.x) is on PATH.
 - Godot: `C:\Tools\Godot_v4.8-stable_win64.exe` (version 4.8.stable.official, verified). Use the console build for headless tests: `C:\Tools\Godot_v4.8-stable_win64_console.exe`.
-- Git: main branch is `main`; restoration point is tag `v0.7a` (commit `b6de627`). Development for the current milestone uses `milestone/<id>` branches (current: `milestone/007d`).
+- Git: main branch is `main`; restoration point is tag `v0.7a` (commit `b6de627`). Development for the current milestone uses `milestone/<id>` branches (current: `milestone/007e`).
 
 ## Git
 - Commit only when asked. Commit messages end with the attribution line specified by the session.

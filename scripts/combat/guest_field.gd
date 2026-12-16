@@ -408,6 +408,14 @@ func step_effect(e: Dictionary,dt: float):
 	super.step_effect(e,dt)
 
 # ------------------------------------------------------------------ Drawing
+const TOASTS = [preload("res://assets/illustrated/fx_toast0.svg"),preload("res://assets/illustrated/fx_toast1.svg")]
+const CRUMBS = [preload("res://assets/illustrated/fx_crumb0.svg"),preload("res://assets/illustrated/fx_crumb1.svg"),preload("res://assets/illustrated/fx_crumb2.svg"),preload("res://assets/illustrated/fx_crumb3.svg")]
+const ZAPS = [preload("res://assets/illustrated/fx_zap0.svg"),preload("res://assets/illustrated/fx_zap1.svg"),preload("res://assets/illustrated/fx_zap2.svg")]
+const HANDS = [preload("res://assets/illustrated/fx_hand0.svg"),preload("res://assets/illustrated/fx_hand1.svg")]
+const ARM = preload("res://assets/illustrated/fx_arm.svg")
+const LEG = preload("res://assets/illustrated/fx_leg.svg")
+const STARS = [preload("res://assets/illustrated/fx_star0.svg"),preload("res://assets/illustrated/fx_star1.svg")]
+
 func piece(points: Array, at: Vector2, turn: float, fill: Color, width := 2.0):
 	var shape := PackedVector2Array()
 	for v in points:shape.append(at+v.rotated(turn))
@@ -416,32 +424,26 @@ func piece(points: Array, at: Vector2, turn: float, fill: Color, width := 2.0):
 	draw_polyline(shape,Color(INK,fill.a),width,true)
 
 func toast_slice(at: Vector2, turn: float, size: float, fade := 1.0):
-	var points := []
-	for v in [Vector2(-7,7),Vector2(-7,-2),Vector2(-10,-5),Vector2(-6,-9),Vector2(0,-8),Vector2(6,-10),Vector2(10,-5),Vector2(7,-2),Vector2(8,7),Vector2(0,8)]:
-		points.append(v*size)
-	piece(points,at,turn,Color(CRUST,fade),2.0)
-	Organic.dot(self,at+Vector2(0,-1).rotated(turn),5.2*size,Color(BREAD,fade),3)
+	var scale := size*15.0
+	Earth.stamp(self,TOASTS[int(at.x+at.y)%2 if size<1.0 else 0],at,Vector2(scale,scale*1.09),turn,Color(1,1,1,fade))
 
 func severed_hand(at: Vector2, turn: float, size: float):
-	var points := []
-	for v in [Vector2(-7,-3),Vector2(0,-6),Vector2(8,-7),Vector2(7,-3),Vector2(12,-2),Vector2(8,1),Vector2(11,4),Vector2(6,5),Vector2(7,9),Vector2(1,6),Vector2(-6,5)]:
-		points.append(v*size)
-	piece(points,at,turn,BONE,2.0)
+	Earth.stamp(self,HANDS[int(at.x)%2],at,Vector2(26,17)*size*.9,turn,Color.WHITE)
 
 func bolt(a: Vector2, b: Vector2, fade: float):
-	var side := (b-a).normalized().orthogonal()
-	var path := PackedVector2Array([a])
-	for i in range(1,5):path.append(a.lerp(b,i/5.0)+side*sin(i*2.6+clock*40)*8)
-	path.append(b)
-	draw_polyline(path,Color(INK,fade),5.0,true)
-	draw_polyline(path,Color(SPARK,fade),2.4,true)
+	var span := a.distance_to(b)
+	if span<2.0:return
+	var variant := (int(a.x+a.y)+int(clock*18.0))%3
+	draw_set_transform(a,a.angle_to_point(b)+PI,Vector2(span/120.0,1.0))
+	draw_texture_rect(ZAPS[variant],Rect2(-120,-14,120,28),false,Color(1,1,1,fade))
+	draw_set_transform(Vector2.ZERO)
 
 func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 	var fade := clampf(e.life/.3,0,1)
 	match e.kind:
 		"toast":
 			toast_slice(at+Vector2(0,-19),age*17,1.25 if e.attack.id=="toast_c" else .9)
-			draw_line(at+Vector2(0,-19)-e.dir*13,at+Vector2(0,-19)-e.dir*25,Color("e77b45"),3.0,true)
+			Organic.brush(self,PackedVector2Array([at+Vector2(0,-19)-e.dir*13,(at+Vector2(0,-19)-e.dir*13).lerp(at+Vector2(0,-19)-e.dir*25,.5),at+Vector2(0,-19)-e.dir*25]),Color("e77b45"),3.0*1.25)
 		"pop":
 			var p := at+Vector2(0,-18-sin(PI*clampf(age/e.total,0,1))*30)
 			toast_slice(p,age*13,1.3)
@@ -456,14 +458,14 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 		"crumbs":
 			for i in 6:
 				var p: Vector2 = at+Vector2.from_angle(i*2.4+e.total)*Vector2(1,.55)*(6+i*3)
-				piece([Vector2(-4,1),Vector2(-1,-4),Vector2(4,-2),Vector2(2,3)],p,i*1.3,Color(CRUST,fade),1.5)
+				Earth.stamp(self,CRUMBS[i%4],p,Vector2(7,7)*(.8+.1*(i%3)),i*1.3,Color(1,1,1,fade))
 				if i%2==0:Organic.dot(self,p+Vector2(1,-6-3*sin(clock*9+i)),2.2,Color("ef9a45",fade),i)
 		"toast_rain":
 			if e.wait>0 and e.wait<5.0:
-				Organic.ring(self,at,e.radius*.5,e.radius*.3,Color(CRUST,.7),1.6,int(e.total*10))
+				ring_art(at,e.radius*.5,Color(CRUST,.7))
 				toast_slice(at+Vector2(0,-minf(170,e.wait*330)-12),clock*9,1.4)
 			else:
-				Organic.ring(self,at,e.radius*(1.2-e.life),e.radius*(1.2-e.life)*.55,Color(SPARK,fade),2.6,3)
+				ring_art(at,e.radius*(1.2-e.life),Color(SPARK,fade))
 				toast_slice(at+Vector2(0,-6),.4,1.2,fade)
 		"boulder":
 			var art: Texture2D = TOAST_STONES[int(e.total*10)%3]
@@ -477,12 +479,11 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 				var grow := minf(1.0,(e.total-e.life)/.22)
 				fade = clampf(e.life/(e.total*.7),0,1)
 				var shade: Color = {"shell_guard":LIGHT,"vent":SPARK,"pop_bomb":Color("e98d46"),"sanctuary_bloom":BLOSSOM,"limb_lob":BONE}.get(e.attack.id,EARTH)
-				Organic.ring(self,at,e.radius*grow,e.radius*grow*.55,Color(shade,fade),4.0,int(e.radius))
-				Organic.ring(self,at,e.radius*grow*.72,e.radius*grow*.4,Color(shade,fade*.7),2.0,int(e.radius)+4)
+				ring_art(at,e.radius*grow,Color(shade,fade))
 				for i in 9:
 					var dir := Vector2.from_angle(i*.7+e.radius)*Vector2(1,.55)
 					var p: Vector2 = at+dir*e.radius*grow*.9
-					piece([Vector2(-5,2),Vector2(-2,-6),Vector2(3,-4),Vector2(5,3)],p+Vector2(0,-9*sin(PI*grow)),i*.9,Color(shade,fade),1.6)
+					Earth.stamp(self,Earth.CLODS[i%7],p+Vector2(0,-9*sin(PI*grow)),Vector2.ONE*(7+i%3*2),i*.9,Color(shade.lerp(Color.WHITE,.6),fade))
 		"orbit":
 			for i in 4:
 				var angle := clock*5.2+i*TAU/4
@@ -502,14 +503,16 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 				var angle := clock*15+i*TAU/3
 				var path := PackedVector2Array()
 				for j in 8:path.append(at+Vector2(cos(angle-j*.16)*e.radius,sin(angle-j*.16)*e.radius*.55-18))
-				draw_polyline(path,Color(INK,fade),6.0,true)
-				draw_polyline(path,Color(BONE,fade),3.0,true)
+				Organic.brush(self,path,Color(INK,fade),6.0*1.25)
+				Organic.brush(self,path,Color(BONE,fade),3.0*1.25)
 				severed_hand(path[0],angle+1.5,.8)
 		"grasp":
 			severed_hand(at+Vector2(0,-18),e.dir.angle(),1.15)
 		"limb":
 			var p := at+Vector2(0,-16-sin(PI*clampf(age/e.total,0,1))*34)
-			piece([Vector2(-14,-4),Vector2(2,-5),Vector2(10,-4),Vector2(14,-8),Vector2(17,4),Vector2(8,6),Vector2(2,4),Vector2(-14,4)],p,age*15,Color("76503e"))
+			if int(e.total*100)%3==0:Earth.stamp(self,LEG,p,Vector2(26,14),age*13,Color.WHITE)
+			elif int(e.total*100)%3==1:Earth.stamp(self,ARM,p,Vector2(30,14),age*15,Color.WHITE)
+			else:severed_hand(p,age*14,1.1)
 		"cling":
 			severed_hand(at+Vector2(0,-22+2*sin(clock*14)),1.2+sin(clock*11)*.25,.95)
 		"grip":
@@ -520,11 +523,11 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 		"rubble":
 			for i in 5:
 				var p: Vector2 = at+Vector2.from_angle(i*2.3)*Vector2(1,.5)*(8+i*5)
-				piece([Vector2(-7,3),Vector2(-5,-4),Vector2(3,-6),Vector2(7,1),Vector2(2,5)],p,i*.8,Color(STONE,fade),1.8)
+				Earth.stamp(self,Earth.CLODS[4+i%3],p,Vector2.ONE*(10+i%2*4),i*.8,Color(1,1,1,fade))
 		"stars":
 			for i in 3:
 				var p: Vector2 = at+Vector2(cos(clock*8+i*2.1)*13,sin(clock*8+i*2.1)*4-49)
-				piece([Vector2(0,-5),Vector2(1.6,-1.4),Vector2(5,0),Vector2(1.4,1.6),Vector2(0,5),Vector2(-1.6,1.4),Vector2(-5,0),Vector2(-1.4,-1.6)],p,clock,SPARK,1.4)
+				Earth.stamp(self,STARS[i%2],p,Vector2(9,9),clock*2+i,Color.WHITE)
 		"drink":
 			for i in 3:
 				var p: Vector2 = at+Vector2((i-1)*9,-14-age*46-i*3)

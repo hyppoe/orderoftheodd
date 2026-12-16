@@ -520,7 +520,7 @@ func crest(at: Vector2, radius: float, tint: Color, fade: float, seed_value: int
 	Organic.ring(self,at,radius*.84,radius*.46,Color(tint,fade*.55),1.8,seed_value+3)
 	for i in 7:
 		var p: Vector2 = at+Vector2.from_angle(i*TAU/7+seed_value)*radius*Vector2(1,.55)
-		draw_polyline(PackedVector2Array([p+Vector2(-6,1),p+Vector2(-2,-6),p+Vector2(3,-6),p+Vector2(4,-2),p+Vector2(1,-1)]),Color(tint,fade),2.2,true)
+		Organic.brush(self,PackedVector2Array([p+Vector2(-6,1),p+Vector2(-2,-6),p+Vector2(3,-6),p+Vector2(4,-2),p+Vector2(1,-1)]),Color(tint,fade),2.2*1.25)
 
 func scatter(texture: Texture2D, at: Vector2, count: int, spread: float, size: float, age: float, fade: float, rise := 20.0):
 	for i in count:
@@ -550,7 +550,7 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 				for j in 9:
 					var reach: float = e.radius*(.25+.75*j/8.0)*minf(1,age*4+.25)
 					path.append(at+Vector2(0,-16)+Vector2.from_angle(base+sin(j*.9+i)*.14)*reach)
-				draw_polyline(path,Color(PAPERY,fade),2.6,true)
+				Organic.brush(self,path,Color(PAPERY,fade),2.6*1.25)
 				stamp_at(FEATHERS[i%2],path[7],11,base,fade)
 		"dive":
 			if not e.get("landed",false):
@@ -564,10 +564,10 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 				Organic.dot(self,p,6,INK)
 				Organic.dot(self,p,4.4,Color("eee7d0"))
 			else:
-				draw_colored_polygon(Organic.contour(at,e.radius*.8,e.radius*.45,9,.2,20),Color(.91,.88,.78,.62*fade))
+				Organic.pool(self,at,e.radius*.8,e.radius*.45,Color(.91,.88,.78,.62*fade),9)
 				for i in 6:
 					var p: Vector2 = at+Vector2.from_angle(i*1.9+1)*Vector2(1,.55)*e.radius*(.55+.3*(i%2))
-					draw_colored_polygon(Organic.contour(p,7,4,i,.25),Color(.95,.92,.82,.8*fade))
+					Organic.pool(self,p,7,4,Color(.95,.92,.82,.8*fade),i)
 				Organic.dot(self,at+Vector2(-5,-2),5,Color(.63,.66,.52,.7*fade),3)
 		"bird":
 			stamp_at(BIRDS[int(clock*11+e.index)%2],at+Vector2(0,-24+sin(clock*9+e.index)*4),30,e.dir.y*.3,fade,e.dir.x<0)
@@ -586,7 +586,7 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 			for i in 8:
 				var angle := i*TAU/8+clock*.8
 				var p: Vector2 = at+Vector2(cos(angle)*e.radius*.5,sin(angle)*e.radius*.28-6)
-				draw_line(p,p+Vector2.from_angle(angle)*Vector2(9,5),Color(MOON,.6),2.2,true)
+				Organic.brush(self,PackedVector2Array([p,(p).lerp(p+Vector2.from_angle(angle)*Vector2(9,5),.5),p+Vector2.from_angle(angle)*Vector2(9,5)]),Color(MOON,.6),2.2*1.25)
 			stamp_at(ORB,at+Vector2(0,-28+3*sin(clock*3)),38*pulse,sin(clock)*.2,1.0)
 		"bloom_light":
 			for i in 10:
@@ -607,7 +607,7 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 			for i in 2:
 				var back: Vector2 = p-e.dir*(10+i*8)
 				var side: Vector2 = e.dir.orthogonal()*(8-i*2)
-				draw_polyline(PackedVector2Array([back+side,back+e.dir*4,back-side]),Color(WATER,fade*(.8-i*.3)),2.2,true)
+				Organic.brush(self,PackedVector2Array([back+side,back+e.dir*4,back-side]),Color(WATER,fade*(.8-i*.3)),2.2*1.25)
 		"song":
 			for i in 3:
 				var reach: float = e.radius*fposmod(age*1.6+i*.33,1.0)
@@ -615,7 +615,7 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 				for j in 11:
 					var angle: float = e.dir.angle()+(j/10.0-.5)*deg_to_rad(e.attack.arc*2)
 					path.append(at+Vector2(0,-16)+Vector2.from_angle(angle)*(reach+3*sin(j*2.2+clock*9)))
-				draw_polyline(path,Color(PINKISH if i%2 else WATER,fade),3.0,true)
+				Organic.brush(self,path,Color(PINKISH if i%2 else WATER,fade),3.0*1.25)
 				stamp_at(NOTES[i%2],path[3+i*2]+Vector2(0,-6),16,sin(clock*6+i)*.4,fade)
 		"whirl":
 			for i in 4:
@@ -624,7 +624,7 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 					var angle := clock*4.5+i*TAU/4+j*.28
 					var reach: float = e.radius*(1.0-j/12.0)
 					path.append(at+Vector2(cos(angle)*reach,sin(angle)*reach*.55))
-				draw_polyline(path,Color(WATER,.9*fade),3.2-i*.3,true)
+				Organic.brush(self,path,Color(WATER,.9*fade),3.2-i*.3*1.25)
 			scatter(BUBBLE,at,4,e.radius*.6,9,fmod(age,.7),fade,26)
 		"bubble":
 			var wobble := sin(clock*7)*.05
@@ -633,15 +633,15 @@ func draw_guest(e: Dictionary, at: Vector2, tint: Color, age: float) -> bool:
 			stamp_at(WISPS[int(clock*9)%2],at+Vector2(0,-18),24,e.dir.angle()+PI*.5,fade)
 		"scrap":
 			var p := at+Vector2(0,-19)
-			draw_colored_polygon(Organic.contour(p,7,6.4,int(clock*16),.34,9),PAPERY)
-			draw_polyline(PackedVector2Array([p+Vector2(-4,-2),p+Vector2(1,1),p+Vector2(-1,4)]),Color("8a6a4c"),1.4,true)
+			Organic.pool(self,p,7,6.4,PAPERY,int(clock*16))
+			Organic.brush(self,PackedVector2Array([p+Vector2(-4,-2),p+Vector2(1,1),p+Vector2(-1,4)]),Color("8a6a4c"),1.4*1.25)
 		_:return super.draw_guest(e,at,tint,age)
 	return true
 
 func spiral(at: Vector2, radius: float, color: Color):
 	var path := PackedVector2Array()
 	for i in 18:path.append(at+Vector2.from_angle(i*.6+clock*5)*radius*i/17.0)
-	draw_polyline(path,color,1.8,true)
+	Organic.brush(self,path,color,1.8*1.25)
 
 func _draw():
 	super._draw()
@@ -656,7 +656,7 @@ func _draw():
 		if f.weak>0:
 			for i in 2:
 				var p: Vector2 = at+Vector2(-7+i*14,-46+fmod(clock*14+i*6,10.0))
-				draw_polyline(PackedVector2Array([p+Vector2(-4,-3),p,p+Vector2(4,-3)]),Color("9aa6d8"),2.2,true)
+				Organic.brush(self,PackedVector2Array([p+Vector2(-4,-3),p,p+Vector2(4,-3)]),Color("9aa6d8"),2.2*1.25)
 		if curses.has(f.get_instance_id()):
 			stamp_at(WISPS[int(clock*5)%2],at+Vector2(10*sin(clock*3),-48),18)
 	var here: Vector2 = owner_f.global_position
@@ -669,7 +669,7 @@ func _draw():
 			for j in 9:
 				var angle := j*TAU/8+i*.7+clock*.6
 				path.append(here+Vector2(cos(angle)*(17+i),sin(angle)*(9+i*.4)-30+i*6))
-			draw_polyline(path,Color(MOON,.75),1.4,true)
+			Organic.brush(self,path,Color(MOON,.75),1.4*1.25)
 	if shaded:Organic.ring(self,here,18,9,Color(SPECTRE,.9),1.8,6)
 	if flowing_edge:Organic.ring(self,here,19,10,Color(WATER,.9),1.8,7)
 	if lit():

@@ -1,8 +1,11 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/illustrated/nobody.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/nobody.svg" id="2"]
 [ext_resource type="Resource" path="res://resources/combat/nobody.tres" id="3"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/act_nobody.svg" id="20"]
+
 [resource]
+act = ExtResource("20")
 script = ExtResource("1")
 title = "The Nobody"
 description = "A little thing that nobody seems to remember."

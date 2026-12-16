@@ -36,14 +36,23 @@ def curve(p,k=.28):
     for _ in range(2):
         p=[(x*(1-t)+a*t,y*(1-t)+b*t) for (x,y),(a,b) in zip(p,p[1:]+p[:1]) for t in (k,1-k)]
     return p
+# Action frames reshape a drawing about its feet without redesigning it:
+# (lean, squash x, squash y, lift, shift) plus where the two hands go.
+pose_shift=None
+hands=((0,0),(0,0))
+def moved(p):
+    if pose_shift is None:return p
+    lean,sx,sy,lift,dx=pose_shift
+    return [(32+(x-32)*sx+(56-y)*sy*lean+dx,56-(56-y)*sy-lift) for x,y in p]
 def line(p,c=ink,w=2):
+    p=moved(p)
     q=[(round(x*S),round(y*S)) for x,y in p]
     d.line(q,c,max(1,round(w*S)),joint='curve')
     r=max(0,(round(w*S)-1)//2)
     for x,y in [q[0],q[-1]]:d.ellipse((x-r,y-r,x+r,y+r),c)
 def shape(p,c,w=2,k=.22,o=ink):
     q=curve(p,k)
-    d.polygon([(round(x*S),round(y*S)) for x,y in q],c)
+    d.polygon([(round(x*S),round(y*S)) for x,y in moved(q)],c)
     if w:
         line(q+[q[0]],o,w)
         line(q[:max(2,len(q)//4)],o,w*1.22)
@@ -146,7 +155,7 @@ def pose(wet,v,state,i):
             fy=54-max(0,k*stride)*6-lift*.4
             line([(32+k*4,y),(fx,fy)],dark,4)
             blob(fx+1,fy,4,2.6,'#54363a',1.8,dark)
-            blob(32+k*9-k*stride*4,y+2,3,4,'#70504a',1.8,dark)
+            blob(32+k*9-k*stride*4+hands[k>0][0],y+2+hands[k>0][1],3,4,'#70504a',1.8,dark)
         shape([(22,y-5),(43,y-5),(40,y+5),(24,y+6)],'#834655',2,.17,dark)
         def bag(p,c,w=0,k=.08):
             shape([(x+a-b*(.12 if side and state==2 else 0),y+b+a*(.05+.08*sin(t))) for a,b in p],c,w,k,dark)
@@ -174,7 +183,7 @@ def pose(wet,v,state,i):
             blob(foot,base-max(0,k*stride)*4-2,5,3,blue,2,dark)
         shape([(12-4*f,54),(24,48-h*.28),(x-14,base-h-2),(x-7,base-h-12+6*f),(x+4,base-h-13+6*f),(x+13,base-h-5),(x+11,base-h+5),(51+3*f,52),(43,56),(34,54),(26,57)],water,2.4,.24,dark)
         if f<.75:
-            for k in [-1,1]:blob(32+k*12,base-h*.49+k*stride*3,3.4,5*(1-f),blue,1.8,dark)
+            for k in [-1,1]:blob(32+k*12+hands[k>0][0],base-h*.49+k*stride*3+hands[k>0][1],3.4,5*(1-f),blue,1.8,dark)
         blob(x-4,base-h-7+f*5,3,1.5,'#cdedd0')
         blob(x-8,base-h-4+f*4,1.2,1,'#cdedd0')
         blob(x-14,base-h-7,2,2,water,1.2,dark)
@@ -189,6 +198,21 @@ for wet,name in enumerate(['nobody','puddle']):
     for row in range(sheet.height//256):
         for i in range(8):sheet.paste(pose(wet,row%5,row//5,i),(i*256,row*256))
     sheet.save(dest/(name+'.png'))
+# Rows: dodge, attack, ability, hurt. Poses: gather, strike, follow through, settle.
+ACTS=[
+    [((-.10,1.18,.78,0,-2),((-2,2),(2,2))),((.34,1.12,.80,5,4),((8,-4),(10,-2))),((.22,1.20,.74,2,6),((6,2),(9,3))),((.04,1.08,.90,0,2),((0,0),(0,0)))],
+    [((-.22,.96,1.05,0,-4),((-2,0),(-9,-7))),((.24,1.10,.93,1,5),((-6,2),(15,-9))),((.30,1.14,.88,0,7),((-8,4),(13,0))),((.06,1.02,.98,0,2),((0,0),(3,0)))],
+    [((-.06,1.16,.80,0,0),((-4,4),(4,4))),((-.10,.92,1.14,5,0),((-7,-18),(7,-18))),((.16,1.10,.92,0,4),((8,-8),(14,-6))),((.03,1.03,.96,0,1),((1,-2),(3,-2)))],
+    [((-.34,1.06,.90,2,-5),((-8,-9),(1,-12))),((-.24,1.04,.93,1,-4),((-6,-6),(2,-8))),((-.14,1.02,.96,0,-2),((-3,-3),(1,-4))),((-.05,1.00,.99,0,-1),((0,0),(0,0)))],
+]
+for wet,name in enumerate(['nobody','puddle']):
+    sheet=Image.new('RGBA',(1024,1024))
+    for row,frames in enumerate(ACTS):
+        for i,(pose_shift,hands) in enumerate(frames):
+            sheet.paste(pose(wet,3,0,[1,2,3,0][i]),(i*256,row*256))
+    pose_shift=None
+    hands=((0,0),(0,0))
+    sheet.save(dest/('act_'+name+'.png'))
 # Re-ink the original pen alphabet with softer joins and eased open strokes.
 letters=ast.literal_eval(next(n.value for n in ast.parse(Path('art_source/letters.py').read_text(encoding='utf-8-sig')).body if isinstance(n,ast.Assign) and n.targets[0].id=='glyphs'))
 letters.update({'O':'31210306285876635131','o':'33130406285876644333','a':'6368:63130406285867','d':'6168:63130406285867','e':'05556452220306082868','r':'0308:052353','s':'5313041556674808'})

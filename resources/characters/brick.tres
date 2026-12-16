@@ -2,7 +2,10 @@
 [ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/illustrated/order_brick.svg" id="2"]
 [ext_resource type="Resource" path="res://resources/combat/brick.tres" id="3"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/act_brick.svg" id="20"]
+
 [resource]
+act = ExtResource("20")
 script = ExtResource("1")
 title = "The Brick"
 description = "A fractured construct held together by will."

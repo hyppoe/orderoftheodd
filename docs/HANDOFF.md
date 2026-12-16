@@ -1,4 +1,14 @@
-# Handoff — 007D (implemented, awaiting manual approval)
+# Handoff — 007E (implemented, awaiting manual approval)
+
+Branch `milestone/007e`, committed locally as the 007E restoration point. Nothing pushed or merged.
+
+- Details, coverage and limitations: `docs/PROMPT_007E_REPORT.md`.
+- Regenerate art with `python art_source/build.py`, then Godot `--import`, `python art_source/import_settings.py`, `--import`.
+- Test runs overwrite tracked screenshots; restore them with `git checkout -- 'tests/*.png'`.
+
+---
+
+## Earlier: 007D (implemented, awaiting manual approval)
 
 Branch `milestone/007d`. 007C is approved and committed (`e0b2be0`); `v0.7a` is the older restore point. 007D is **not committed**. Nothing pushed or merged.
 

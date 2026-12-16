@@ -30,7 +30,7 @@ func _ready():
 	sheet.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(sheet)
 	for file in ["nobody","puddle","house","inn","shop","workshop","kettle","library","land","cave","cut","entrance","fight","clear","rest","puzzle","reward","secret","seal"]:
-		icons[file] = load("res://assets/roots/pin_"+file+".png")
+		icons[file] = load("res://assets/roots/pin_"+file+".svg")
 
 	for id in ["rat","clown","mole","magician","toaster","brick","turtle","zombie","pigeon","moth","mermaid","ghost","dj","necromancer","hyppoe"]:
 		icons[id] = load("res://assets/illustrated/order_"+id+"_portrait.svg")

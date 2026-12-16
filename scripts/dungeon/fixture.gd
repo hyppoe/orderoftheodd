@@ -9,7 +9,7 @@ func setup(row):
 	offset.y = -47
 	# Redrawn 007B contours live beside the other illustrated vectors.
 	var drawn: bool = key in ["accountant","shelfroot","bell0","bell1","bell2"]
-	texture = load(("res://assets/illustrated/" if drawn else "res://assets/roots/")+key+(".svg" if drawn else ".png"))
+	texture = load(("res://assets/illustrated/" if drawn else "res://assets/roots/")+key+".svg")
 	if key in ["accountant","shelfroot"]:
 		scale = Vector2.ONE/3
 		offset.y = -75

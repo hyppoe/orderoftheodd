@@ -22,7 +22,7 @@ func setup(id,texture,at,factor):
 	add_child(art)
 	var drawn = texture in ["library","shop","workshop","inn","empty","shelf","journal","cap","bush","gardener_sprout"]
 	if drawn:factor /= 3.0
-	var path: String = ("res://assets/illustrated/" if drawn else "res://assets/region/")+texture+(".svg" if texture=="gardener_sprout" else ".png")
+	var path: String = ("res://assets/illustrated/" if drawn else "res://assets/region/")+texture+".svg"
 	# Redrawn room props share the old sprites' size, so placement is unchanged.
 	if texture in ["bed","junk","map","lamp","seat"]:path = "res://assets/illustrated/prop_"+texture+".svg"
 	art.texture = load(path)

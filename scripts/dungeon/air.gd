@@ -1,6 +1,6 @@
 extends Node2D
 const Organic = preload("res://scripts/art/organic.gd")
-const ARCH = preload("res://assets/roots/arch.png")
+const ARCH = preload("res://assets/roots/arch.svg")
 var room
 func _process(_dt):queue_redraw()
 func _draw():
@@ -53,12 +53,7 @@ func _draw():
 
 func draw_pressure():
 	if room.root_clock<=0 or room.root_clock>room.ROOT_WARNING or room.state()!="active" or room.boss:return
-	var outline := PackedVector2Array()
-	for i in 24:
-		var a := i*TAU/24
-		outline.append(room.root_mark+Vector2.from_angle(a)*(room.ROOT_RADIUS+sin(i*1.77)*1.8))
-	draw_colored_polygon(outline,Color("a363447c"))
-	outline.append(outline[0])
-	draw_polyline(outline,Color("dfaf74"),2,true)
+	Organic.pool(self,room.root_mark,room.ROOT_RADIUS,room.ROOT_RADIUS,Color("a363447c"),2)
+	Organic.ring(self,room.root_mark,room.ROOT_RADIUS,room.ROOT_RADIUS,Color("dfaf74"),3.0,1)
 	Organic.ring(self,room.root_mark,room.ROOT_RADIUS-5,room.ROOT_RADIUS-5,Color("ecc68e"),2.4,5,1-room.root_clock/room.ROOT_WARNING)
 

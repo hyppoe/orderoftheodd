@@ -47,7 +47,7 @@ func plant(id: String, p: Vector2, solid := Vector2.ZERO):
 	node.position = p
 	$Depth.add_child(node)
 	var sprite := Sprite2D.new()
-	sprite.texture = load("res://assets/illustrated/"+id+".png")
+	sprite.texture = load("res://assets/illustrated/"+id+".svg")
 	sprite.scale = Vector2.ONE/3
 	sprite.position.y = 4-sprite.texture.get_height()/6.0
 	sprite.flip_h = rng.randf()>.5
@@ -56,25 +56,28 @@ func plant(id: String, p: Vector2, solid := Vector2.ZERO):
 		trees.append(node)
 	if solid.x>0:
 		obstacle(p-Vector2(0,7),solid)
-		shadow(p,solid.x*.73)
+		shadow(p,solid.x*.73,id.begins_with("oak"))
 
-func shadow(p: Vector2,r: float):
-	var shade := Polygon2D.new()
-	var points := PackedVector2Array()
-	var reach = minf(39 if indoors else 144,r*2.6)
-	for v in [Vector2(-.83,-.12),Vector2(.19,-.25),Vector2(.85,-.1),Vector2(.66,.22)]:
-		points.append(v*r)
-	for v in [Vector2(.65,.08),Vector2(.18,.27),Vector2(-.68,.16),Vector2(-.81,-.13)]:
-		points.append(Vector2(-reach,reach*.78)+v*r)
-	shade.polygon = points
-	shade.position = p
-	shade.color = Color("58323f47")
+# Cast shadows are drawn shapes: a crown's lumps for trees, a soft pool for everything else.
+const SHADOWS = {true:preload("res://assets/illustrated/shadow_tree.svg"),false:preload("res://assets/illustrated/shadow_prop.svg")}
+
+func shadow(p: Vector2,r: float,tree := false):
+	var reach := minf(39.0 if indoors else 144.0,r*2.6)
+	var shade := Sprite2D.new()
+	shade.texture = SHADOWS[tree]
+	shade.centered = false
+	# The texture is 420 x 300 with its anchor at (352,56) and falls 220 across.
+	var size := Vector2(maxf(reach,r*1.5)/220.0,reach*.78/170.0*1.05)
+	shade.scale = size
+	shade.offset = Vector2(-352,-56)
+	shade.position = p+Vector2(r*.35,-r*.06)
+	shade.modulate = Color("58323f47")
 	shade.z_index = -1
 	add_child(shade)
 
 func trail():
 	var way := Sprite2D.new()
-	way.texture = preload("res://assets/combat/way.png")
+	way.texture = preload("res://assets/combat/way.svg")
 	way.position = gate-Vector2(0,38)
 	way.flip_h = training
 	$Depth.add_child(way)

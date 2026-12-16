@@ -236,9 +236,9 @@ func descend(tier := "standard"):
 			return
 	get_parent().underground.cue("wood")
 	var tw = create_tween()
-	sites.roots.art.texture = preload("res://assets/roots/mouth.png")
+	sites.roots.art.texture = preload("res://assets/roots/mouth.svg")
 	var vines = Sprite2D.new()
-	vines.texture = preload("res://assets/roots/brambles.png")
+	vines.texture = preload("res://assets/roots/brambles.svg")
 	sites.roots.art.add_child(vines)
 	vines.offset.y = 121
 	vines.position.y = -121
@@ -265,7 +265,7 @@ func tier_input(e):
 	var choose: bool = e.is_action_pressed("confirm")
 	if e is InputEventMouseMotion or e is InputEventMouseButton:
 		for i in Difficulty.ORDER.size():
-			if Rect2(116,83+i*35,408,32).has_point(e.position):
+			if preload("res://scripts/dungeon/tier_panel.gd").row(i).has_point(e.position):
 				tier_choice = i
 				choose = e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT
 				break

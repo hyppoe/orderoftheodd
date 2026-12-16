@@ -1,12 +1,14 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/illustrated/order_necromancer.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/order_necromancer_move.svg" id="9"]
 [ext_resource type="Resource" path="res://resources/combat/necromancer.tres" id="3"]
 [resource]
 script = ExtResource("1")
 title = "Necromancer"
 description = "A plague doctor who keeps the forgotten company."
 sheet = ExtResource("2")
+move = ExtResource("9")
 illustrated = true
 walk = 80.0
 sprint = 150.0

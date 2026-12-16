@@ -11,8 +11,11 @@ const ROSTER = [preload("res://resources/characters/nobody.tres"),preload("res:/
 	preload("res://resources/characters/pigeon.tres"),preload("res://resources/characters/moth.tres"),
 	preload("res://resources/characters/mermaid.tres"),preload("res://resources/characters/ghost.tres"),preload("res://resources/characters/dj.tres"),preload("res://resources/characters/necromancer.tres"),preload("res://resources/characters/hyppoe.tres")]
 var underground = preload("res://scripts/dungeon/sound.gd").new()
-var prefs := {"visit":null,"mini":true,"paper":9,"small":1,"still":false,"memory":preload("res://scripts/region/memory.gd").new(),"master":8,"voice":5,"speed":32,"waves":true}
+var prefs := {"visit":null,"mini":true,"paper":9,"small":1,"still":false,"memory":preload("res://scripts/region/memory.gd").new(),"master":8,"voice":5,"speed":32,"waves":true,"pixelation":0}
 var progression := preload("res://scripts/progression/state.gd").new()
+const SETTINGS_PATH := "user://settings.cfg"
+const PIXELATION := [["Off",0.0],["Subtle",.75],["Classic",1.5]]
+var pixel_rect: ColorRect
 var journal
 var console
 var current: Node
@@ -33,6 +36,20 @@ var should_restore_position := false
 var saved_run := {}
 
 func _ready():
+	var look := CanvasLayer.new()
+	look.layer = 5
+	add_child(look)
+	pixel_rect = ColorRect.new()
+	pixel_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pixel_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pixel_rect.material = ShaderMaterial.new()
+	pixel_rect.material.shader = preload("res://shaders/pixelate.gdshader")
+	look.add_child(pixel_rect)
+	var config := ConfigFile.new()
+	var level := 0
+	if config.load(SETTINGS_PATH)==OK:level = clampi(int(config.get_value("graphics","pixelation",0)),0,2)
+	apply_pixelation(level)
+	get_viewport().size_changed.connect(func():apply_pixelation(prefs.pixelation))
 	get_tree().auto_accept_quit = false
 	progression.changed.connect(request_save)
 	add_child(underground)
@@ -95,6 +112,22 @@ func _ready():
 		console.game = self
 		dev_layer.add_child(console)
 	go("title",0)
+
+# 0 Off (clean illustration), 1 Subtle, 2 Classic. Rendering only: no asset is altered.
+func apply_pixelation(level: int):
+	prefs.pixelation = level
+	var size := get_viewport().get_visible_rect().size
+	var window := Vector2(get_window().size)
+	var scale := window.y/360.0
+	pixel_rect.visible = level>0
+	if level>0:pixel_rect.material.set_shader_parameter("block",maxf(2.0,roundf(PIXELATION[level][1]*scale)))
+
+func set_pixelation(level: int):
+	apply_pixelation(level)
+	var config := ConfigFile.new()
+	config.load(SETTINGS_PATH)
+	config.set_value("graphics","pixelation",level)
+	config.save(SETTINGS_PATH)
 
 func go(screen: String, selected: int):
 	if $Wipe.busy:

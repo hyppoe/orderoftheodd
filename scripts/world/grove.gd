@@ -30,7 +30,7 @@ func setup(_screen,roster,selected,settings):
 		plant("patch0",Vector2(x-35,257))
 		plant("oak0",Vector2(x-46,585),Vector2(42,20))
 		var mug := Sprite2D.new()
-		mug.texture = preload("res://assets/combat/cup.png")
+		mug.texture = preload("res://assets/combat/cup.svg")
 		mug.offset.y = -28
 		mug.position = Vector2(x-24,486)
 		$Depth.add_child(mug)

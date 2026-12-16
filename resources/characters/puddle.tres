@@ -1,8 +1,11 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/illustrated/puddle.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/puddle.svg" id="2"]
 [ext_resource type="Resource" path="res://resources/combat/puddle.tres" id="3"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/act_puddle.svg" id="20"]
+
 [resource]
+act = ExtResource("20")
 script = ExtResource("1")
 title = "The Puddle"
 description = "Something wet that learned how to stand."

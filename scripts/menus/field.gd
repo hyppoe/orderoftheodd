@@ -1,6 +1,6 @@
 extends "res://scripts/menus/ink.gd"
 var room
-const HEART = preload("res://assets/illustrated/heart.png")
+const HEART = preload("res://assets/illustrated/heart.svg")
 const GOLD = Color("ffca77")
 
 func _process(_dt):
@@ -42,7 +42,8 @@ func _draw():
 		var phase: float = room.Motion.eased(room.pause_phase)
 		var offset := Vector2(0,(1-phase)*14)
 		draw_rect(Rect2(0,0,640,360),Color(.14,.10,.13,.68*phase))
-		write("Rest a moment",Vector2(320,127)+offset,2.1,Color(GOLD,phase))
+		board(Rect2(Vector2(154,92)+offset,Vector2(332,176)),Color(.29,.22,.19,.96*phase))
+		write("Rest a moment",Vector2(320,129)+offset,1.6,Color(GOLD,phase))
 		write("Esc  Resume",Vector2(320,191)+offset,1.3,Color(1,1,1,phase))
 		write("E  Abandon run" if room.dungeon and room.running() else "E  Title",Vector2(320,236)+offset,1.3,Color(1,1,1,phase))
 

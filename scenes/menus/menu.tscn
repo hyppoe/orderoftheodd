@@ -3,11 +3,11 @@
 [ext_resource type="PackedScene" path="res://scenes/components/leaves.tscn" id="2"]
 [ext_resource type="Script" path="res://scripts/menus/frontispiece.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/menus/choice.gd" id="4"]
-[ext_resource type="Texture2D" path="res://assets/illustrated/sky.png" id="sky"]
-[ext_resource type="Texture2D" path="res://assets/illustrated/hills.png" id="hills"]
-[ext_resource type="Texture2D" path="res://assets/illustrated/bough.png" id="bough"]
-[ext_resource type="Texture2D" path="res://assets/illustrated/key.png" id="key"]
-[ext_resource type="Texture2D" path="res://assets/illustrated/front.png" id="front"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/sky.svg" id="sky"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/hills.svg" id="hills"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/bough.svg" id="bough"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/key.svg" id="key"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/front.svg" id="front"]
 [node name="Menu" type="Control"]
 script = ExtResource("1")
 size = Vector2(640,360)

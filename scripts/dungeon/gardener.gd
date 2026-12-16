@@ -169,14 +169,15 @@ func danger(p: Vector2,progress: float) -> bool:
 func hurt(dir: Vector2):
 	f.strike(room.player.fighter,{"id":"gardener","damage":3 if attack==2 else (1 if attack==3 else 2),"push":155},dir)
 
+const FAN = preload("res://assets/combat/fan.svg")
+const ROOTS = [preload("res://assets/combat/root0.svg"),preload("res://assets/combat/root1.svg"),preload("res://assets/combat/root2.svg")]
+const SPROUT = preload("res://assets/combat/sprout.svg")
+
+# A warning patch: churned ground with a brushed edge at the blow's true radius.
 func mark(p: Vector2,radius: float,fill: Color,line_ink: Color):
-	var path := PackedVector2Array()
-	for i in 24:
-		var a := i*TAU/24.0
-		path.append(p+Vector2.from_angle(a)*radius*(1+.035*sin(i*TAU/8)))
-	draw_colored_polygon(path,fill)
-	path.append(path[0])
-	draw_polyline(path,line_ink,2.0,true)
+	var seed_value := int(absf(p.x+p.y))
+	Organic.pool(self,p,radius,radius,fill,seed_value)
+	Organic.ring(self,p,radius,radius,line_ink,3.0,seed_value)
 
 func _draw():
 	for bed in seedbeds:
@@ -186,12 +187,10 @@ func _draw():
 		var at := anchor-position
 		match attack:
 			0:
-				var edge := PackedVector2Array([at])
-				for i in 19:
-					edge.append(at+aim.rotated(lerpf(-1.05,1.05,i/18.0))*(116+sin(i*.71)*2))
-				draw_colored_polygon(edge,fill)
-				edge.append(at)
-				draw_polyline(edge,BAND,2,true)
+				# The wedge reaches 116 either side of the aim.
+				draw_set_transform(at,aim.angle())
+				draw_texture_rect(FAN,Rect2(-130,-130,260,260),false,Color(BAND,.8 if state=="wind" else 1.0))
+				draw_set_transform(Vector2.ZERO)
 			1:
 				for p in marks:
 					mark(p-position,30,fill,BAND)
@@ -201,7 +200,9 @@ func _draw():
 				for p in marks:mark(p-position,20,fill,BAND)
 			4:
 				for p in marks:
-					if state=="wind":draw_dashed_line(p-position,at,BAND,2,7,true)
+					if state=="wind":
+						var from: Vector2 = p-position
+						for k in int(from.distance_to(at)/13.0):Organic.dot(self,from.move_toward(at,k*13.0+6),2.2,BAND,k)
 					var at_root := p-position if state=="wind" else p.lerp(anchor,1-left/span)-position
 					mark(at_root,22,fill,BAND)
 					root_ink(at_root,17)
@@ -221,12 +222,8 @@ func _draw():
 	draw_set_transform(Vector2.ZERO)
 	if state=="defeat":
 		var grown := clampf((span-left-.45)*.74,.05,1)
-		draw_line(plant,plant+Vector2(7,-26)*grown,Color("6c7545"),3,true)
-		draw_colored_polygon(PackedVector2Array([plant+Vector2(5,-16)*grown,plant+Vector2(19,-23)*grown,plant+Vector2(13,-10)*grown]),Color("92975d"))
-		draw_colored_polygon(PackedVector2Array([plant+Vector2(4,-12)*grown,plant+Vector2(-5,-20)*grown,plant+Vector2(-7,-13)*grown]),Color("a5a065"))
+		draw_texture_rect(SPROUT,Rect2(plant-Vector2(24,54)*grown,Vector2(48,56)*grown),false)
 
 func root_ink(at: Vector2,height: float):
-	var points := PackedVector2Array([at+Vector2(-8,3),at+Vector2(5,-7),at+Vector2(-1,-height*.62),at+Vector2(8,-height),at+Vector2(3,-height*.6),at+Vector2(13,-6),at+Vector2(11,4)])
-	draw_colored_polygon(points,Color("8e6341"))
-	points.append(points[0])
-	draw_polyline(points,Color("493129"),2.5,true)
+	var tall := height*1.3
+	draw_texture_rect(ROOTS[int(absf(at.x))%3],Rect2(at+Vector2(-tall*.4,3-tall*.9),Vector2(tall*.8,tall)),false)

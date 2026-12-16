@@ -5,6 +5,19 @@ const BUNNY = preload("res://assets/illustrated/order_bunny.svg")
 const RAT = preload("res://assets/illustrated/order_rat.svg")
 const Organic = preload("res://scripts/art/organic.gd")
 const Earth = preload("res://scripts/combat/earth.gd")
+const CARDS = [preload("res://assets/illustrated/fx_card0.svg"),preload("res://assets/illustrated/fx_card1.svg"),preload("res://assets/illustrated/fx_card2.svg"),
+	preload("res://assets/illustrated/fx_card3.svg"),preload("res://assets/illustrated/fx_card4.svg"),preload("res://assets/illustrated/fx_card5.svg"),
+	preload("res://assets/illustrated/fx_card6.svg"),preload("res://assets/illustrated/fx_card7.svg")]
+const BALLOONS = [preload("res://assets/illustrated/fx_balloon0.svg"),preload("res://assets/illustrated/fx_balloon1.svg"),preload("res://assets/illustrated/fx_balloon2.svg"),
+	preload("res://assets/illustrated/fx_balloon3.svg"),preload("res://assets/illustrated/fx_balloon4.svg")]
+const PROPS = [preload("res://assets/illustrated/fx_ball0.svg"),preload("res://assets/illustrated/fx_ball1.svg"),preload("res://assets/illustrated/fx_club2.svg"),
+	preload("res://assets/illustrated/fx_club3.svg"),preload("res://assets/illustrated/fx_ring4.svg"),preload("res://assets/illustrated/fx_pin5.svg"),
+	preload("res://assets/illustrated/fx_cube6.svg")]
+const BOX = preload("res://assets/illustrated/fx_box.svg")
+const CONFETTI = [preload("res://assets/illustrated/fx_confetti0.svg"),preload("res://assets/illustrated/fx_confetti1.svg"),preload("res://assets/illustrated/fx_confetti2.svg"),
+	preload("res://assets/illustrated/fx_confetti3.svg"),preload("res://assets/illustrated/fx_confetti4.svg"),preload("res://assets/illustrated/fx_confetti5.svg"),
+	preload("res://assets/illustrated/fx_confetti6.svg"),preload("res://assets/illustrated/fx_confetti7.svg"),preload("res://assets/illustrated/fx_confetti8.svg")]
+const DUST_RINGS = [preload("res://assets/illustrated/fx_dustring0.svg"),preload("res://assets/illustrated/fx_dustring1.svg"),preload("res://assets/illustrated/fx_dustring2.svg")]
 const INK = Color("3a282b")
 const POISON = Color("a1aa55")
 const CIRCUS = Color("d38a6e")
@@ -52,7 +65,7 @@ func resolve(at: Vector2, aim: Vector2, distance: float) -> Vector2:
 
 func ground(kind: String, at: Vector2, attack: Dictionary, radius: float, life: float, wait := 0.0) -> Dictionary:
 	var entry := {"kind":kind,"at":at,"attack":attack.duplicate(),"radius":radius,"life":life,
-		"total":life,"wait":wait,"dir":Vector2.ZERO,"speed":0.0,"hits":{},"repeat":false,"wall_turns":0}
+		"total":life,"wait":wait,"art":rng.randi(),"dir":Vector2.ZERO,"speed":0.0,"hits":{},"repeat":false,"wall_turns":0}
 	effects.append(entry)
 	if effects.size()>90:effects.pop_front()
 	return entry
@@ -446,9 +459,15 @@ func step_ally(a: Dictionary,dt: float):
 		a.dir = step.normalized()
 		break
 
+func ring_art(at: Vector2,radius: float,tint: Color):
+	Earth.stamp(self,DUST_RINGS[int(radius)%3],at,Vector2(radius*2.35,radius*1.2),0.0,Color(tint.lerp(Color.WHITE,.5),tint.a))
+
+# A ring on the floor is a loop of hand-inked dust puffs, never a drawn circle.
 func draw_ring(at: Vector2,radius: float,tint: Color,filled := false):
-	if filled:draw_colored_polygon(Organic.contour(at,radius,radius*.53,int(radius),.1),Color(tint,tint.a*.18))
-	Organic.ring(self,at,radius,radius*.53,tint,1.8,int(radius))
+	var shade := Color(tint.lerp(Color.WHITE,.55),clampf(tint.a+.15,0.0,1.0))
+	var variant := int(radius)%3
+	Earth.stamp(self,DUST_RINGS[variant],at,Vector2(radius*2.35,radius*1.2),0.0,shade)
+	if filled:Earth.stamp(self,Earth.PATCHES[variant],at,Vector2(radius*1.5,radius*.76),0.0,Color(tint,tint.a*.5))
 
 # Guests add their own effect art.
 func draw_guest(_e: Dictionary,_at: Vector2,_tint: Color,_age: float) -> bool:
@@ -460,8 +479,8 @@ func draw_earth(e: Dictionary,at: Vector2,shade: Color,age: float):
 	var hue := shade.lerp(Color.WHITE,.72)
 	var radius: float = e.radius
 	if e.kind=="sink":
-		draw_colored_polygon(Organic.contour(at,radius*.8,radius*.42,3,.07,36),Color(.24,.16,.14,.55*fade))
-		draw_colored_polygon(Organic.contour(at+Vector2(0,3),radius*.48,radius*.25,8,.1,30),Color(.16,.10,.10,.7*fade))
+		Organic.pool(self,at,radius*.8,radius*.42,Color(.24,.16,.14,.55*fade),3)
+		Organic.pool(self,at+Vector2(0,3),radius*.48,radius*.25,Color(.16,.10,.10,.7*fade),8)
 		for i in 11:
 			var orbit := i*TAU/11-age*1.9
 			var depth := fposmod(1.0-age*.8-i*.13,1.0)*.55+.42
@@ -489,18 +508,12 @@ func draw_circus_prop(at: Vector2,age: float,fade: float):
 	var p := at+Vector2(sin(at.x+clock)*6,-17-42*maxf(0,1-age*1.75))
 	var tint := Color(CIRCUS,fade)
 	var stroke := Color(INK,fade)
-	if int(at.x+at.y)%3==0:
-		draw_line(at+Vector2(0,3),p,Color(MAGIC,fade),1.5,true)
-		var balloon := PackedVector2Array([p+Vector2(-11,0),p+Vector2(-8,-12),p+Vector2(-1,-15),
-			p+Vector2(10,-11),p+Vector2(12,-3),p+Vector2(6,9),p+Vector2(-4,8),p+Vector2(-11,0)])
-		draw_colored_polygon(balloon,tint)
-		draw_polyline(balloon,stroke,2.2,true)
+	var pick := int(at.x*3+at.y)
+	var white := Color(1,1,1,fade)
+	if pick%3==0:
+		Earth.stamp(self,BALLOONS[posmod(pick,5)],p+Vector2(0,6),Vector2(22,30),sin(age*4+pick)*.15,white)
 	else:
-		var pin := PackedVector2Array([p+Vector2(-13,5),p+Vector2(-11,-5),p+Vector2(-3,-9),
-			p+Vector2(9,-7),p+Vector2(13,-16),p+Vector2(18,-13),p+Vector2(14,-2),p+Vector2(1,8),p+Vector2(-13,5)])
-		draw_colored_polygon(pin,Color(MAGIC,fade))
-		draw_polyline(pin,stroke,2.1,true)
-		draw_line(p+Vector2(3,-7),p+Vector2(6,2),tint,4,true)
+		Earth.stamp(self,PROPS[posmod(pick,PROPS.size())],p,Vector2(16,21),age*6.0*(1 if pick%2==0 else -1),white)
 
 func _draw():
 	for s in statuses.values():
@@ -513,7 +526,7 @@ func _draw():
 				Organic.dot(self,at+Vector2(i*6-9,-47+2*sin(clock*7+i)),2.3,POISON)
 		if s.mark>0:
 			var p := at+Vector2(0,-65+3*sin(clock*6))
-			draw_colored_polygon(PackedVector2Array([p+Vector2(-5,0),p+Vector2(0,-8),p+Vector2(5,0),p+Vector2(0,7)]),MAGIC)
+			Organic.dot(self,p,5.0,MAGIC,1)
 	for e in effects:
 		var at: Vector2 = e.at
 		var c: Color = {"cloud":POISON,"bomb":POISON,"ball":CIRCUS,"decoy":CIRCUS,"trap":CIRCUS,
@@ -525,30 +538,28 @@ func _draw():
 		match e.kind:
 			"ball","card","bomb":
 				var p := at+Vector2(0,-23-(sin(PI*age/e.total)*21 if e.kind=="bomb" else 0))
+				var art: int = e.art
 				if e.kind=="card":
-					var q := PackedVector2Array()
-					for v in [Vector2(-8,-5),Vector2(7,-4),Vector2(9,4),Vector2(-7,6)]:q.append(p+v.rotated(age*21))
-					draw_colored_polygon(q,Color("e8d7b0"))
-					draw_line(q[0],q[2],Color("a75d55"),2,true)
+					# A card spins edge to edge as it flies, so its face flashes and turns away.
+					var spin := cos(age*19.0+art%5)
+					Earth.stamp(self,CARDS[art%CARDS.size()],p,Vector2(13,17.5)*Vector2(maxf(.28,absf(spin)),1.0),sin(age*7.0+art)*.45,Color.WHITE)
+				elif e.kind=="ball":
+					Earth.stamp(self,Earth.DUST[art%3],at+Vector2(0,-4),Vector2(14,6),0.0,Color(1,1,1,.5))
+					Earth.stamp(self,PROPS[art%PROPS.size()],p,Vector2(15,19),age*(11.0+art%4)*(1 if art%2==0 else -1),Color.WHITE)
 				else:
 					Organic.dot(self,p,7,INK)
 					Organic.dot(self,p,5,c)
-					draw_line(p+Vector2(-3,-2),p+Vector2(1,-4),MAGIC,2,true)
+					Organic.brush(self,PackedVector2Array([p+Vector2(-3,-2),(p+Vector2(-3,-2)).lerp(p+Vector2(1,-4),.5),p+Vector2(1,-4)]),MAGIC,2*1.25)
 			"balloon":
 				var lift := at+Vector2(sin(clock*8)*6,-60-age*6)
-				draw_polyline(PackedVector2Array([at+Vector2(0,-29),lift+Vector2(4,13),lift]),MAGIC,1.3,true)
-				Organic.dot(self,lift,9+age*6,INK)
-				Organic.dot(self,lift-Vector2(1,1),7+age*6,c)
+				Organic.brush(self,PackedVector2Array([at+Vector2(0,-29),lift+Vector2(4,13),lift]),MAGIC,1.3*1.25)
+				var big := 1.0+age*.55
+				Earth.stamp(self,BALLOONS[int(e.art)%BALLOONS.size()],lift+Vector2(0,16),Vector2(22,30)*big,sin(clock*5+e.art)*.12,Color.WHITE)
 			"decoy","trap":
 				draw_ring(at,e.radius,c)
-				var p := at+Vector2(0,-7)
-				draw_colored_polygon(PackedVector2Array([p+Vector2(-15,3),p+Vector2(-13,-16),p+Vector2(14,-17),p+Vector2(15,2),p+Vector2(0,7)]),INK)
-				draw_colored_polygon(PackedVector2Array([p+Vector2(-12,2),p+Vector2(-9,-13),p+Vector2(11,-13),p+Vector2(12,1),p+Vector2(0,4)]),c)
-				var top := p+Vector2(sin(clock*8)*4,-25-(12 if e.kind=="decoy" else 0))
-				draw_line(p-Vector2(0,12),top,MAGIC,2)
-				Organic.dot(self,top,8,INK)
-				Organic.dot(self,top-Vector2(0,1),6,MAGIC)
-				draw_line(top+Vector2(-3,0),top+Vector2(3,1),CIRCUS,2)
+				var bob := sin(clock*8.0+e.art)*1.6
+				var pop := 1.0 if e.kind=="decoy" else .88+.12*sin(clock*6.0)
+				Earth.stamp(self,BOX,at+Vector2(0,-17+bob),Vector2(37,67)*pop,sin(clock*3.0)*.04,Color.WHITE)
 			"eruption","sink":draw_earth(e,at,c,age)
 			_:
 				if draw_guest(e,at,c,age):continue
@@ -560,7 +571,8 @@ func _draw():
 					var height := (8+i%3*5)*minf(1,age*6)*peaceful_fade
 					var hue: Color = [c,MAGIC,POISON][i%3] if e.kind=="confetti" else c
 					var top := p+Vector2(2*sin(age*11+i),-height)
-					draw_line(top,top+Vector2(4,4*sin(i)),Color(hue,.8*peaceful_fade),2.2,true)
+					var piece: Texture2D = CONFETTI[(i*2+int(e.art))%CONFETTI.size()]
+					Earth.stamp(self,piece,top,Vector2(11,6.4),age*8+i,Color(1,1,1,.95*peaceful_fade))
 				if e.attack.get("id")=="grand_finale":draw_circus_prop(at,age,peaceful_fade)
 	for a in allies:
 		if a.kind=="risen":continue

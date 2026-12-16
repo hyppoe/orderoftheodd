@@ -63,11 +63,11 @@ func options() -> Array:
 	if screen=="settings":
 		return ["Master  %d"%prefs.master,"Voice  %d"%prefs.voice,"Text speed  %d"%prefs.speed,"Motion FX  "+("On" if prefs.waves else "Off"),"Fullscreen  "+("On" if DisplayServer.window_get_mode()==3 else "Off"),
 			"Minimap  "+("On" if prefs.mini else "Off"),"Map size  "+["Small","Medium","Large"][prefs.small],
-			"Map opacity  %d"%[prefs.paper*10],"Map motion  "+("Reduced" if prefs.still else "Full"),"Back"]
+			"Map opacity  %d"%[prefs.paper*10],"Map motion  "+("Reduced" if prefs.still else "Full"),"Pixelation  "+["Off","Subtle","Classic"][prefs.pixelation],"Back"]
 	return ["Play","Settings","Quit"]
 
 func option_y(i: int) -> int:
-	return 69+i*29 if screen=="settings" else 228+i*39
+	return 72+i*25 if screen=="settings" else 228+i*39
 
 func _draw():
 	if screen=="pick":
@@ -92,15 +92,21 @@ func _draw():
 	if screen=="suspended":
 		draw_suspended()
 		return
-	write("Settings",Vector2(320,29),1.95)
+	board(Rect2(156,12,328,338),Color("4a3a31ee"))
+	write("Settings",Vector2(320,38),1.75,GOLD)
 	var labels := options()
 	for i in labels.size():
 		var active := focus==i
-		var label: String = labels[i]
-		if active:
-			label = "> "+label+" <"
 		var y := option_y(i)+maxf(.41+i*.045-time,0)*80
-		write(label,Vector2(320,y),(1.23 if active else 1.09) if screen=="settings" else (1.6 if active else 1.35),GOLD if active else Color.WHITE)
+		var tint := GOLD if active else Color("f4e7cf")
+		if active:board(Rect2(172,y-11,296,22),Color("6b503d"),true)
+		# The label sits on the left, its current value on the right.
+		var parts: PackedStringArray = labels[i].split("  ",false)
+		if parts.size()<2:
+			body(parts[0],Vector2(320,y),260,13,tint)
+			continue
+		body(parts[0],Vector2(268,y),148,12,tint,HORIZONTAL_ALIGNMENT_LEFT)
+		body("<  "+parts[1]+"  >" if active else parts[1],Vector2(396,y),120,12,tint,HORIZONTAL_ALIGNMENT_RIGHT)
 
 func slot_card(i: int) -> Rect2:
 	return Rect2(37+192*i,94,182,178)
@@ -177,7 +183,8 @@ func adjust(step: int):
 		6: prefs.small = posmod(prefs.small+step,3)
 		7: prefs.paper = clampi(prefs.paper+step,7,10)
 		8: prefs.still = not prefs.still
-		9: navigate.emit("title",index)
+		9: get_parent().set_pixelation(posmod(prefs.pixelation+step,3))
+		10: navigate.emit("title",index)
 
 func _input(e):
 	if get_parent().get_node("Wipe").busy:return
@@ -217,7 +224,7 @@ func _input(e):
 				index = hovered
 		else:
 			for i in options().size():
-				if absf(p.y-option_y(i))<(15 if screen=="settings" else 19) and absf(p.x-(320 if screen=="settings" else 178))<measure(options()[i])*.73+21:
+				if absf(p.y-option_y(i))<(12 if screen=="settings" else 19) and absf(p.x-(320 if screen=="settings" else 178))<(148.0 if screen=="settings" else measure(options()[i])*.73+21):
 					hovered = i
 					focus = i
 		if not click or hovered==-1:return

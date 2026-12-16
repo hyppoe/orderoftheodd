@@ -1,12 +1,15 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/illustrated/order_dj.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/order_dj_move.svg" id="9"]
 [ext_resource type="Resource" path="res://resources/combat/dj.tres" id="3"]
 [resource]
 script = ExtResource("1")
 title = "DJ"
 description = "A floating tune that never stops playing."
 sheet = ExtResource("2")
+move = ExtResource("9")
+beat = 1.1
 illustrated = true
 walk = 90.0
 sprint = 165.0

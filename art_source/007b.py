@@ -51,25 +51,58 @@ def svg(name, width, height, body, scale=2):
     (DEST / f"{name}.svg").write_text(text, encoding="utf-8")
 
 
-def sheet(name, frames, cell_w, cell_h, scale=2):
-    rows = (len(frames) + 3) // 4
-    body = "".join(group(p, f"translate({i%4*cell_w} {i//4*cell_h})") for i, p in enumerate(frames))
-    svg(name, cell_w * 4, cell_h * rows, body, scale)
+def sheet(name, frames, cell_w, cell_h, scale=2, cols=4):
+    rows = (len(frames) + cols - 1) // cols
+    body = "".join(group(p, f"translate({i%cols*cell_w} {i//cols*cell_h})") for i, p in enumerate(frames))
+    svg(name, cell_w * cols, cell_h * rows, body, scale)
 
 
 # Rows whose poses would cross into a neighbouring cell are eased back inside it,
 # scaled about the feet. rows: {row: (scale, dx)}.
-def contain(frames, rows):
+def contain(frames, rows, cols=4):
     out = []
     for i, parts in enumerate(frames):
-        s, dx = rows.get(i // 4, (1, 0))
+        s, dx = rows.get(i // cols, (1, 0))
         out.append(parts if (s, dx) == (1, 0) else [group(parts, f"translate({56+dx} 100) scale({s}) translate(-56 -100)")])
     return out
+
+
+# Movement cycles run on eight frames: idle, walk and sprint, in that order.
+def move_sheet(name, draw, cell=(112, 112), fit=None):
+    frames = [draw(state, Phase(i / 2), state == 0 and i == 7) for state in range(3) for i in range(8)]
+    sheet(name + "_move", contain(frames, fit or {}, 8), cell[0], cell[1], cols=8)
 
 
 def posed(parts, feet_x, feet_y, lean=0, sx=1.0, sy=1.0, lift=0, dx=0, spin=0, spin_y=0):
     inner = group(parts, f"rotate({spin} {feet_x} {spin_y})") if spin else "".join(parts)
     return [group([inner], f"translate({feet_x+dx} {feet_y-lift}) rotate({lean}) scale({sx} {sy}) translate({-feet_x} {-feet_y})")]
+
+
+class Phase(float):
+    """A frame position that may fall between drawn frames (walk cycles run on eight)."""
+    def __index__(self):
+        return int(self) % 4
+
+    def __eq__(self, other):
+        return int(self) == other if isinstance(other, int) else float.__eq__(self, other)
+
+    def __hash__(self):
+        return float.__hash__(self)
+
+
+def tw(seq, f):
+    """seq[f], blending neighbouring entries when f falls between two frames."""
+    n = len(seq)
+    lo = int(f) % n
+    u = float(f) - int(f)
+    if u == 0:
+        return seq[lo]
+    a, b = seq[lo], seq[(lo + 1) % n]
+    if isinstance(a, tuple):
+        return tuple(x + (y - x) * u for x, y in zip(a, b))
+    if isinstance(a, (int, float)):
+        return a + (b - a) * u
+    return a
 
 
 # Shared per-state body motion: (lean, sx, sy, lift, dx) for four frames.
@@ -89,7 +122,7 @@ def motion(state, f):
         7: [(-20, 1.06, .9, 2, -5), (-15, 1.04, .93, 1, -4), (-9, 1.02, .97, 0, -2), (-4, 1, .99, 0, -1)],
         8: [(-4, 1.16, .78, 0, 0), (5, 1.08, .9, 0, 0), (-3, .96, 1.07, 2, 0), (0, 1, 1, 0, 0)],
     }
-    return table[state][f]
+    return tw(table[state], f)
 
 
 def legs(state, f, amount=7):
@@ -97,9 +130,9 @@ def legs(state, f, amount=7):
         k = sin(f * pi / 2) * amount * (1.5 if state == 2 else 1)
         return k, -k
     if state == 3:
-        return [(-4, 4), (-12, 10), (-10, 12), (-3, 4)][f]
+        return tw([(-4, 4), (-12, 10), (-10, 12), (-3, 4)], f)
     if state == 4:
-        return [(-3, 2), (6, -4), (8, -6), (3, -2)][f]
+        return tw([(-3, 2), (6, -4), (8, -6), (3, -2)], f)
     return 0, 0
 
 
@@ -124,26 +157,26 @@ def toaster(state, f, blink=False):
     a, b = legs(state, f, 6)
     bread = 0
     if state == 3:
-        bread = [10, -16, -10, 2][f]
+        bread = tw([10, -16, -10, 2], f)
     if state == 4:
-        bread = [13, -15, -6, 2][f]
+        bread = tw([13, -15, -6, 2], f)
     if state == 5:
-        bread = [8, 2, -9, -2][f]
+        bread = tw([8, 2, -9, -2], f)
     if state == 6:
-        bread = [12, -8, -18, -3][f]
+        bread = tw([12, -8, -18, -3], f)
     if state == 8:
-        bread = [12, 7, 2, 0][f]
-    hat_lift = {4: [0, 6, 3, 0], 6: [0, 7, 14, 4], 7: [8, 6, 3, 1], 3: [0, 5, 4, 0]}.get(state, [0, 0, 0, 0])[f]
+        bread = tw([12, 7, 2, 0], f)
+    hat_lift = tw({4: [0, 6, 3, 0], 6: [0, 7, 14, 4], 7: [8, 6, 3, 1], 3: [0, 5, 4, 0]}.get(state, [0, 0, 0, 0]), f)
     glow = state in (5, 6) or state == 4 and f in (1, 2)
     rock = 0
     whip, sag = 0, 0
     if state in (1, 2):
-        rock = [-7, 0, 7, 0][f] * (1 if state == 1 else 1.4)
-        bread = [0, -6, 1, -7][f] * (1 if state == 1 else 1.6)
-        whip, sag = [(0, 0), (-4, 9), (2, -2), (-6, -10)][f]
+        rock = tw([-7, 0, 7, 0], f) * (1 if state == 1 else 1.4)
+        bread = tw([0, -6, 1, -7], f) * (1 if state == 1 else 1.6)
+        whip, sag = tw([(0, 0), (-4, 9), (2, -2), (-6, -10)], f)
     elif state == 0:
-        bread = [0, -1, -2, 0][f]
-        sag = [0, 2, 3, 1][f]
+        bread = tw([0, -1, -2, 0], f)
+        sag = tw([0, 2, 3, 1], f)
     wire = f"M32 80 C{16+whip} {82+sag*.4} {10+whip} {70+sag} {17+whip} {62+sag} C{24+whip} {55+sag} {25+whip} {70+sag} {16+whip} {68+sag} C{8+whip} {64+sag} {11+whip*1.5} {49+sag} {21+whip*2} {48+sag}"
     cord = [line(wire, INK, 4.6), line(wire, "#8a5a47", 2.2)]
     feet = []
@@ -229,14 +262,14 @@ def turtle(state, f, blink=False):
     tuck = 0.0
     spin = 0
     if state == 3:
-        tuck, spin = [(.6, -20), (1, 90), (1, 200), (.5, 330)][f]
+        tuck, spin = tw([(.6, -20), (1, 90), (1, 200), (.5, 330)], f)
     if state == 5:
-        tuck = [.6, 1, 1, .45][f]
+        tuck = tw([.6, 1, 1, .45], f)
     if state == 6:
-        tuck = [.7, 0, 0, .2][f]
+        tuck = tw([.7, 0, 0, .2], f)
     if state == 7:
-        tuck = [.75, .55, .3, .1][f]
-    reach = {4: [-8, 6, 13, 3]}.get(state, [0, 0, 0, 0])[f]
+        tuck = tw([.75, .55, .3, .1], f)
+    reach = tw({4: [-8, 6, 13, 3]}.get(state, [0, 0, 0, 0]), f)
     nod = sin(f * pi / 2) * (2 if state < 3 else 0)
     keep = max(0, 1 - tuck)
     feet = []
@@ -279,9 +312,9 @@ def turtle(state, f, blink=False):
     sway = sin(f * pi / 2) * (2 if state else 1)
     roll = 0
     if state in (1, 2):
-        sway = [-4, -1, 4, 1][f] * (1 if state == 1 else 1.5)
-        roll = [2.5, 0, -2.5, 0][f] * (1 if state == 1 else 1.6)
-        nod = [0, 4, 1, -3][f]
+        sway = tw([-4, -1, 4, 1], f) * (1 if state == 1 else 1.5)
+        roll = tw([2.5, 0, -2.5, 0], f) * (1 if state == 1 else 1.6)
+        nod = tw([0, 4, 1, -3], f)
     tree = [
         path(f"M55 44 C56 33 62 32 58 22 L65 23 C68 30 66 33 70 30 L76 24 L78 29 C71 35 66 36 66 45Z", "#80533c"),
         blob(55 + sway, 15, 12, 10, "#d8938a", 2.2, 81, .16, 9), blob(73 + sway, 14, 13, 11, "#e2a196", 2.2, 82, .16, 9),
@@ -290,7 +323,7 @@ def turtle(state, f, blink=False):
     ]
     swing = sin(f * pi / 2) * (4 if state else 2) + {4: -9, 3: -6, 7: 8}.get(state, 0)
     if state in (1, 2):
-        swing = [-6, 14, 6, -12][f] * (1 if state == 1 else 1.6)
+        swing = tw([-6, 14, 6, -12], f) * (1 if state == 1 else 1.6)
     lantern = [
         line("M24 55 C8 52 4 30 14 27 Q19 25 19 31", INK, 4.6), line("M24 55 C8 52 4 30 14 27 Q19 25 19 31", "#8a6441", 2.4),
         group([
@@ -341,17 +374,17 @@ def zombie(state, f, blink=False):
     eyes = eyes_for(state, f, blink)
     a, b = legs(state, f, 8)
     wobble = sin(f * pi / 2)
-    head_off = {7: [(-9, -6), (-6, -4), (-3, -1), (0, 0)], 8: [(7, 3), (3, 0), (-2, -3), (0, 0)],
-                3: [(-3, 0), (6, 3), (5, 2), (1, 0)]}.get(state, [(wobble * 2 if state < 3 else 0, 0)] * 4)[f]
+    head_off = tw({7: [(-9, -6), (-6, -4), (-3, -1), (0, 0)], 8: [(7, 3), (3, 0), (-2, -3), (0, 0)],
+                3: [(-3, 0), (6, 3), (5, 2), (1, 0)]}.get(state, [(wobble * 2 if state < 3 else 0, 0)] * 4), f)
     feet = []
     lurch, dip, tails = 0, 0, 0
     if state in (1, 2):
         fast = 1 if state == 1 else 1.45
-        a = [13, 3, -9, 2][f] * fast
-        b = [-8, -11, -3, 6][f] * fast
-        lurch = [8, -2, -6, 3][f] * fast
-        dip = [0, 4, 1, -1][f]
-        tails = [-6, 4, 7, -2][f] * fast
+        a = tw([13, 3, -9, 2], f) * fast
+        b = tw([-8, -11, -3, 6], f) * fast
+        lurch = tw([8, -2, -6, 3], f) * fast
+        dip = tw([0, 4, 1, -1], f)
+        tails = tw([-6, 4, 7, -2], f) * fast
     for x, k, shade in ((46, b, "#76503e"), (66, a, "#8a5c44")):
         lift = max(0, k) * .55
         if state in (1, 2):
@@ -388,7 +421,7 @@ def zombie(state, f, blink=False):
         skull += [blob(hx + 8, hy - 3, 6.2 if eyes == "fierce" else 5.6, 6, "#f5d77d", 1.8, 7, .05),
                   blob(hx + 9, hy - 3, 1.6, 2, INK, 0, 8), blob(hx - 4, hy - 4, 2.6, 2.4, "#e3cf8a", 1.4, 9)]
     skull += [line(f"M{hx+1} {hy+7} q5 2 10 -2 M{hx+4} {hy+6} l0 3 M{hx+8} {hy+5} l1 3", INK, 1.6)]
-    hat_up = {7: [10, 7, 3, 0], 3: [2, 9, 6, 1], 6: [0, 6, 9, 2], 8: [6, 3, 1, 0]}.get(state, [0, 0, 0, 0])[f]
+    hat_up = tw({7: [10, 7, 3, 0], 3: [2, 9, 6, 1], 6: [0, 6, 9, 2], 8: [6, 3, 1, 0]}.get(state, [0, 0, 0, 0]), f)
     hat_tilt = {7: -20, 3: 16, 4: -6 if f == 0 else 14}.get(state, -5 + wobble * 3)
     hat = [group([
         path(f"M{hx-11} {hy-12} L{hx-9} {hy-30} Q{hx+2} {hy-35} {hx+14} {hy-29} L{hx+13} {hy-11}Z", "#553044"),
@@ -410,8 +443,8 @@ def zombie(state, f, blink=False):
         line("M0 -4 L0 34", INK, 5.4), line("M0 -4 L0 34", "#8a5b41", 2.6),
         line("M0 -3 C0 -11 10 -11 9 -3", INK, 5.4), line("M0 -3 C0 -11 10 -11 9 -3", "#c29a63", 2.6),
     ], f"translate({hx2} {hy2}) rotate({cane_angle})")]
-    far_hand = {5: [(28, 46), (20, 38), (14, 56), (30, 62)], 6: [(30, 40), (26, 20), (22, 18), (34, 56)],
-                7: [(22, 48), (24, 54), (30, 62), (34, 66)]}.get(state, [(36 - b * .4, 68 + wobble)] * 4)[f]
+    far_hand = tw({5: [(28, 46), (20, 38), (14, 56), (30, 62)], 6: [(30, 40), (26, 20), (22, 18), (34, 56)],
+                7: [(22, 48), (24, 54), (30, 62), (34, 66)]}.get(state, [(36 - b * .4, 68 + wobble)] * 4), f)
     back_arm = arm(45, 49, (45 + far_hand[0]) / 2 - 2, (49 + far_hand[1]) / 2 + 4, far_hand[0], far_hand[1], 95)
     detached = state == 5 and f in (1, 2)
     if detached:
@@ -421,13 +454,13 @@ def zombie(state, f, blink=False):
     extra = []
     if state == 6:
         for i, x in enumerate((12, 30, 92, 106)):
-            rise = [2, 13, 22, 10][f] * (1 - (i % 2) * .3)
+            rise = tw([2, 13, 22, 10], f) * (1 - (i % 2) * .3)
             extra += [hand(x, 100 - rise, 1.1, -92), blob(x, 101, 9, 3.2, "#7a5a41", 1.8, 40 + i, .25)]
     if state == 8 and f < 2:
         extra += [line("M40 24 l-7 -6 M76 22 l6 -7", "#c7c08f", 2.4)]
     lean, sx, sy, lift, dx = motion(state, f)
     if state == 3:
-        lean = [-14, 36, 46, 8][f]
+        lean = tw([-14, 36, 46, 8], f)
     hunch = 5 if state < 3 else 0
     upper = back_arm + coat + bow + posed(skull + hat, 58, 46, lean=hunch + lurch * .6) + cane + front
     parts = back_arm[:0] + feet + posed(upper, 56, 72, lean=lurch, lift=-dip) + extra
@@ -526,24 +559,28 @@ def mole_sheet():
     def dust(x, y, s, seed):
         return [blob(x, y, s, s * .7, "#d6bd93", 1.4, seed, .22, 9, "#8d6f55"), blob(x - s, y + 2, s * .65, s * .5, "#c9ad84", 1.4, seed + 1, .22, 8, "#8d6f55")]
 
-    frames = [place(parts(head=(0, (0, .8, 1.4, .5)[i]), left=(0, 0, (0, 5, 9, 3)[i]), right=(0, 0, (0, -4, -7, -2)[i]), blink=i == 3))
-              for i in range(4)]
-    for state in (1, 2):
+    def cycle(state, i):
+        if state == 0:
+            return place(parts(head=(0, tw([0, .8, 1.4, .5], i)), left=(0, 0, tw([0, 5, 9, 3], i)),
+                               right=(0, 0, tw([0, -4, -7, -2], i)), blink=i == 3))
         fast = 1 if state == 1 else 1.6
-        for i in range(4):
-            angle = i * pi / 2
-            p = mole(0, False)
-            feet = [group([p[k]], f"translate({gait(i, offset, 6 * fast, 0)[0]:.1f} {-gait(i, offset, 0, 7 * fast)[1]:.1f})")
-                    for k, offset in ((0, 0), (1, pi))]
-            claw = 26 * fast * sin(angle)
-            moved = parts(head=(sin(angle) * 2 * fast, -abs(cos(angle)) * 2), left=(sin(angle) * 6 * fast, -max(0, sin(angle)) * 6, -claw),
-                          right=(-sin(angle) * 6 * fast, -max(0, -sin(angle)) * 6, -claw))
-            waddle = sin(angle) * 8 + (0 if state == 1 else 10)
-            frames.append(feet + place(moved[2:], lean=waddle, lift=abs(sin(angle)) * 3 * fast, sy=1 if state == 1 else .93, sx=1 if state == 1 else 1.06))
+        angle = i * pi / 2
+        p = mole(0, False)
+        feet = [group([p[k]], f"translate({gait(i, offset, 6 * fast, 0)[0]:.1f} {-gait(i, offset, 0, 7 * fast)[1]:.1f})")
+                for k, offset in ((0, 0), (1, pi))]
+        claw = 26 * fast * sin(angle)
+        moved = parts(head=(sin(angle) * 2 * fast, -abs(cos(angle)) * 2), left=(sin(angle) * 6 * fast, -max(0, sin(angle)) * 6, -claw),
+                      right=(-sin(angle) * 6 * fast, -max(0, -sin(angle)) * 6, -claw))
+        waddle = sin(angle) * 8 + (0 if state == 1 else 10)
+        return feet + place(moved[2:], lean=waddle, lift=abs(sin(angle)) * 3 * fast, sy=1 if state == 1 else .93, sx=1 if state == 1 else 1.06)
+
+    sheet("order_mole_move", [[group(cycle(s, Phase(i / 2)), "translate(46 73) scale(.88) translate(-46 -73)")] if s == 2 else cycle(s, Phase(i / 2))
+                              for s in range(3) for i in range(8)], 96, 84, cols=8)
+    frames = [cycle(s, i) for s in range(3) for i in range(4)]
     # 3 Scramble: belly to the floor, claws alternating, goggles bouncing.
     for f in range(4):
-        k = [1, -1, 1, -1][f]
-        bounce = [-4, 2, -3, 1][f]
+        k = tw([1, -1, 1, -1], f)
+        bounce = tw([-4, 2, -3, 1], f)
         frames.append(dust(6 - f, 68 - f, 7 + f % 2 * 2, 200 + f) + place(
             parts(head=(4, bounce), left=(k * 9, -max(0, k) * 6, -k * 22), right=(-k * 8 + 4, -max(0, -k) * 7, k * 24)),
             lean=9 + k * 2, sx=1.18, sy=.66, dx=3))
@@ -727,6 +764,7 @@ if __name__ == "__main__":
     for hero, draw, cell in (("toaster", toaster, (112, 112)), ("turtle", turtle, (112, 112)), ("zombie", zombie, (112, 112))):
         frames = [draw(state, f, state == 0 and f == 3) for state in range(9) for f in range(4)]
         sheet("order_" + hero, frames, *cell)
+        move_sheet("order_" + hero, draw, cell)
         svg(f"order_{hero}_portrait", 108, 108, group(draw(0, 0), "translate(-2 2)"))
     brick_pieces()
     brick_static()

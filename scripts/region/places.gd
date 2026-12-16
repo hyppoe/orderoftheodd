@@ -34,9 +34,7 @@ const OBJECTS = [
 	["bench","bench",2040,-1148,88]
 ]
 static func outdoors(w):
-	var ground := Sprite2D.new()
-	ground.texture = preload("res://assets/illustrated/region.png")
-	ground.centered = false
+	var ground := preload("res://scripts/art/ground_mesh.gd").build("res://resources/region/ground.json")
 	ground.position = Vector2(-900,-2400)
 	ground.z_index = -2
 	w.add_child(ground)
@@ -108,7 +106,7 @@ static func interior(w,id):
 	var center := Vector2(0,1600)
 	var room := Sprite2D.new()
 	room.scale = Vector2.ONE*.5
-	room.texture = load("res://assets/illustrated/room_"+id+".png")
+	room.texture = load("res://assets/illustrated/room_"+id+".svg")
 	room.position = center
 	room.z_index = -1
 	w.add_child(room)

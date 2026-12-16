@@ -1,6 +1,6 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/world/woods.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/illustrated/earth.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/earth.svg" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/components/leaves.tscn" id="4"]
 [ext_resource type="Script" path="res://scripts/interaction/hint.gd" id="5"]

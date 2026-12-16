@@ -1,13 +1,16 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/illustrated/order_clown.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/order_clown_move.svg" id="9"]
 [ext_resource type="Resource" path="res://resources/combat/clown.tres" id="3"]
 [resource]
 script = ExtResource("1")
 title = "The Clown"
 description = "A forgotten doll that turns chaos into a show."
 sheet = ExtResource("2")
+move = ExtResource("9")
 illustrated = true
+rows = 9
 walk = 98.0
 sprint = 178.0
 radius = 10.0

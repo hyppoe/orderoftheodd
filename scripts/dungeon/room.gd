@@ -43,7 +43,7 @@ func setup(_screen,roster,selected,settings):
 	barrier = 1.0 if state() in ["active","incomplete"] else 0.0
 	$Ground.scale = Vector2.ONE*.5
 	var folder = "res://assets/illustrated/roots_" if template.art in ["garden","box","accountant"] else "res://assets/roots/"
-	$Ground.texture = load(folder+template.art+(".svg" if folder.ends_with("roots_") else ".png"))
+	$Ground.texture = load(folder+template.art+".svg")
 	if folder.ends_with("roots_"):$Ground.scale = Vector2.ONE/3
 	$Overlay/Leaves.hide()
 	add_child(audio)
@@ -80,7 +80,7 @@ func setup(_screen,roster,selected,settings):
 		item.setup(row)
 		if item.key!="shelfroot":fixtures[item.key] = item
 		obstacle(item.position-Vector2(0,10),Vector2(52,20))
-		if item.key=="box" and state()=="collected":item.texture = preload("res://assets/roots/open.png")
+		if item.key=="box" and state()=="collected":item.texture = preload("res://assets/roots/open.svg")
 	if template.type=="boss":
 		boss = preload("res://scripts/dungeon/gardener.gd").new()
 		$Depth.add_child(boss)
@@ -180,7 +180,7 @@ func _process(dt):
 		fixtures.box.rotation = .075*sin(time*42) if prefs.waves else 0.0
 		if opening<=0:
 			fixtures.box.rotation = 0
-			fixtures.box.texture = preload("res://assets/roots/open.png")
+			fixtures.box.texture = preload("res://assets/roots/open.svg")
 			announce(visit.collect(player.fighter),3)
 			sound.cue("prize")
 			for dir in [Vector2.UP,Vector2.LEFT,Vector2.RIGHT]:spark(fixtures.box.position-Vector2(0,66),dir,false)

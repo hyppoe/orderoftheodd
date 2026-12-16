@@ -44,7 +44,7 @@ func art(name: String) -> Texture2D:
 	return textures[name]
 
 func enemy_texture(kind: String) -> Texture2D:
-	if not textures.has(kind):textures[kind] = load("res://assets/combat/%s.png" % kind)
+	if not textures.has(kind):textures[kind] = load("res://assets/combat/%s.svg" % kind)
 	return textures[kind]
 
 # ------------------------------------------------------------------ Rhythm
@@ -678,7 +678,7 @@ func draw_guest(e: Dictionary,at: Vector2,tint: Color,age: float) -> bool:
 				"soul":stamp_at(art("soul%d" % (int(clock*10)%2)),p,26,e.dir.angle()+PI*.5,fade)
 				"spark":
 					var style: Dictionary = Spells.ELEMENTS[e.element]
-					draw_line(p-e.dir*18,p-e.dir*7,Color(style.color,fade*.8),3.0,true)
+					Organic.brush(self,PackedVector2Array([p-e.dir*18,(p-e.dir*18).lerp(p-e.dir*7,.5),p-e.dir*7]),Color(style.color,fade*.8),3.0*1.25)
 					stamp_at(art(style.art),p,19,e.dir.angle()+PI*.5 if e.element in ["f","w"] else age*9,fade)
 		"spit":
 			Organic.dot(self,at+Vector2(0,-18),6,INK)
@@ -689,7 +689,7 @@ func draw_guest(e: Dictionary,at: Vector2,tint: Color,age: float) -> bool:
 				if e.get("style","")=="cloud":
 					for i in 9:stamp_at(art("puff%d" % (i%2)),at+Vector2.from_angle(i*TAU/9)*Vector2(1,.55)*reach+Vector2(0,-10),26,sin(i+clock*4)*.3,fade)
 				else:
-					for i in 3:Organic.ring(self,at,reach*(1-i*.18),reach*(.55-i*.1),Color(["7a5590","c58fd0","e9b54d"][i],fade),3.4-i,int(e.radius)+i,.04)
+					ring_art(at,reach,Color("c58fd0",fade))
 					for i in 6:stamp_at(art("beat%d" % (i%2)),at+Vector2.from_angle(i*TAU/6+e.radius)*Vector2(1,.55)*reach+Vector2(0,-14-age*18),14,sin(i+clock*5)*.4,fade)
 		"ripple":
 			for side in [-1,1]:
@@ -717,7 +717,7 @@ func draw_guest(e: Dictionary,at: Vector2,tint: Color,age: float) -> bool:
 				stamp_tint(art("puff%d" % (i%2)),p,24-age*8,sin(i)*.4,Color(e.get("tint",Color.WHITE),fade))
 		"rune_ring":
 			var colour: Color = e.get("tint",MOON)
-			Organic.ring(self,at,e.radius*grow,e.radius*.55*grow,Color(colour,fade),2.6,int(e.radius))
+			ring_art(at,e.radius*grow,Color(colour,fade))
 			for i in 6:stamp_tint(art("arcane"),at+Vector2.from_angle(i*TAU/6+age*5)*Vector2(1,.55)*e.radius*grow+Vector2(0,-12),10,age*4,Color(colour.lerp(Color.WHITE,.5),fade))
 		"cushion":
 			for i in 5:stamp_tint(art("puff%d" % (i%2)),at+Vector2.from_angle(i*TAU/5+clock)*Vector2(20,9),24,0.0,Color(e.tint.lerp(Color.WHITE,.65),fade*.9))
@@ -729,7 +729,7 @@ func draw_guest(e: Dictionary,at: Vector2,tint: Color,age: float) -> bool:
 		"soul_blast":
 			if e.wait<=0:
 				var reach: float = e.radius*minf(1,-e.wait*5+.3)
-				Organic.ring(self,at,reach,reach*.55,Color(Color("b97fd0"),fade),4.0,int(at.x))
+				ring_art(at,reach,Color("b97fd0",fade))
 				for i in 8:stamp_at(art("soul%d" % (i%2)),at+Vector2.from_angle(i*TAU/8)*Vector2(1,.55)*reach+Vector2(0,-16),24,(i-4)*.2,fade)
 			else:stamp_at(art("mark"),at+Vector2(0,-30),20,sin(clock*30)*.2)
 		"wisp_bolt":stamp_at(art("soul%d" % (int(clock*10)%2)),at+Vector2(0,-20),20,e.dir.angle()+PI*.5,fade)
@@ -742,8 +742,8 @@ func draw_guest(e: Dictionary,at: Vector2,tint: Color,age: float) -> bool:
 				var side := (b-a).orthogonal().normalized()
 				for j in range(1,6):line.append(a.lerp(b,j/6.0)+side*sin(j*2.4+clock*40+i)*6)
 				line.append(b)
-				draw_polyline(line,Color(INK,fade),5.6,true)
-				draw_polyline(line,Color(Color("f4cc4f"),fade),2.8,true)
+				Organic.brush(self,line,Color(INK,fade),5.6*1.25)
+				Organic.brush(self,line,Color(Color("f4cc4f"),fade),2.8*1.25)
 				stamp_at(art("spark"),b,16,sin(clock*20)*.4,fade)
 		"spell_zone","spell_burst","spell_quake","spell_fortress","spell_wave","spell_phoenix","spell_seeker","spell_rift":
 			draw_spell(e,at,age,fade,grow)
@@ -774,7 +774,7 @@ func draw_spell(e: Dictionary,at: Vector2,age: float,fade: float,grow: float):
 		"spell_seeker":stamp_at(picture,at+Vector2(0,-22),20,clock*11,fade)
 		"spell_rift":
 			var pulse := grow*(1.0+.08*sin(clock*20))
-			Organic.ring(self,at,e.radius*e.life/e.total,e.radius*.55*e.life/e.total,Color(second,fade),2.4,5)
+			ring_art(at,e.radius*e.life/e.total,Color(second,fade))
 			stamp_at(picture,at+Vector2(0,-30),66*pulse if e.life>.2 else 90,sin(clock*3)*.1,fade)
 			for i in 8:
 				var r: float = e.radius*fposmod(1.0-age*.9-i*.125,1.0)
@@ -787,8 +787,8 @@ func draw_spell(e: Dictionary,at: Vector2,age: float,fade: float,grow: float):
 		_:
 			# Lasting ground and bursts: a tinted pool ringed by the element's own shapes.
 			var waiting: bool = e.wait>0 and age<.18
-			draw_colored_polygon(Organic.contour(at,e.radius*.92*grow,e.radius*.5*grow,int(e.radius),.12,36),Color(colour,.2*fade))
-			Organic.ring(self,at,e.radius*grow,e.radius*.55*grow,Color(second,.85*fade),2.4,int(e.radius)+1)
+			Organic.pool(self,at,e.radius*.92*grow,e.radius*.5*grow,Color(colour,.2*fade),int(e.radius))
+			ring_art(at,e.radius*grow,Color(second,.85*fade))
 			if waiting:return
 			var count := 11 if e.kind!="spell_quake" else 6
 			for i in count:
@@ -819,7 +819,7 @@ func _draw():
 	if not booth.is_empty():
 		var at: Vector2 = booth.at
 		var bounce: float = 1.0+.06*sin(clock*TAU/BEAT)+booth.played*.5
-		draw_colored_polygon(Organic.contour(at+Vector2(0,2),20,7,2,.1),Color(.15,.1,.13,.35))
+		Organic.pool(self,at+Vector2(0,2),20,7,Color(.15,.1,.13,.35),2)
 		stamp_at(art("booth"),at+Vector2(0,-24),50*bounce,sin(clock*5)*.03,minf(1,booth.life))
 	if recording>0:
 		var head: Vector2 = here_at+Vector2(0,-62)
@@ -861,7 +861,7 @@ func draw_runes(at: Vector2):
 func draw_risen(a: Dictionary):
 	var frame := 4 if a.act>0 else 1+int(clock*7+a.id)%2
 	var at: Vector2 = a.at
-	draw_colored_polygon(Organic.contour(at,15,6,a.id,.12),Color(.45,.25,.55,.45))
+	Organic.pool(self,at,15,6,Color(.45,.25,.55,.45),a.id)
 	var colour := Color(1.0,.6,.62) if a.grace>0 else Color(.78,.66,1.0,.93 if a.life>2.0 or fmod(clock,.3)<.2 else .45)
 	draw_set_transform(at+Vector2(0,-21),0.0,Vector2(-1 if a.dir.x<0 else 1,1))
 	draw_texture_rect_region(enemy_texture(a.foe),Rect2(-31,-31,62,62),Rect2(frame*80,0,80,80),colour)

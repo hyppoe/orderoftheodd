@@ -1,12 +1,15 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/illustrated/order_moth.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/order_moth_move.svg" id="9"]
 [ext_resource type="Resource" path="res://resources/combat/moth.tres" id="3"]
 [resource]
 script = ExtResource("1")
 title = "The Moth"
 description = "A gentle wanderer who cannot resist a light."
 sheet = ExtResource("2")
+move = ExtResource("9")
+beat = 1.9
 illustrated = true
 walk = 86.0
 sprint = 160.0

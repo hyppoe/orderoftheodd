@@ -14,7 +14,7 @@ INK = base.INK
 
 
 def pick(state, f, table, default=0):
-    return table[state][f] if state in table else default
+    return base.tw(table[state], f) if state in table else default
 
 
 def mood(state, f, blink):
@@ -73,13 +73,13 @@ def pigeon(state, f, blink=False):
     stroke = 0
     if flying:
         # Wing angle: raised, level, driven down, recovering.
-        stroke = [-62, -16, 44, -8][f]
-        lift = [6, 8, 11, 8][f] + (0 if state == 0 else 1) + (1 if state == 2 else 0)
+        stroke = base.tw([-62, -16, 44, -8], f)
+        lift = base.tw([6, 8, 11, 8], f) + (0 if state == 0 else 1) + (1 if state == 2 else 0)
         lean = (0, 12, 30)[state]
         open_wing = stroke
-        spread = [1, .9, .75, .55][f]
+        spread = base.tw([1, .9, .75, .55], f)
         bob = (0, 0)
-        hx, hy = 64 + (0, 2, 6)[state], 36 + [1, -1, -3, 0][f] + (0, 1, 3)[state]
+        hx, hy = 64 + (0, 2, 6)[state], 36 + base.tw([1, -1, -3, 0], f) + (0, 1, 3)[state]
     a, b = base.legs(state, f, 7)
     feet = []
     tucked = lift > 4
@@ -87,7 +87,7 @@ def pigeon(state, f, blink=False):
         foot_x, foot_y = x + k * (.4 if tucked else 1), (91 if tucked else 98 - max(0, k) * .4)
         if flying:
             k = 0
-            foot_x, foot_y = x - (6, 9, 15)[state] - [0, 1, 3, 1][f], 90 - [0, 1, 2, 1][f] - (0, 0, 3)[state]
+            foot_x, foot_y = x - (6, 9, 15)[state] - base.tw([0, 1, 3, 1], f), 90 - base.tw([0, 1, 2, 1], f) - (0, 0, 3)[state]
         feet += [line(f"M{x} 80 L{x+k*.3} 89 L{foot_x} {foot_y}", INK, 5.4), line(f"M{x} 80 L{x+k*.3} 89 L{foot_x} {foot_y}", "#c8756f", 2.6),
                  line(f"M{foot_x} {foot_y} l9 2 M{foot_x} {foot_y} l6 -3 M{foot_x} {foot_y} l-5 2", INK, 4),
                  line(f"M{foot_x} {foot_y} l9 2 M{foot_x} {foot_y} l6 -3 M{foot_x} {foot_y} l-5 2", "#c8756f", 1.8)]
@@ -189,7 +189,7 @@ def moth(state, f, blink=False):
     eyes = mood(state, f, blink)
     wave = sin(f * pi / 2)
     hover = 8 + pick(state, f, {0: [0, 2, 3, 1], 3: [0, 9, 12, 3], 6: [0, 7, 13, 4], 7: [-2, -3, -2, 0], 8: [-6, -4, 1, 0]},
-                     [0, 3, 7, 2][f] * (1.3 if state == 2 else 1))
+                     base.tw([0, 3, 7, 2], f) * (1.3 if state == 2 else 1))
     beat = pick(state, f, {0: [1.05, .86, .68, .92], 1: [1.15, .84, .56, .94], 2: [1.2, .8, .52, .9], 3: [.5, 1.1, .2, .9],
                            4: [.55, 1.05, 1.15, .9], 5: [.4, 1.1, 1.2, .95], 6: [.35, 1.15, 1.25, 1.0], 7: [.7, .5, .6, .8],
                            8: [.45, .6, .8, .9]}, 1)
@@ -199,7 +199,7 @@ def moth(state, f, blink=False):
     swing = pick(state, f, {1: [-10, 4, 14, -2], 2: [22, 30, 24, 32], 3: [-20, 40, 32, 6], 4: [-30, 14, 26, 8], 5: [-12, -46, -58, -18],
                             6: [0, -20, 24, 0], 7: [34, -24, 14, -6], 8: [-12, 8, -4, 0]}, wave * 5)
     droop = pick(state, f, {7: [32, 26, 14, 4], 8: [28, 16, 4, 0], 4: [-6, -14, -18, -4], 5: [-10, -18, -16, -6], 6: [-4, -22, -26, -8],
-                            2: [26, 30, 26, 30], 3: [12, 34, 36, 8]}, (0, 5, 8, 3)[f] if state == 0 else wave * 9)
+                            2: [26, 30, 26, 30], 3: [12, 34, 36, 8]}, base.tw((0, 5, 8, 3), f) if state == 0 else wave * 9)
     look = pick(state, f, {0: [0, 1, 2, 0]}, 0)
     wings = [group([moth_wing(-1, beat, flare)], "translate(52 56)"), group([moth_wing(1, beat * .92, flare)], "translate(60 56)")]
     legs = [line(f"M50 76 q{-2+wave*2} 7 {-5+wave*3} 11 M62 76 q{2-wave*2} 7 {5-wave*3} 11", INK, 4.6),
@@ -272,7 +272,7 @@ def mermaid(state, f, blink=False):
              line("M46 56 Q55 60 65 56", GLOW, 1.6)]
     reach = pick(state, f, {4: [(40, 50), (78, 44), (84, 42), (66, 56)], 5: [(42, 48), (80, 36), (86, 30), (68, 50)],
                             6: [(36, 44), (30, 26), (24, 20), (38, 42)], 7: [(34, 40), (36, 46), (42, 52), (44, 56)]},
-                 [(62, 60), (64, 61), (63, 62), (61, 61)][f])
+                 base.tw([(62, 60), (64, 61), (63, 62), (61, 61)], f))
     far = (112 - reach[0] + 4, reach[1]) if state == 6 else (42 - drift * .5, 58 + wave * 2)
     arms = [line(f"M48 45 Q42 52 {far[0]:.0f} {far[1]:.0f}", INK, 6.4), line(f"M48 45 Q42 52 {far[0]:.0f} {far[1]:.0f}", SKIN, 3.4)]
     front_arm = [line(f"M63 45 Q70 54 {reach[0]} {reach[1]}", INK, 6.4), line(f"M63 45 Q70 54 {reach[0]} {reach[1]}", SKIN, 3.4)]
@@ -425,6 +425,7 @@ if __name__ == "__main__":
     for hero, draw, rows in HEROES:
         frames = [draw(state, f, state == 0 and f == 3) for state in range(rows) for f in range(4)]
         sheet("order_" + hero, base.contain(frames, FIT.get(hero, {})), 112, 112)
+        base.move_sheet("order_" + hero, draw, fit=FIT.get(hero, {}))
         svg(f"order_{hero}_portrait", 108, 108, group(draw(0, 0), "translate(-2 4)"))
     effects()
     print("007C art written")

@@ -30,6 +30,22 @@ var buttons := []
 var page_buttons := []
 var recent := ""
 var notice_seconds := 0.0
+const BuildPanel = preload("res://scripts/progression/build_panel.gd")
+var build
+var glow := {}
+var flash := {}
+var focus_key := ""
+var choose_key := ""
+var filter_kind := "active"
+var drag_id := ""
+var drag_press := Vector2.ZERO
+var dragging := false
+var message := ""
+var message_time := 0.0
+var shake := 0.0
+var shake_key := ""
+var clock := 0.0
+var mouse_at := Vector2.ZERO
 
 func _ready():
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -47,6 +63,7 @@ func _ready():
 	scrap_icon = load("res://assets/illustrated/odd_scrap.svg")
 	for id in Accomplishments.ITEMS:
 		stamps[id] = load("res://assets/illustrated/kept_"+id+".svg")
+	build = BuildPanel.new(self)
 	view = TreeView.new()
 	view.journal = self
 	view.position = CHART.position
@@ -101,6 +118,14 @@ func close():
 
 func _process(dt):
 	view.visible = visible and tab==0 and not vendor
+	clock += dt
+	message_time = maxf(0.0,message_time-dt)
+	shake = maxf(0.0,shake-dt)
+	for key in glow:
+		glow[key] = move_toward(glow[key],1.0 if key==focus_key else 0.0,dt*9.0)
+	for key in flash.keys():
+		flash[key] -= dt*2.4
+		if flash[key]<=0:flash.erase(key)
 	if not visible:
 		var state = game.progression
 		notice_seconds -= dt
@@ -111,6 +136,7 @@ func _process(dt):
 
 func _input(e):
 	if not visible or e.is_echo():return
+	if e is InputEventMouse:mouse_at = e.position
 	if closing:
 		get_viewport().set_input_as_handled()
 		return
@@ -119,11 +145,14 @@ func _input(e):
 		return
 	if e.is_action_pressed("back"):
 		if choose_slot>=0:
-			cursor = choose_slot+(3 if choose_kind=="passive" else 0)+1
+			cursor = 0
 			choose_slot = -1
+			choose_key = ""
 			list_page = 0
 		else:close()
 	elif e.is_action_pressed("progression"):close()
+	elif grid_step(e):
+		pass
 	elif e.is_action_pressed("left") or e.is_action_pressed("right"):
 		if choose_slot<0 and not vendor:
 			tab = posmod(tab+(1 if e.is_action_pressed("right") else -1),5)
@@ -149,11 +178,19 @@ func _input(e):
 			choose_slot = -1
 			list_page = 0
 			cursor = 0
+		elif e is InputEventMouseButton and not e.pressed and e.button_index==MOUSE_BUTTON_LEFT and drag_id!="":
+			finish_drag(e.position)
 		else:
+			if e is InputEventMouseMotion and drag_id!="" and e.position.distance_to(drag_press)>5:dragging = true
 			for i in buttons.size():
 				if buttons[i][1][0]!="node" and buttons[i][0].has_point(e.position):
-					cursor = i
-					if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:activate(buttons[i][1])
+					if not (dragging and e is InputEventMouseMotion):cursor = i
+					if e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+						if tab==2 and buttons[i][1][0]=="equip":
+							drag_id = buttons[i][1][1]
+							drag_press = e.position
+							dragging = false
+						else:activate(buttons[i][1])
 					break
 	get_viewport().set_input_as_handled()
 
@@ -182,12 +219,22 @@ func activate(action: Array):
 				list_page = 0
 				choose_kind = action[1]
 				choose_slot = action[2]
-				cursor = 0
+				choose_key = "slot_%s_%d" % [action[1],action[2]]
+				filter_kind = action[1]
+				cursor = build.library_first
 		"equip":
-			if state.equip(hero,choose_kind,choose_slot,action[1]):
-				cursor = choose_slot+(3 if choose_kind=="passive" else 0)+1
-				choose_slot = -1
-				list_page = 0
+			equip_from_library(hero,action[1])
+		"build":
+			if state.unlocked_heroes.has(hero):
+				state.select(hero,action[1])
+				flash["build%d" % action[1]] = 1.0
+		"filter":
+			filter_kind = action[1]
+			choose_slot = -1
+			choose_key = ""
+			list_page = 0
+		"locked":
+			refuse(action[1],hero)
 		"buy":
 			state.purchase(action[1],vendor and game.current.inside=="workshop")
 		"talk":
@@ -214,8 +261,9 @@ func row(r: Rect2,action: Array,label: String,detail: String,dim := false):
 	buttons.append([r,action])
 	if focus:paper(r,Color("705643"),GOLD)
 	var tint := FADED if dim else CREAM
-	fit(label,Vector2(r.position.x+r.size.x*.34,r.get_center().y),r.size.x*.63,.86,tint)
-	if not detail.is_empty():fit(detail,Vector2(r.position.x+r.size.x*.81,r.get_center().y),r.size.x*.35,.76,tint)
+	var size := 10 if r.size.y>=19 else 9
+	body(label,Vector2(r.position.x+9+r.size.x*.32,r.get_center().y),r.size.x*.64,size,tint,HORIZONTAL_ALIGNMENT_LEFT)
+	if not detail.is_empty():body(detail,Vector2(r.end.x-9-r.size.x*.17,r.get_center().y),r.size.x*.34,size-1,tint if not focus else GOLD,HORIZONTAL_ALIGNMENT_RIGHT)
 
 func _draw():
 	if not visible:
@@ -248,7 +296,7 @@ func _draw():
 			2:ability_rows(s,hero)
 			3:milestones(s)
 			4:accomplishment_rows(s)
-	fit("Drag pan   Wheel zoom   C centre   V whole tree   Enter select   Esc back" if tab==0 and not vendor else "Arrows select   Tab guest   Wheel or PgUp / PgDn pages   Esc back",Vector2(320,329),542,.73,GOLD)
+	body("Drag pan   Wheel zoom   C centre   V whole tree   Enter select   Esc back" if tab==0 and not vendor else "Click or drag to equip   Arrows move   Tab guest   Esc back" if tab==2 and not vendor else "Arrows select   Tab guest   Wheel or PgUp / PgDn pages   Esc back",Vector2(320,329),560,9,GOLD)
 
 func browse(e: InputEvent) -> bool:
 	if e is InputEventMouseButton:
@@ -379,20 +427,130 @@ func page_controls(total: int, amount: int):
 func mastery(s,hero: String):
 	var rank: int = s.rank(hero)
 	var items: Array = Data.CHALLENGES[hero]
-	fit(Data.NAMES[hero]+"   "+Data.RANKS[rank]+"   "+str(s.mp[hero])+" MP"+("   MASTER" if rank==5 else ""),Vector2(260,101),365,1.0,GOLD)
+	build.portrait(hero,Rect2(50,92,28,28))
+	fit(Data.NAMES[hero],Vector2(158,101),132,.9,GOLD)
+	body("Rank %s%s   %d MP" % [Data.RANKS[rank],"  Master" if rank==5 else "",s.mp[hero]],Vector2(158,115),132,9,CREAM)
 	var progress: float = minf(1.0,float(s.mp[hero])/1000)
-	draw_rect(Rect2(54,117,410,3),Color("766254"))
-	draw_rect(Rect2(54,117,410*progress,3),GOLD)
+	var bar := Rect2(262,100,210,9)
+	draw_rect(bar.grow(1.5),Color("2d2122"))
+	draw_rect(bar,Color("6a5646"))
+	draw_rect(Rect2(bar.position,Vector2(bar.size.x*progress,bar.size.y)),GOLD)
+	for i in range(1,6):
+		var x := bar.position.x+bar.size.x*float(Data.POINTS[i])/1000.0
+		draw_line(Vector2(x,bar.position.y-2),Vector2(x,bar.end.y+2),Color("2d2122"),1.4)
+		body(Data.RANKS[i],Vector2(x,bar.end.y+9),16,8,GOLD if rank>=i else FADED)
 	page_controls(items.size(),9)
 	for i in mini(9,items.size()-list_page*9):
 		var item = items[i+list_page*9]
 		var waiting: bool = item.size()>6 and not s.completed.has(item[6])
 		var detail: String = "Done" if s.completed.has(item[0]) else ("Rank "+Data.RANKS[item[3]] if rank<item[3] else ("After earlier" if waiting else "%d / %d" % [s.counters.get(item[0],0),item[2]]))
-		row(Rect2(48,126+17*i,544,17),["detail"],item[4],"%s    +%d MP" % [detail,item[5]],rank<item[3] or waiting)
+		row(Rect2(68,126+17*i,524,17),["detail"],item[4],"%s    +%d MP" % [detail,item[5]],rank<item[3] or waiting)
+		var picture: Texture2D = build.icon(challenge_ability(s,hero,item[1]))
+		if picture:draw_texture_rect(picture,Rect2(49,126+17*i,17,17),false,Color(.65,.62,.6) if rank<item[3] or waiting else Color.WHITE)
+		else:draw_texture_rect(star_icon,Rect2(52,129+17*i,11,11),false,Color(.6,.55,.5))
+		# A thin running tally under each open lesson.
+		if not s.completed.has(item[0]) and rank>=item[3] and not waiting:
+			progress_bar(Rect2(438,139+17*i,62,4),clampf(float(s.counters.get(item[0],0))/item[2],0,1),GOLD)
 	var reward: String = "Next "+Data.RANKS[rank+1]+"   "+Data.rank_reward(hero,rank+1) if rank<5 else Data.rank_reward(hero,5)
-	fit(reward,Vector2(320,303),540,.76,GOLD)
+	body(reward,Vector2(320,305),540,10,GOLD)
+
+# The ability a lesson is about, so its icon can stand beside the row.
+func challenge_ability(s,hero: String,event: String) -> String:
+	if event.begins_with("hit.") or event.begins_with("cast."):return event.get_slice(".",1)
+	var kit = load("res://resources/combat/%s.tres" % hero)
+	match event:
+		"basic","combo":return kit.combo[0] if kit and not kit.combo.is_empty() else ""
+		"dodge","follow":return build.dodge_of(hero)
+		"signature":return s.loadout(hero).active[0]
+	return ""
+
+# Equips an ability into the chosen slot, or the first open one of its kind.
+func equip_from_library(hero: String,id: String,slot := -1):
+	var state = game.progression
+	var kind: String = Data.ABILITIES[id][3] if id!="" else choose_kind
+	var target := slot if slot>0 else choose_slot
+	var loadout: Dictionary = state.loadout(hero)
+	if target<0 and id!="":
+		for i in range(1,state.slot_count(hero,kind)):
+			if loadout[kind][i]=="":
+				target = i
+				break
+		if target<0:
+			notice("Choose a slot to replace first.",kind+"")
+			return
+	if state.equip(hero,kind,target,id):
+		var key := "slot_%s_%d" % [kind,target]
+		flash[key] = 1.0
+		choose_slot = -1
+		choose_key = ""
+		cursor = 0
+	else:refuse(id,hero)
+
+func refuse(id: String,hero: String):
+	var state = game.progression
+	var card = Data.ABILITIES.get(id)
+	if card==null:return
+	if card[2]==0:notice("A signature stays with its guest.",id)
+	elif state.eligible(hero,id) and id in state.loadout(hero)[card[3]]:notice("Already in your build.",id)
+	elif state.eligible(hero,id):notice("Pick a matching slot.",id)
+	else:notice("Needs %s rank %s." % [Data.NAMES[card[1]],Data.RANKS[card[2]]],id)
+
+func notice(text: String,key: String):
+	message = text
+	message_time = 1.8
+	shake = .35
+	shake_key = "lib_"+key
+
+func finish_drag(at: Vector2):
+	var id := drag_id
+	var moved := dragging
+	drag_id = ""
+	dragging = false
+	var hero: String = Data.HEROES[hero_index]
+	if not moved:
+		for i in buttons.size():
+			if buttons[i][0].has_point(at):
+				activate(buttons[i][1])
+				return
+		return
+	for button in buttons:
+		if button[1][0]=="slot" and button[0].has_point(at):
+			if Data.ABILITIES[id][3]==button[1][1]:equip_from_library(hero,id,button[1][2])
+			else:
+				notice("That slot holds %ss." % button[1][1],id)
+			return
+	notice("Drop it on a slot.",id)
+
+func grid_step(e: InputEvent) -> bool:
+	if tab!=2 or vendor or buttons.is_empty() or cursor<build.library_first or cursor>=build.library_first+mini(24,build.library_count-list_page*24):return false
+	var step := Vector2i.ZERO
+	if e.is_action_pressed("left"):step.x = -1
+	elif e.is_action_pressed("right"):step.x = 1
+	elif e.is_action_pressed("up"):step.y = -1
+	elif e.is_action_pressed("down"):step.y = 1
+	else:return false
+	var n: int = cursor-build.library_first
+	var count: int = mini(24,build.library_count-list_page*24)
+	var next: int = n+step.x+step.y*6
+	if step.y!=0 and (next<0 or next>=count):
+		# Past the top or bottom: step out to the slot column or wrap.
+		next = posmod(next,count) if step.y>0 else clampi(next,0,count-1)
+	elif step.x!=0 and (next<0 or next>=count):
+		list_page = maxi(0,list_page+step.x) if (list_page+step.x)*24<build.library_count else list_page
+		cursor = build.library_first
+		return true
+	cursor = build.library_first+clampi(next,0,count-1)
+	return true
 
 func ability_rows(s,hero: String):
+	focus_key = ""
+	build.draw(s,hero)
+	if drag_id!="" and dragging:
+		var texture = build.icon(drag_id)
+		var at := mouse_at
+		if texture:draw_texture_rect(texture,Rect2(at-Vector2(19,19),Vector2(38,38)),false,Color(1,1,1,.92))
+
+func old_ability_rows(s,hero: String):
 	var loadout: Dictionary = s.loadout(hero)
 	var kit: Dictionary = Data.Order.KITS[hero]
 	fit(Data.NAMES[hero],Vector2(258,99),350,1.0,GOLD)
@@ -446,6 +604,12 @@ func ability_rows(s,hero: String):
 				detail += "   Lv %d  %d power  %.2fs" % [level,m.damage+level,m.cool*(1-.06*level)*(.92 if "eddy" in loadout.passive else 1.0)]
 			fit(detail,Vector2(320,305),535,.77,GOLD)
 
+func progress_bar(r: Rect2,amount: float,tint: Color):
+	board(r,Color("382a27"))
+	if amount<=0:return
+	var fill := Rect2(r.position+Vector2(1,1),Vector2(maxf(3.0,(r.size.x-2)*amount),r.size.y-2))
+	draw_colored_polygon(panel_outline(fill),tint)
+
 func milestones(s):
 	var titles := {"patched":"Helped Tack","rain":"Solved the rain caps","puddle.key":"Found the island key",
 		"rain.diary":"Found the rain diary","lookout":"The lost lookout","nook":"The dry nook","well":"The well",
@@ -481,7 +645,7 @@ func accomplishment_rows(s):
 		if cursor==i:paper(r,Color("705643"),GOLD)
 		buttons.append([r,["detail",id]])
 		if id.is_empty():
-			fit("Undiscovered",Vector2(r.position.x+95,r.get_center().y),135,.75,FADED)
+			body("Undiscovered",Vector2(r.position.x+92,r.get_center().y),130,10,FADED,HORIZONTAL_ALIGNMENT_LEFT)
 			continue
 		var entry: Array = Accomplishments.ITEMS[id]
 		var count: int = s.accomplishments.get(id,0)
@@ -489,25 +653,23 @@ func accomplishment_rows(s):
 		var mysterious: bool = entry[5]=="mysterious" and not complete
 		var tint: Color = Accomplishments.COLORS[entry[4]]
 		if not mysterious:draw_texture_rect(stamps[id],Rect2(r.position.x+1,r.position.y+1,20,20),false,Color.WHITE if complete else Color(.82,.80,.75))
-		fit("A mystery" if mysterious else entry[0],Vector2(r.position.x+90,r.get_center().y),130,.72,CREAM if complete else FADED)
+		body("A mystery" if mysterious else entry[0],Vector2(r.position.x+92,r.get_center().y),130,10,CREAM if complete else FADED,HORIZONTAL_ALIGNMENT_LEFT)
 		if not mysterious:
-			fit(Accomplishments.RARITY[entry[4]],Vector2(r.position.x+192,r.get_center().y),52,.58,tint)
+			body(Accomplishments.RARITY[entry[4]],Vector2(r.position.x+190,r.get_center().y),58,8,tint)
 			var start := r.position+Vector2(222,11)
-			draw_line(start,start+Vector2(40,0),Color("382a27"),5,true)
-			if count>0:draw_line(start,start+Vector2(40.0*count/entry[3],0),tint,4,true)
+			progress_bar(Rect2(start+Vector2(0,-3),Vector2(42,6)),clampf(float(count)/entry[3],0,1),tint)
 	if cursor<items.size():
 		var id: String = items[cursor]
 		if not id.is_empty():
 			var entry: Array = Accomplishments.ITEMS[id]
 			var count: int = s.accomplishments.get(id,0)
 			if entry[5]=="mysterious" and count<entry[3]:
-				fit(entry[8],Vector2(320,294),530,.82,GOLD)
+				body(entry[8],Vector2(320,294),540,11,GOLD)
 			else:
 				var extra := ""
 				if entry.size()>7:
 					extra = {"star":" + Star","cosmetic.sprout_seal":" + Sprout seal","lore.pea_label":" + Lore clue"}.get(entry[7],"")
-				fit("%s   %d / %d   %d Scraps%s" % [entry[1],count,entry[3],entry[6],extra],
-					Vector2(320,294),530,.80,GOLD)
+				body("%s   %d / %d   %d Scraps%s" % [entry[1],count,entry[3],entry[6],extra],Vector2(320,294),540,11,GOLD)
 
 func shop_rows(s):
 	if scrap_icon:draw_texture_rect(scrap_icon,Rect2(224,60,24,24),false)

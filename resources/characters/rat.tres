@@ -1,13 +1,16 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://scripts/characters/profile.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/illustrated/order_rat.svg" id="2"]
+[ext_resource type="Texture2D" path="res://assets/illustrated/order_rat_move.svg" id="9"]
 [ext_resource type="Resource" path="res://resources/combat/rat.tres" id="3"]
 [resource]
 script = ExtResource("1")
 title = "The Rat"
 description = "A scrappy scavenger with a poisonous bite."
 sheet = ExtResource("2")
+move = ExtResource("9")
 illustrated = true
+rows = 9
 walk = 106.0
 sprint = 212.0
 radius = 9.0

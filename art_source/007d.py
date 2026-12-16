@@ -24,7 +24,7 @@ def mood(state, f, blink):
 
 
 def pick(state, f, table, default=0):
-    return table[state][f] if state in table else default
+    return base.tw(table[state], f) if state in table else default
 
 
 def ribbon(a, b, c, d, width, fill):
@@ -78,7 +78,7 @@ def top_hat(x, y, angle):
 def dj(state, f, blink=False):
     eyes = mood(state, f, blink)
     wave = sin(f * pi / 2)
-    beat = [0, 1, 0, .5][f]
+    beat = base.tw([0, 1, 0, .5], f)
     hover = 9 + pick(state, f, {0: [0, 3, 0, 2], 3: [0, 9, 12, 3], 6: [0, 9, 14, 4], 7: [2, 4, 2, 0], 8: [-4, -2, 1, 0]}, beat * 4)
     lean = pick(state, f, {1: [5, 8, 5, 8], 2: [19, 23, 19, 23], 3: [-16, 30, 40, 8], 4: [-11, 9, 13, 2], 7: [-24, -16, -9, -3], 6: [0, -9, 8, 0]}, 0)
     trail = pick(state, f, {1: [7, 10, 7, 10], 2: [18, 23, 18, 22], 3: [-8, 24, 28, 9], 7: [-12, -8, -4, 0]}, 0)
@@ -150,7 +150,7 @@ def skull(x, y, s, fill=WHITE):
 
 
 def soulfire(x, y, s, f):
-    k = [0, 3, -1, -3][f % 4]
+    k = base.tw([0, 3, -1, -3], f)
     return group([
         path(f"M-9 4 Q-13 -6 -6 -9 Q-8 -16 {-1+k} -22 Q{0+k} -13 5 -12 Q{9+k} -18 {9+k} -23 Q16 -12 11 -3 Q14 5 4 9 Q-4 10 -9 4Z", SOUL, 2),
         path(f"M-5 3 Q-8 -5 -1 -9 Q{k} -14 {1+k} -16 Q4 -9 8 -7 Q10 3 2 6 Q-3 7 -5 3Z", SOUL_PALE, 0),
@@ -163,7 +163,7 @@ def soul_lantern(x, y, angle, f, lit=1.0):
         line("M0 -9 q-4 0 -4 4 M0 -9 q4 0 4 4", INK, 2),
         path("M-9 -5 Q0 -11 9 -5 L7 -2 L-7 -2Z", "#6b4a42", 1.8),
         path("M-7 -2 L-8 15 Q0 18 8 15 L7 -2Z", "#8e5c7e", 2),
-        blob(0, 7, 5.6 * lit, 7.4 * lit, SOUL_PALE, 0, 5, .1), skull(0, 6 + [0, .8, 0, -.8][f % 4], .66, "#fbeefc"),
+        blob(0, 7, 5.6 * lit, 7.4 * lit, SOUL_PALE, 0, 5, .1), skull(0, 6 + base.tw([0, .8, 0, -.8], f), .66, "#fbeefc"),
         line("M-3 -2 L-3.6 16 M3 -2 L3.6 16", "#5d3c44", 1.3),
         path("M-9 15 Q0 19 9 15 L8 19 Q0 22 -8 19Z", "#6b4a42", 1.8),
     ], f"translate({x:.1f} {y:.1f}) rotate({angle:.1f})")
@@ -178,7 +178,7 @@ def necromancer(state, f, blink=False):
     eyes = mood(state, f, blink)
     wave = sin(f * pi / 2)
     step = wave if state in (1, 2) else 0
-    bob = abs(step) * (2.5 if state == 1 else 4) if state else [0, .8, 1.2, .4][f]
+    bob = abs(step) * (2.5 if state == 1 else 4) if state else base.tw([0, .8, 1.2, .4], f)
     lean = pick(state, f, {1: [2, 3, 2, 3], 2: [14, 17, 14, 17], 3: [-10, 18, 24, 5], 4: [-9, 8, 12, 2], 5: [-4, -6, 7, 1],
                            6: [0, -8, -6, 0], 7: [-20, -14, -8, -3], 8: [4, 7, 2, 0]}, 0)
     flare = pick(state, f, {1: [2, 5, 2, 5], 2: [12, 17, 11, 16], 3: [-4, 16, 20, 7], 5: [0, 4, 9, 2], 6: [2, 12, 16, 6], 7: [-9, -6, -3, 0]}, wave * 1.5)
@@ -424,6 +424,7 @@ if __name__ == "__main__":
     for hero, draw, rows in HEROES:
         frames = [draw(state, f, state == 0 and f == 3) for state in range(rows) for f in range(4)]
         sheet("order_" + hero, base.contain(frames, FIT.get(hero, {})), 112, 112)
+        base.move_sheet("order_" + hero, draw, fit=FIT.get(hero, {}))
         svg(f"order_{hero}_portrait", 108, 108, group(draw(0, 0), "translate(-2 3)"))
     effects()
     print("007D art written")

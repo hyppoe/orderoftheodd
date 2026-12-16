@@ -5,6 +5,7 @@ const CREAM = Color("f7e5bf")
 const RARITY = [Color("d8c69e"),Color("afc695"),Color("bfc0de"),Color("ebaa80")]
 const PHASES = ["The Arrangement","Something Is Growing Wrong","Everything Must Go"]
 const Motion = preload("res://scripts/transitions/motion.gd")
+const Organic = preload("res://scripts/art/organic.gd")
 var room
 var displayed := ""
 var phase := 0.0
@@ -30,13 +31,14 @@ func _process(dt):
 	for i in 3:lifts[i] = move_toward(lifts[i],float(i==room.selected_choice),dt*8)
 	queue_redraw()
 
+# Rarity is told by how many drawn beads sit together, as well as by colour.
+const BEADS := [[Vector2.ZERO],[Vector2(-5,1),Vector2(5,-1)],[Vector2(-7,3),Vector2(0,-4),Vector2(7,2)],[Vector2(-8,0),Vector2(-1,-5),Vector2(2,5),Vector2(8,-1)]]
+
 func rarity(at: Vector2,kind: int):
-	var pts := PackedVector2Array()
-	var sides: int = [9,3,4,8][kind]
-	for j in sides:
-		var r := 3.6 if kind==3 and j%2 else 6.2
-		pts.append(at+Vector2.from_angle(j*TAU/sides-PI*.5)*r)
-	draw_colored_polygon(pts,RARITY[kind])
+	for j in BEADS[kind].size():
+		var spot: Vector2 = at+BEADS[kind][j]
+		Organic.dot(self,spot+Vector2(.8,1.2),3.9,Color("2f2022"),j)
+		Organic.dot(self,spot,3.0,RARITY[kind],j)
 
 func fit(line: String,p: Vector2,w: float,s := 1.0,tint := Color.WHITE):
 	write(line,p,minf(s,w/maxf(1,measure(line))),tint)
@@ -95,22 +97,41 @@ func draft():
 		write(Catalog.RARITIES[item[2]],Vector2(c+8,246+lift),.88,RARITY[item[2]])
 	write("Arrows  Select     Enter or click  Take",Vector2(320,315),.95,CREAM)
 
+# A satchel: every curio has its own hollow, and the one pointed at is described.
+static func pocket(i: int) -> Rect2:
+	return Rect2(58+(i%5)*67,82+floori(i/5.0)*70,58,60)
+
 func inventory():
-	board(Rect2(43,33,554,289),Color("493a32"),true)
-	write("Curios",Vector2(320,59),1.5,GOLD,999,0,true)
+	board(Rect2(40,30,560,296),Color("493a32"),true)
+	write("Curios",Vector2(320,55),1.5,GOLD,999,0,true)
 	var contents: Dictionary = room.visit.effects.stacks
-	if contents.is_empty():write("Your pockets are empty.",Vector2(320,165),1.1)
-	var i := 0
-	for id in contents:
+	var held: Array = contents.keys()
+	var mouse := get_local_mouse_position()
+	var shown := 0
+	for i in 15:
+		var r := pocket(i)
+		if i>=held.size():
+			Organic.pool(self,r.get_center()+Vector2(0,6),22,13,Color(.18,.12,.11,.55),i)
+			continue
+		var over := r.has_point(mouse)
+		if over:shown = i
+		board(r,Color("685348") if over else Color("50423a"),over)
+		draw_texture_rect(icons[held[i]],Rect2(r.position+Vector2(8,7),Vector2(42,42)),false)
+		write("x"+str(contents[held[i]]),r.position+Vector2(43,50),.66,CREAM)
+		rarity(r.position+Vector2(13,50),Catalog.ITEMS[held[i]][2])
+	board(Rect2(400,82,182,200),Color("5a473b"))
+	if held.is_empty():
+		fit("Your pockets are empty.",Vector2(491,182),160,.9)
+	else:
+		var id: String = held[shown]
 		var item = Catalog.ITEMS[id]
-		var x := 64.0+(i%3)*174
-		var y := 93.0+floori(i/3.0)*43
-		draw_texture_rect(icons[id],Rect2(x,y-11,35,35),false)
-		fit(item[0],Vector2(x+99,y),126,.79)
-		fit(item[1],Vector2(x+99,y+13),126,.69,CREAM)
-		write("x"+str(contents[id]),Vector2(x+17,y+22),.68,RARITY[item[2]])
-		i += 1
-	write("I or Esc  Close",Vector2(320,341),.79,CREAM)
+		draw_texture_rect(icons[id],Rect2(455,94,72,72),false)
+		fit(item[0],Vector2(491,184),166,1.0,GOLD)
+		body(item[1],Vector2(491,212),158,10,CREAM)
+		rarity(Vector2(491,238),item[2])
+		write(Catalog.RARITIES[item[2]],Vector2(491,253),.74,RARITY[item[2]])
+		write("%d of %d held" % [contents[id],item[3]],Vector2(491,270),.72,CREAM)
+	write("I or Esc  Close",Vector2(320,306),.79,CREAM)
 
 func box():
 	write("The Unhelpful Box",Vector2(320,56),1.75,GOLD,999,0,true)
@@ -145,11 +166,7 @@ func boss_bar():
 	board(upper,Color("44332f"),true)
 	var fraction: float = float(boss.f.health.hp)/boss.f.health.maximum
 	if fraction>0:
-		var a := Vector2(211,27)
-		var width := 218*fraction
-		var b := a+Vector2(width,8)
-		var bevel := minf(2,width*.25)
-		draw_colored_polygon(PackedVector2Array([a,a+Vector2(bevel,7),b,b+Vector2(-bevel*.5,-8)]),Color("bd7961"))
+		Organic.brush(self,PackedVector2Array([Vector2(213,32),Vector2(213+107*fraction,30),Vector2(213+214*fraction,32)]),Color("bd7961"),6.5)
 	for i in 3:
 		rarity(Vector2(294+26*i,43),2 if boss.phase==i else 0)
 	write("The Gardener",Vector2(320,11),.85,GOLD)

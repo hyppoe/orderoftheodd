@@ -1,5 +1,5 @@
 extends Control
-const ATLAS = preload("res://assets/illustrated/pen.png")
+const ATLAS = preload("res://assets/illustrated/pen.svg")
 const WIDTH = preload("res://scripts/menus/metrics.gd").WIDTHS
 
 func glyph(c: String) -> int:
@@ -11,6 +11,14 @@ func measure(s: String) -> int:
 	for c in s:
 		w += WIDTH[glyph(c)]
 	return w
+
+# Body text: a light, readable face for descriptions, captions and figures. The hand-lettered face stays for headings.
+func body(s: String, center: Vector2, width: float, size := 9, tint := Color.WHITE, align := HORIZONTAL_ALIGNMENT_CENTER):
+	var font := ThemeDB.fallback_font
+	var left := center.x-width*.5
+	var y := center.y+size*.36
+	draw_string(font,Vector2(left+.8,y+.8),s,align,width,size,Color(.12,.08,.08,.75*tint.a))
+	draw_string(font,Vector2(left,y),s,align,width,size,tint)
 
 func write(s: String, center: Vector2, size_factor := 1.0, tint := Color.WHITE, reveal := 9999, wave := 0.0, logo := false):
 	var x := -measure(s)*0.5
@@ -27,16 +35,39 @@ func write(s: String, center: Vector2, size_factor := 1.0, tint := Color.WHITE, 
 		x += WIDTH[id]
 	draw_set_transform(Vector2.ZERO)
 
+# A panel cut and inked by hand: no two corners share a radius and every side bows a little.
 func board(r: Rect2,color: Color,selected := false):
+	var pts := panel_outline(r)
+	draw_colored_polygon(pts,color)
+	var lit := pts.duplicate()
+	lit.append(lit[0])
+	draw_polyline(lit,Color("352827"),3.6,true)
+	# A heavier pass along the shaded foot and right side.
+	var third := pts.size()/4
+	draw_polyline(pts.slice(third,third*3+2),Color("352827"),5.0,true)
+	draw_polyline(lit,Color("f3cd91") if selected else Color("ad8e6d"),1.7 if selected else .9,true)
+
+func panel_outline(r: Rect2) -> PackedVector2Array:
 	var a := r.position
 	var b := r.end
-	var cut := minf(8.0,minf(r.size.x,r.size.y)*.30)
-	var grain := minf(1.0,cut*.25)
-	var pts := PackedVector2Array([a+Vector2(cut,0),a+Vector2(r.size.x*.48,grain),Vector2(b.x-cut,a.y-grain),
-		Vector2(b.x,a.y+cut),Vector2(b.x-grain,b.y-cut),b+Vector2(-cut,0),
-		Vector2(a.x+r.size.x*.38,b.y-grain),Vector2(a.x+cut,b.y+grain),Vector2(a.x-grain,b.y-cut),a+Vector2(0,cut)])
-	draw_colored_polygon(pts,color)
-	pts.append(pts[0])
-	draw_polyline(pts,Color("352827"),6,true)
-	draw_polyline(pts,Color("f3cd91") if selected else Color("ad8e6d"),2 if selected else 1.2,true)
-
+	var cut := minf(11.0,minf(r.size.x,r.size.y)*.34)
+	var bow := minf(2.2,cut*.3)
+	var corners := [a,Vector2(b.x,a.y),b,Vector2(a.x,b.y)]
+	var radii := [cut*1.1,cut*.7,cut*1.25,cut*.85]
+	var bows := [Vector2(0,-bow),Vector2(bow*.6,0),Vector2(0,bow*.8),Vector2(-bow*.45,0)]
+	var pts := PackedVector2Array()
+	for i in 4:
+		var here: Vector2 = corners[i]
+		var before: Vector2 = (corners[(i+3)%4]-here).normalized()
+		var after: Vector2 = (corners[(i+1)%4]-here).normalized()
+		var from: Vector2 = here+before*radii[i]
+		var to: Vector2 = here+after*radii[i]
+		for k in 6:
+			var u := k/5.0
+			pts.append(from.lerp(here,u).lerp(here.lerp(to,u),u))
+		var next: Vector2 = corners[(i+1)%4]-after*radii[(i+1)%4]
+		var middle: Vector2 = to.lerp(next,.46+.09*(i%2))+bows[i]
+		for k in range(1,7):
+			var u := k/7.0
+			pts.append(to.lerp(middle,u).lerp(middle.lerp(next,u),u))
+	return pts
