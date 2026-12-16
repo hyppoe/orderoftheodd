@@ -2,11 +2,11 @@ extends RefCounted
 # Region definitions and how they join. IDs are stored in saves: never rename one.
 # See docs/WORLD_BLUEPRINT.md. A region is playable once it has a content scene.
 
-# Where a new journey begins. 009B moves this to "nowhere" once the city exists.
-const START := "forgotten_beginning"
+# Where a new journey begins.
+const START := "nowhere"
 
 const REGIONS := {
-	"nowhere":{"name":"Nowhere","stars":0,"scene":""},
+	"nowhere":{"name":"Nowhere","stars":0,"scene":"res://scenes/regions/nowhere.tscn","host":"res://scripts/world/nowhere_host.gd"},
 	"discarded_woods":{"name":"Discarded Woods","stars":0,"scene":""},
 	"dustlands":{"name":"The Dustlands","stars":8,"scene":""},
 	"rustworks":{"name":"The Rustworks","stars":15,"scene":""},
@@ -40,6 +40,11 @@ static var fixtures := {}
 static func scene_path(id: String) -> String:
 	if fixtures.has(id):return fixtures[id]
 	return REGIONS.get(id,{}).get("scene","")
+
+# The script that runs a region; test fixtures always use the plain host.
+static func host(id: String) -> String:
+	if fixtures.has(id):return "res://scripts/world/region_host.gd"
+	return REGIONS.get(id,{}).get("host","res://scripts/world/region_host.gd")
 
 static func built(id: String) -> bool:
 	return not scene_path(id).is_empty()

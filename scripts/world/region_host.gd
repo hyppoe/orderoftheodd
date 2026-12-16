@@ -15,6 +15,7 @@ func setup(screen,roster,selected,settings):
 	if parts.size()>2:arrival = parts[2]
 	$Ground.queue_free()
 	content = load(Regions.scene_path(region_id)).instantiate()
+	prepare(content)
 	add_child(content)
 	move_child(content,0)
 	if content.has_node("Depth"):
@@ -42,6 +43,9 @@ func setup(screen,roster,selected,settings):
 	camera.reset_smoothing()
 	camera.force_update_scroll()
 	$Overlay/Leaves.visible = prefs.waves
+
+# A region's own host may set up its content before it enters the tree.
+func prepare(_content):pass
 
 func _process(dt):
 	super(dt)

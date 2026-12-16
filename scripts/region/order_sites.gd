@@ -20,6 +20,8 @@ const SITES = {
 	"hyppoe":{"at":Vector2(704,356),"key":"order.anomaly"}
 }
 var room
+# Where the expeditions stand. A region may set its own places; the keys never change.
+var sites: Dictionary = SITES
 var effect := 0.0
 var used := ""
 var launch := Vector2.ZERO
@@ -33,8 +35,8 @@ func hero() -> String:
 
 func nearby() -> bool:
 	var id := hero()
-	if not SITES.has(id) or room.bubble.active or room.stopped:return false
-	var site: Dictionary = SITES[id]
+	if not sites.has(id) or room.bubble.active or room.stopped:return false
+	var site: Dictionary = sites[id]
 	var player = room.player
 	if player.position.distance_to(site.at)>39:return false
 	return id!="mole" or room.memory.seen.has(site.key) or player.fighter.is_burrowed()
@@ -42,7 +44,7 @@ func nearby() -> bool:
 func inspect() -> bool:
 	if not nearby():return false
 	var id := hero()
-	var site: Dictionary = SITES[id]
+	var site: Dictionary = sites[id]
 	var player = room.player
 	if room.wild or player.fighter.health.hp<=0:return false
 	used = id
@@ -94,8 +96,8 @@ func draw_keepsake(key: String, at: Vector2, found: bool):
 func _draw():
 	if not room:return
 	var id := hero()
-	for key in SITES:
-		var site: Dictionary = SITES[key]
+	for key in sites:
+		var site: Dictionary = sites[key]
 		var at: Vector2 = site.at
 		if room.player.position.distance_to(at)>380:continue
 		var found: bool = room.memory.seen.has(site.key)
@@ -104,7 +106,7 @@ func _draw():
 		if key=="moth" and not found and (id!="moth" or room.player.position.distance_to(at)>90):continue
 		draw_keepsake(key,at,found)
 	if effect>0 and used=="magician":
-		var at: Vector2 = SITES.magician.at
+		var at: Vector2 = sites.magician.at
 		var t := 1.0-effect/.58
 		var p := launch.lerp(at+Vector2(26,0),sin(t*PI))-Vector2(0,13*absf(sin(t*TAU))+26)
 		draw_texture_rect_region(preload("res://assets/illustrated/order_bunny.svg"),Rect2(p,Vector2(35,29)),Rect2(0,0,192,168))

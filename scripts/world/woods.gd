@@ -172,7 +172,8 @@ func _input(e):
 		player.hold_actions()
 		$Depth.process_mode = Node.PROCESS_MODE_DISABLED
 	elif e.is_action_pressed("inspect") and player.position.distance_to(gate)<72:
-		navigate.emit("return" if training else "grove",index)
+		if not training:prefs.erase("grove_return")
+		navigate.emit(prefs.get("grove_return","return") if training else "grove",index)
 	elif training and e.is_action_pressed("reset_grove"):
 		navigate.emit("grove",index)
 	elif nearest and e.is_action_pressed("inspect"):

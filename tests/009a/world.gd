@@ -99,7 +99,7 @@ func walking():
 	await tap(KEY_ESCAPE,30)
 	check(Codec.scene_known("region/nowhere/start"),"built region survives a save")
 	Regions.fixtures = {}
-	check(not Codec.scene_known("region/nowhere/start"),"an unbuilt region falls back to the start")
+	check(not Codec.scene_known("region/discarded_woods/gate"),"an unbuilt region falls back to the start")
 
 func legacy():
 	for id in Regions.LEGACY_SCENES:check(Codec.scene_known(id),"legacy scene kept "+id)

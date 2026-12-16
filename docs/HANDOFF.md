@@ -1,4 +1,17 @@
-# Handoff — 009A (implemented, awaiting manual approval)
+# Handoff — 009B (implemented, awaiting manual approval)
+
+Branch `milestone/009b`. Nothing pushed or merged. Do not start 009C until approved.
+
+- Status, decisions, limitations and playtest steps: `docs/PROMPT_009B_REPORT.md`.
+- City layout and art: `art_source/nowhere*.py`; after changes run `python art_source/nowhere.py`, then Godot `--import`, `python art_source/import_settings.py`, `--import`.
+- In play: `scripts/world/nowhere_host.gd` (doors, keepers, expeditions, map data) and `nowhere_content.gd` (scenery, collision, rooms).
+- Check: `bash tests/009a/batch.sh` (includes `tests/009b/test.gd`).
+- Restore point: tag `restore/pre-009b`.
+- Open: traversal is shorter than the target, and some prototype-only discoveries have no new home (see the report).
+
+---
+
+## Earlier: 009A
 
 Branch `milestone/009a`, committed. Nothing pushed or merged. Do not start 009B until approved.
 

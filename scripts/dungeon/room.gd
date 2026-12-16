@@ -431,7 +431,7 @@ func modal_input(e):
 	if modal=="summary":
 		if e.is_action_pressed("confirm") or e.is_action_pressed("inspect"):
 			departing = true
-			navigate.emit("door/inn",index)
+			navigate.emit(get_parent().home_screen(),index)
 		return
 	var amount := choices.size()-1 if modal=="draft" else 2
 	if e.is_action_pressed("left"):selected_choice = posmod(selected_choice-1,amount)

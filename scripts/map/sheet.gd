@@ -4,6 +4,7 @@ const Roads = preload("res://resources/region/roads.gd")
 const CHART = preload("res://assets/roots/chart.svg")
 const GRAIN = preload("res://assets/roots/grain.svg")
 const INK = Color("4a3026")
+const CITY = preload("res://assets/nowhere/map.svg")
 var atlas
 var center: Vector2
 var big: bool
@@ -25,6 +26,7 @@ func _draw():
 	draw_rect(Rect2(Vector2.ZERO,size),Color("c2a56b") if w.dungeon or w.indoors else Color("614639"))
 	plotted.clear()
 	if w.dungeon:graph(w.visit)
+	elif w.has_method("district"):city(w)
 	elif w.indoors:
 		scale_px = .57*atlas.zoom if big else .23
 		draw_rect(Rect2(point(Vector2(-260,1559)),Vector2(520,186)*scale_px),INK,false,4)
@@ -43,6 +45,24 @@ func _draw():
 	draw_colored_polygon(arrow,Color("e36834"))
 	draw_polyline(arrow,INK,2)
 	pin(atlas.marker,p,24 if big else 18)
+
+# The whole city drawn as one chart; the guest's mark moves across it.
+func city(w):
+	scale_px = .074*atlas.zoom if big else .066
+	var bounds: Rect2 = w.city_bounds
+	at = w.landmark(w.inside) if w.indoors else w.player.position
+	# The full map rests on the city's middle; the small one follows the guest.
+	var focus: Vector2 = bounds.get_center() if big else at
+	center = size*.5-atlas.pan if big else size*.5
+	draw_rect(Rect2(Vector2.ZERO,size),Color("4a3560"))
+	draw_texture_rect(CITY,Rect2(center+(bounds.position-focus)*scale_px,bounds.size*scale_px),false)
+	player_point = center+(at-focus)*scale_px
+	for id in atlas.pins:
+		var item = atlas.pins[id]
+		var p: Vector2 = center+(item[0]-focus)*scale_px
+		plotted.append(id)
+		pin(item[1],p,19 if big else 11)
+		if big and atlas.zoom>=1.2:write(item[2],p+Vector2(0,-15),.66)
 
 func forest():
 	scale_px = .152*atlas.zoom if big else .134

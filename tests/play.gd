@@ -83,6 +83,10 @@ func run():
 			await tap(KEY_RIGHT)
 		await shot("pick"+str(i))
 		await tap(KEY_SPACE,60)
+		# Movement is measured on the preserved prototype ground.
+		while game.get_node("Wipe").busy:await frames(1)
+		game.go("woods",i)
+		await frames(60)
 		var world = game.current
 		var p = world.player
 		check(world.index==i,"choice")

@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets"
-DPI = ("combat", "region", "roots")
+DPI = ("combat", "region", "roots", "nowhere")
 DPI_ILLUSTRATED = ("room_",)
 
 DPI_TEXT = '''[remap]

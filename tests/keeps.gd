@@ -140,6 +140,10 @@ func dungeon_roundtrip(slot: int):
 	model.select(Progress.Data.HEROES[hero],2)
 	game.prefs.memory.flags.cut = true
 	game.prefs.memory.conversations["brass."+Progress.Data.HEROES[hero]] = 2
+	# This flow exercises the preserved prototype roots; new journeys wake in Nowhere.
+	while game.get_node("Wipe").busy:await frames(1)
+	game.go("woods",hero)
+	await frames(60)
 	await place(322,-2001)
 	await tap(KEY_E)
 	var surface = game.current
@@ -216,6 +220,7 @@ func tier_gameplay():
 	await tap(KEY_ENTER,49)
 	var model = game.progression
 	for id in Tier.ORDER:
+		while game.get_node("Wipe").busy:await frames(1)
 		if game.pending!="woods":
 			game.go("woods",0)
 			await frames(49)

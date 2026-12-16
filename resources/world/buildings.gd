@@ -1,18 +1,18 @@
 extends RefCounted
-# Nowhere's fifteen major buildings: identity and restoration state only. Geometry is 009B
-# and services are 009C. See docs/NOWHERE_BLUEPRINT.md.
-# Columns: district ("" is settled with the concept art in 009B), state on a new save.
+# Nowhere's fifteen major buildings: identity and restoration state only. Geometry is in
+# art_source/nowhere_city.py; new services are 009C. See docs/NOWHERE_BLUEPRINT.md.
+# Columns: district, state on a new save.
 const LIST := {
 	"home":["south","open"],
 	"odd_shop":["east","open"],
 	"workshop":["west","open"],
 	"training_grounds":["west","open"],
 	"town_hall":["central","open"],
-	"lost_doorway":["","open"],
+	"lost_doorway":["south","open"],
 	"archive":["north","closed"],
 	"inn":["east","closed"],
-	"wardrobe":["","closed"],
-	"laboratory":["west","closed"],
+	"wardrobe":["east","closed"],
+	"laboratory":["north","closed"],
 	"curiosity_shop":["east","closed"],
 	"observatory":["outskirts","restricted"],
 	"forgotten_well":["outskirts","restricted"],

@@ -207,7 +207,7 @@ func _input(e):
 	if screen=="pick":
 		index = guests[posmod(guests.find(index)+step+vertical,guests.size())]
 		if click and hovered==-2: navigate.emit("slots",index)
-		elif e.is_action_pressed("confirm") or click: navigate.emit("woods",index)
+		elif e.is_action_pressed("confirm") or click: navigate.emit("region/nowhere/start",index)
 		return
 	focus = posmod(focus+vertical,options().size())
 	if screen=="settings":

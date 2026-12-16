@@ -3,6 +3,8 @@ const Organic = preload("res://scripts/art/organic.gd")
 const Motion = preload("res://scripts/transitions/motion.gd")
 const Places = preload("res://scripts/region/places.gd")
 const GOLD = Color("ffcc77")
+# City landmarks that have a pin of their own shape; the rest are marked as places.
+const CITY_PINS = {"home":"house","inn":"inn","odd_shop":"shop","workshop":"workshop","archive":"library","training_grounds":"cave"}
 const DARK = Color("382428")
 var game
 var world
@@ -71,13 +73,14 @@ func change_zoom(factor):
 
 func _process(dt):
 	world = game.current
-	if not world is Node2D or world.training or world.get("region_id"):
+	if not world is Node2D or world.training or (world.get("region_id") and not world.has_method("district")):
 		world = null
 		hide()
 		return
 	var prefs = game.prefs
 	marker = world.player.profile.title.trim_prefix("The ").to_lower()
-	if not world.dungeon and not world.indoors and not world.departing:
+	var city: bool = world.has_method("district")
+	if not city and not world.dungeon and not world.indoors and not world.departing:
 		if prefs.memory.survey(world.player.position) or fog==null:
 			if not fog:fog = ImageTexture.create_from_image(prefs.memory.fog)
 			else:fog.update(prefs.memory.fog)
@@ -101,14 +104,17 @@ func _process(dt):
 	if world.dungeon:
 		for f in world.fighters:
 			if rect.grow(37).has_point(f.global_position-Vector2(0,24)):overlap = true
-	mini_phase = Motion.sample(mini_phase,prefs.mini and not overlap,dt,reduced)
+	# City rooms fill the screen; the small map would only cover their furniture.
+	mini_phase = Motion.sample(mini_phase,prefs.mini and not overlap and not (world.has_method("district") and world.indoors),dt,reduced)
 	visible = big or mini_phase>0
 	if not visible:return
 	position.y = roundf(21*(1-Motion.eased(phase))) if big else 0.0
 	modulate.a = prefs.paper*.1*Motion.eased(phase if big else mini_phase)
 	sheet.position = rect.position
 	sheet.size = rect.size.round()
-	if world.dungeon:
+	if city:
+		survey_city()
+	elif world.dungeon:
 		here = world.template.title
 		legend = {"entrance":"Way out","fight":"Battle","clear":"Cleared","puzzle":"Bells","reward":"Reward","rest":"Rest","seal":"Approach"}
 		if world.running():
@@ -123,6 +129,17 @@ func _process(dt):
 	else:legend = {"house":"Building","land":"Landmark","cave":"Entrance","cut":"Shortcut"}
 	queue_redraw()
 	sheet.queue_redraw()
+
+# Only places the guest has walked up to are named; nothing hidden is ever pinned.
+func survey_city():
+	var host = world
+	pins = {}
+	for id in host.NAMES:
+		if not game.prefs.memory.pins.has("nowhere."+id):continue
+		var spot: Vector2 = host.landmark(id)
+		pins[id] = [spot,CITY_PINS.get(id,"land"),host.NAMES[id]]
+	legend = {"house":"Home","land":"Landmark","shop":"Shop"}
+	here = host.NAMES.get(host.inside,"Nowhere") if host.indoors else host.district()
 
 func survey_sites():
 	var at = world.player.position
@@ -165,7 +182,7 @@ func _draw():
 	if not rect.has_area():return
 	if phase>0:
 		draw_rect(Rect2(-5,-40,655,420),Color("21161efb"))
-		write("Rotten Roots" if world.dungeon else ("Nowhere" if world.indoors and world.inside!="kettle" else "Discarded Woods"),Vector2(235,24),1.56,GOLD)
+		write("Rotten Roots" if world.dungeon else ("Nowhere" if world.get("region_id") or (world.indoors and world.inside!="kettle") else "Discarded Woods"),Vector2(235,24),1.56,GOLD)
 		write(here,Vector2(550,31),minf(.99,154.0/measure(here)),GOLD)
 		var y = 72
 		var entries = {marker:"You"}
@@ -174,7 +191,7 @@ func _draw():
 			draw_texture(icons[id],Vector2(479,y-12))
 			write(entries[id],Vector2(565,y),.9)
 			y += 24 if world.dungeon and world.running() else 29
-		if not world.dungeon and not world.indoors:
+		if not world.dungeon and not world.indoors and not world.get("region_id"):
 			for i in 3:
 				Organic.dot(self,Vector2(491,y),8,[Color("eaca83"),Color("a08559"),Color("614639")][i])
 				write(["Nearby","Visited","Unknown"][i],Vector2(565,y),.88)

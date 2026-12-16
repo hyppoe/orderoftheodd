@@ -6,4 +6,5 @@ for t in kits007b kits007c kits007d tree007d build007e fit play; do run $t --pat
 run p008 --headless --path . -s tests/008/test.gd
 run art --path . -s tests/art.gd -- check
 for t in world pause sheets; do flags=""; [ $t != pause ] && flags=--headless; run 009a-$t $flags --path . -s tests/009a/$t.gd; done
+run 009b --headless --path . -s tests/009b/test.gd
 echo BATCH DONE

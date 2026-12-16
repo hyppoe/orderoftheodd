@@ -40,15 +40,13 @@ The prototype overworld (the Discarded Woods, its village, pond, grove and inter
 - `resources/world/regions.gd`: region definitions, passages, Star requirements, optional story or ability gates (none authored), and `breach.<a>.<b>` facts for later sequence breaking. A region once reached stays open (`region.<id>` fact).
 - Content contract `scripts/world/region_content.gd`: `bounds`, `Depth`, `Arrivals/<id>` markers, `Exits` with `region_exit.gd`.
 - Host `scripts/world/region_host.gd`: screen and save IDs are `region/<id>/<arrival>`.
-- Verified only with two fixture scenes in `tests/009a/`. **No permanent region is built**, so `Regions.START` still names the prototype.
+- Nowhere is the first permanent region (009B); `Regions.START` is `nowhere`. A region may name its own `host` script (`scripts/world/nowhere_host.gd`), which holds doors, keepers, puzzles and the map data.
 
 ## To add a region (009B onward)
 1. Author `scenes/regions/<id>.tscn` with the content contract; keep positions within ±5000 (save validation).
 2. Set its `scene` path in `regions.gd`.
-3. For the first one, move the new-journey start to it (`main.gd` still sends new journeys to `woods`) and decide where existing saves resume.
+3. Give it a host script only if it needs field interactions; fixtures and plain regions use `region_host.gd`.
 
 ## Future content and unresolved
 - Fast travel (Lost Doorways), mini-dungeons, side quests, overworld puzzles: not built.
-- The map for the permanent world: the current atlas only draws the prototype and dungeons.
-- Field interactions (signs, people, environmental circuits) are not yet hooked into the region host; add them with the first real region.
-- How and when the story moves a new player from the prototype to Nowhere.
+- A world-scale map: the atlas draws the city, the prototype and dungeons, not the joined regions.

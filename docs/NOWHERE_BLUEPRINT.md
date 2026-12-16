@@ -1,8 +1,8 @@
 # Nowhere blueprint
 
-The southern starting city and permanent home. Approved in 009A. Geometry is **009B**; functional city systems are **009C**. Creative authority: the approved Nowhere concept artwork, for 009B. The world map in `references/World map/` shows its place and mood.
+The southern starting city and permanent home. Approved in 009A, built in **009B**; functional city systems are **009C**. Creative authority: `references/World map/Nowhere Reference.png`; the world map beside it shows its place and mood.
 
-**Unresolved:** no separate city concept sheet is in the repository yet. Confirm which artwork 009B should follow.
+Built layout: `art_source/nowhere_city.py` (positions), `art_source/nowhere.py` (regenerates art and layout data).
 
 ## Targets
 - 15 major buildings, 20–30 residential or decorative buildings, six districts.
@@ -13,20 +13,20 @@ The southern starting city and permanent home. Approved in 009A. Geometry is **0
 | District | Holds |
 |---|---|
 | Central plaza | Town Hall, fountain, gathering spaces |
-| West | Workshop, Laboratory, Training Grounds |
-| East | Shops, Inn, residences |
-| South | Player's Home, gardens, starting area |
-| North | Archive, Clocktower, route toward Discarded Woods |
+| West | Odd Shop, Workshop, Training Grounds |
+| East | Inn, Wardrobe, Curiosity Shop, residences |
+| South | Player's Home, Town Hall, Lost Doorway, gardens, arrival |
+| North | Archive, Clocktower, Laboratory (north-east hill), route toward Discarded Woods |
 | Outskirts | Observatory, Forgotten Well, Locked House |
 
-The Lost Doorway and Wardrobe have no assigned district yet.
+Placement follows the concept where it differs from the 009A table: the Laboratory stands on the north-east hill and the Town Hall just south-east of the fountain.
 
 ## Buildings (IDs in `resources/world/buildings.gd`)
 - **Functional at first:** `home`, `odd_shop`, `workshop`, `training_grounds`, `town_hall`, `lost_doorway`
 - **Closed, abandoned or damaged:** `archive`, `inn`, `wardrobe`, `laboratory`, `curiosity_shop`
 - **Restricted or mysterious:** `observatory`, `forgotten_well`, `locked_house`, `clocktower`
 
-Implemented: IDs, starting state, and forward-only restoration (`restricted` → `closed` → `open`) stored as region memory flags `building.<id>.<state>`. No geometry, service or quest exists.
+Implemented: IDs, starting state, forward-only restoration (`restricted` → `closed` → `open`) stored as region memory flags `building.<id>.<state>`, all fifteen exteriors, and interiors for Home, Odd Shop, Workshop and Town Hall. No restoration quest exists.
 
 ## Future city systems (009C, not built)
 - Major buildings have fixed locations.

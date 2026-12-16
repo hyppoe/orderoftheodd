@@ -2,6 +2,7 @@ extends Node
 const Run = preload("res://scripts/dungeon/run.gd")
 const Slots = preload("res://scripts/save/slots.gd")
 const Codec = preload("res://scripts/save/codec.gd")
+const Regions = preload("res://resources/world/regions.gd")
 const Memory = preload("res://scripts/region/memory.gd")
 const ROSTER = [preload("res://resources/characters/nobody.tres"),preload("res://resources/characters/puddle.tres"),
 	preload("res://resources/characters/rat.tres"),preload("res://resources/characters/clown.tres"),
@@ -34,7 +35,7 @@ var save_status := ""
 var wheel
 const SWITCH_COOLDOWN := 6.0
 var switch_cooldown := 0.0
-var world_scene := "woods"
+var world_scene := "region/nowhere/start"
 var world_hero := "nobody"
 var world_position: Variant = null
 var should_restore_position := false
@@ -169,7 +170,7 @@ func load_screen():
 		elif pending=="grove":
 			current.set_script(preload("res://scripts/world/grove.gd"))
 		elif pending.begins_with("region/"):
-			current.set_script(preload("res://scripts/world/region_host.gd"))
+			current.set_script(load(Regions.host(pending.get_slice("/",1))))
 		elif pending=="proving":
 			current.set_script(preload("res://scripts/environment/proving.gd"))
 		else:
@@ -321,7 +322,7 @@ func open_slot(slot: int):
 	journal.notice_seconds = 0.0
 	active_slot = slot
 	slot_started = entry.status!="empty"
-	world_scene = "woods"
+	world_scene = "region/nowhere/start"
 	world_hero = "nobody"
 	world_position = null
 	should_restore_position = false
@@ -338,13 +339,23 @@ func open_slot(slot: int):
 	Codec.apply_memory(prefs.memory,data.memory)
 	playtime = data.playtime
 	world_hero = data.hero if data.hero in Codec.Progress.Data.HEROES and progression.unlocked_heroes.has(data.hero) else "nobody"
-	world_scene = data.scene if Codec.scene_known(data.scene) else "woods"
+	world_scene = resume_scene(data.scene)
 	world_position = data.get("position") if world_scene==data.scene else null
 	if world_hero!=data.hero:world_position = null
 	saved_run = data.get("run",{})
 	if entry.status=="recovered":progression.toast("Recovered the previous save")
 	if saved_run.is_empty():continue_world()
 	else:go("suspended",Codec.Progress.Data.HEROES.find(world_hero))
+
+# Saves made in the old overworld wake in Nowhere; everything earned stays earned.
+func resume_scene(saved: String) -> String:
+	if saved=="grove":return "region/nowhere/training"
+	if saved.begins_with("region/") and Codec.scene_known(saved):return saved
+	return "region/nowhere/start"
+
+# Where the Gardener's run sets the guest down afterwards.
+func home_screen() -> String:
+	return "region/nowhere/roots" if progression.facts.has("region.nowhere") else "door/inn"
 
 func continue_world():
 	should_restore_position = true
@@ -360,7 +371,7 @@ func suspend_run() -> bool:
 
 func settled_run():
 	saved_run = {}
-	world_scene = "door/inn"
+	world_scene = home_screen()
 	world_hero = Codec.Progress.Data.HEROES[index]
 	world_position = null
 	save_game()

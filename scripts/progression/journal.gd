@@ -87,7 +87,7 @@ func allowed() -> bool:
 func open(shop: bool):
 	if not allowed():return
 	var w = game.current
-	if shop and (not w.indoors or w.dungeon or w.inside!="workshop" or not w.focus or w.focus.key!="brass"):return
+	if shop and (not w.indoors or w.dungeon or w.inside not in ["workshop","odd_shop"] or not w.focus or w.focus.key not in ["brass","heel"]):return
 	vendor = shop
 	tab = 3 if shop else 0
 	cursor = 0
@@ -236,11 +236,11 @@ func activate(action: Array):
 		"locked":
 			refuse(action[1],hero)
 		"buy":
-			state.purchase(action[1],vendor and game.current.inside=="workshop")
+			state.purchase(action[1],vendor and game.current.inside in ["workshop","odd_shop"])
 		"talk":
 			var workshop = game.current
 			await close()
-			if game.current==workshop:workshop.speak(workshop.sites.brass)
+			if game.current==workshop:workshop.speak(workshop.sites.heel if workshop.inside=="odd_shop" else workshop.sites.brass)
 
 func paper(r: Rect2,tint: Color,edge: Color):
 	var a := r.position

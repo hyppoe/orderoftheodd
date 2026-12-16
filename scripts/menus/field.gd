@@ -12,7 +12,7 @@ func _draw():
 	var pos: Vector2 = room.get_canvas_transform()*room.gate
 	if not room.bubble.active and not room.indoors and p.position.y>135:
 		if close:
-			write("E  Clearing" if room.training else "E  Training grove",Vector2(clampf(pos.x,128,512),clampf(pos.y-81,65,325)),1,GOLD)
+			write(("E  Nowhere" if room.prefs.has("grove_return") else "E  Clearing") if room.training else "E  Training grove",Vector2(clampf(pos.x,128,512),clampf(pos.y-81,65,325)),1,GOLD)
 		elif not room.training and p.position.x<room.gate.x and pos.y<355 and pos.x<640:
 			write("Training  >",Vector2(minf(pos.x,548),clampf(pos.y-72,143,296)),.88)
 	if room.training or room.wild:
