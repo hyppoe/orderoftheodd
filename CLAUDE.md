@@ -20,11 +20,16 @@ Claude Code guidance for Order of the Odd. **Read [AGENTS.md](AGENTS.md) first**
 - Switching and environmental interaction follow the two Prompt 008 standards in `AGENTS.md`.
 - Testing ground (developer only): backquote console, `/teleport proving`; check with `tests/008/test.gd`, rebuild its layout with `tests/008/build_proving.gd`.
 
+## 009A conventions
+- World, dungeon, building, progression and story design live in the blueprints listed in `AGENTS.md`; `docs/HANDOFF.md` holds the checkpoint.
+- One font: the hand-lettered face for all player-facing text.
+- After sheet art changes run `tests/009a/sheets.gd`; padded sheets come from `art_source/pad.py`.
+
 ## Environment
 - Platform: Windows 11. Shell: PowerShell; Bash is also available.
 - Python: `python` (3.15.x) is on PATH.
 - Godot: `C:\Tools\Godot_v4.8-stable_win64.exe` (version 4.8.stable.official, verified). Use the console build for headless tests: `C:\Tools\Godot_v4.8-stable_win64_console.exe`.
-- Git: main branch is `main`; restoration point is tag `v0.7a` (commit `b6de627`). Development for the current milestone uses `milestone/<id>` branches (current: `milestone/008`).
+- Git: main branch is `main`; restoration point is tag `v0.7a` (commit `b6de627`). Development for the current milestone uses `milestone/<id>` branches (current: `milestone/009a`).
 
 ## Git
 - Commit only when asked. Commit messages end with the attribution line specified by the session.

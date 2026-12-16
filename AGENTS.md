@@ -1,6 +1,13 @@
 # Order of the Odd — permanent project instructions
 Read docs/ART_DIRECTION.md, docs/PROMPT_001_SCOPE.md, docs/GAME_VISION.md, docs/PROMPT_002_REPORT.md, docs/PROMPT_003_REPORT.md, docs/PROMPT_004_REPORT.md and docs/PROMPT_005A_REPORT.md before any implementation. These are creative authority; later explicit user decisions supersede them.
 
+## Permanent world blueprint · Prompt 009A
+Before world, dungeon, city, progression or story work, read the relevant blueprint: docs/WORLD_BLUEPRINT.md, docs/NOWHERE_BLUEPRINT.md, docs/DUNGEON_BLUEPRINT.md, docs/PROGRESSION_BLUEPRINT.md, docs/DEVELOPMENT_ROADMAP.md, and for story only docs/NARRATIVE_BIBLE.md and docs/LORE_BIBLE.md. They separate canon, targets, implemented work and future content; do not build future content unasked. Spoilers and puzzle solutions never enter player-facing content or exported builds.
+- Stars: add reward IDs in `resources/progression/stars.gd` only when their content ships; grant with `award_star`; count with `star_count()`.
+- World: regions, dungeons and buildings are defined in `resources/world/`; their IDs are permanent. New regions follow the content contract in the world blueprint. The prototype overworld is preserved as The Forgotten Beginning; do not rebuild on top of it.
+- Settings live in `scripts/menus/settings.gd` and the pause panel in `scripts/menus/pause.gd`; extend those.
+- Run tests/009a/world.gd, pause.gd and sheets.gd after touching these.
+
 ## Permanent art hierarchy · Prompt 005A
 
 1. **Vampy's Big Day!** is the primary authority. Study references/vampy/gameplay_005a.png first. It supersedes earlier conflicting art rules. Use references/vampy/dialogue_reference.webp for the bubble and lettering. Draw an expressive cartoon world with naturally uneven contours, simple shapes, muted earth colors, broad flat fills, minimal shading, long directional shadows and soft ambient lighting. Pixel edges should be barely noticeable during normal play. Apply this to characters, title and UI.
@@ -44,7 +51,7 @@ Draw the irregularities into the silhouettes and brushwork, including manufactur
 - Pixelation is an optional, reversible **post-process** (Graphics setting: Off default / Subtle / Classic, `shaders/pixelate.gdshader`, persisted in `user://settings.cfg`). Never bake it into assets. Menus stay sharp.
 - Movement uses eight-frame idle/walk/sprint cycles per character (`order_<id>_move.svg`, 8 columns × 3 rows; generators emit them through `Phase`/`tw()` tweened frames). Walk/sprint playback advances by distance travelled (`Actor.STRIDE`), not by time, so feet do not slide. Pigeon and Moth visibly fly in every state.
 - Character attacks, dodges and ultimates use dedicated drawn frames (at least anticipation, two execution/impact poses and recovery). Effects are drawn art with their own frames: swings gather, strike and break up, and each fighter leaves a recognisable mark (`art_source/brush.py`, `effects.py`). Route new circles, stains and strokes through `scripts/art/organic.gd` (`dot`, `pool`, `ring`, `brush`), never `draw_circle`/`draw_polyline`/flat polygons; no translucent hitbox shapes.
-- Interfaces: every ability has its own illustrated icon (`art_source/icons.py` → `assets/illustrated/icons/`); the Abilities screen is the build panel (`scripts/progression/build_panel.gd`). Headings use the hand-lettered face (`Ink.write`), body text uses the light face (`Ink.body`). Preserve the 007D tree layout and interaction.
+- Interfaces: every ability has its own illustrated icon (`art_source/icons.py` → `assets/illustrated/icons/`); the Abilities screen is the build panel (`scripts/progression/build_panel.gd`). All player-facing text uses the hand-lettered face: `Ink.write` for headings, `Ink.body` for copy (009A removed the second font). Preserve the 007D tree layout and interaction.
 - Before marking visuals complete, inspect rendered captures; keep `docs/PROMPT_007E_REPORT.md` honest about anything not yet covered.
 
 ### Art direction for every new drawing (Vampy's Big Day is the quality benchmark; copy nothing from it)

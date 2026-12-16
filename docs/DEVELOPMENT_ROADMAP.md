@@ -1,7 +1,27 @@
 # Development roadmap
-001 is the foundation and supersedes earlier plans to split title, art and movement across six prompts. Refine 001 until approved. Later numbering is provisional: combat and enemies; branching randomized dungeons and upgrades; village and overworld; character switching, size puzzles, stars and achievement tree; narrative, alphabet and CTF secrets; saves, audio, accessibility, performance and balance. Rough target 42 prompts for vertical slice, not full game. Do not implement future systems early.
 
-Order of the Odd reached Prompt 002 with the grounded sprint, connected training grove and three regular enemies. See PROMPT_002_REPORT.md for review limits.
+Approved in 009A. Split future biome milestones when necessary. Each milestone needs approval before the next starts.
 
-Prompt 003 connects the Discarded Woods and Nowhere on foot. Future major regions may have their own transitions. Review village pacing, environmental interactions and routes before adding later systems.
-Prompt 004 introduces the shared atlas and a handcrafted nine-room Rotten Roots. Procedural generation is still future work. Preserve this graph as a test fixture.
+| Milestone | Scope | State |
+|---|---|---|
+| 001–008 | Foundation, combat, region, Rotten Roots, progression, characters, illustrated world, switching and environment | Built (008 awaits manual approval) |
+| 009A | The Foundation: fixes, world architecture, Star economy, blueprints | Implemented, awaiting approval |
+| 009B | City of Nowhere | Next |
+| 009C | Residents, services, restoration and customization | |
+| 010 | Discarded Woods | |
+| 011 | The Dustlands | |
+| 012 | The Rustworks | |
+| 013 | Broken Carnival | |
+| 014 | Forgotten Sea | |
+| 015 | Forgotten Frost | |
+| 016 | The Paperwilds | |
+| 017 | The Last Hours | |
+| 018 | Connectivity and progression balancing | |
+| 019 | Storyline and cinematics | |
+| 020 | Deep lore, puzzles and endings | |
+| 021 | Audio and character voices | |
+| 022 | Artistic refinement | |
+| 023 | Performance, bugs and balancing | |
+| 024 | Release preparation | |
+
+Per-milestone history is in the `PROMPT_*_REPORT.md` files. Blueprints: [world](WORLD_BLUEPRINT.md), [Nowhere](NOWHERE_BLUEPRINT.md), [dungeons](DUNGEON_BLUEPRINT.md), [progression](PROGRESSION_BLUEPRINT.md).

@@ -1,5 +1,14 @@
 # Order of the Odd · art direction
 
+## Current standard · Prompt 009A
+Follow the approved direction: **Vampy's Big Day!** primarily, **Cult of the Lamb** and **Nobody Saves the World** secondarily. Crisp hand-drawn art, thin varied outlines, organic silhouettes, muted colours, restrained shading, directional shadows, smooth animation. No generic geometric placeholders, excessive outlines, artificial distortion or native pixelation. Pixelation remains an optional setting, **Off** by default. Audio stays muted.
+
+**Typography:** one face everywhere, the original hand-lettered glyphs (`Ink.write` for headings, `Ink.body` for copy). Readability comes from size, spacing, line breaks and hierarchy. No system or engine font in player-facing text.
+
+**Character sheets:** no pose may cross its frame. Sheets that need room are padded evenly (`art_source/pad.py`); check with `tests/009a/sheets.gd`. Deliberately separated parts (thrown hands, loose stones, blown-off hats) stay separate, inside their own frame.
+
+Where the sections below conflict with this or with the 007E rules in `AGENTS.md` (for example nearest filtering or visible pixel edges), the newer rule wins.
+
 ## Permanent art hierarchy · Prompt 005A
 
 1. **Vampy's Big Day!** is the primary authority. Study references/vampy/gameplay_005a.png first. It supersedes earlier conflicting art rules. Use references/vampy/dialogue_reference.webp for the bubble and lettering. Draw an expressive cartoon world with naturally uneven contours, simple shapes, muted earth colors, broad flat fills, minimal shading, long directional shadows and soft ambient lighting. Pixel edges should be barely noticeable during normal play. Apply this to characters, title and UI.
