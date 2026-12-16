@@ -1,0 +1,44 @@
+== order 0
+ORDER 007A PASS
+== progression 0
+PROGRESSION PASS
+== keeps 0
+KEEPS PASS
+== mastery007b 0
+PACING PASS
+== roots 0
+ROOTS PASS
+== curios 0
+CURIO PASS all 15, both kits
+== explore 0
+EXPLORE PASS
+== navigation 0
+NAVIGATION PASS
+== loops 0
+LOOPS PASS
+== route 0
+ROUTE PASS
+== walk 0
+WALK PASS
+== seeds 0
+SEEDS PASS 160 unique, deterministic, valid layouts. Elapsed ms 1056.227
+== runs 0
+RUNS PASS peak encounter scene nodes 110
+== kits007b 0
+KITS 007B PASS
+== kits007c 0
+KITS 007C PASS
+== kits007d 0
+KITS 007D PASS
+== tree007d 0
+TREE 007D PASS
+== build007e 0
+BUILD 007E PASS
+== fit 0
+== play 0
+PASS
+== p008 0
+P008 PASS
+== art 0
+ART PASS, invoking Quit
+BATCH DONE

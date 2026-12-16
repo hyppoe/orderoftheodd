@@ -49,6 +49,12 @@ var last_special_target := 0
 var chain_target := 0
 var chain_hits := 0
 var guard_time := 0.0
+# Seconds since last hurt during which switching counts as combat.
+var alarm := 0.0
+# Wounds, ultimate charge and class resources each guest carries between forms.
+var vigor := 1.0
+var vigor_hp := -1
+var stash := {}
 var pose := preload("res://scripts/combat/gesture.gd").new()
 
 func setup(room,stats,is_player: bool,size_px: float):
@@ -77,7 +83,36 @@ func setup(room,stats,is_player: bool,size_px: float):
 	pose.f = self
 	health.hurt.connect(on_hit)
 
+func leave_form():
+	if health.hp!=vigor_hp:vigor = float(health.hp)/health.maximum
+	if field.host!=null:field.unpossess()
+	stash[hero_id] = {"charge":charge,"heat":field.heat,"souls":field.souls}
+
+# Health is carried as a share of the maximum, so changing shape never mends.
+func take_form(id: String,profile: Resource):
+	hero_id = id
+	kit = profile.kit
+	radius = profile.radius
+	move = {}
+	combo = 0
+	chain_hits = 0
+	link_time = 0.0
+	last_special = ""
+	engaged_time = 0.0
+	field.effects.clear()
+	field.allies.clear()
+	field.statuses.clear()
+	var kept: Dictionary = stash.get(id,{})
+	charge = kept.get("charge",0.0)
+	field.heat = kept.get("heat",0.0)
+	field.souls = kept.get("souls",0)
+	refresh_permanent()
+	health.resistance = base_resistance()
+	vigor_hp = clampi(floori(vigor*health.maximum+.001),1,health.maximum)
+	health.hp = vigor_hp
+
 func on_hit(amount,impulse):
+	if hero:alarm = 4.0
 	push = impulse
 	blink = .17
 	if not hero and kit.resistance>.5 and not active():
@@ -153,6 +188,7 @@ func start(id: String, direction: Vector2) -> bool:
 		dodge_reported = false
 		health.immunity = maxf(health.immunity,move.live+move.wind)
 		if id==kit.evade and field:field.stepped(id,aim)
+	if hero and arena.circuit:arena.circuit.cast(move,global_position,aim)
 	if hero and field:
 		field.started(move)
 		if id=="beat_skip":field.beat_skip(move)
@@ -191,6 +227,7 @@ func tick(dt: float):
 			scorch_tick = .59
 			if health.damage(1,Vector2.ZERO,.06) and health.hp==0 and is_instance_valid(scorch_source):
 				scorch_source.curios.burst(scorch_source,self)
+	alarm = maxf(0,alarm-dt)
 	stun = maxf(0,stun-dt)
 	confused = maxf(0,confused-dt)
 	charmed = maxf(0,charmed-dt)

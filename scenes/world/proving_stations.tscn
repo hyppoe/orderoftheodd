@@ -1,0 +1,1229 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/environment/station.gd" id="1_mkkx7"]
+[ext_resource type="Script" path="res://scripts/environment/terrain.gd" id="2_6mkim"]
+[ext_resource type="Script" path="res://scripts/environment/mechanism.gd" id="3_0cc6p"]
+[ext_resource type="Script" path="res://scripts/environment/passage.gd" id="4_npljx"]
+[ext_resource type="Script" path="res://scripts/environment/movable.gd" id="5_vks5c"]
+[ext_resource type="Script" path="res://scripts/environment/spitter.gd" id="6_vjt7m"]
+
+[node name="Stations" type="Node2D" unique_id=1943854619]
+y_sort_enabled = true
+
+[node name="Nobody" type="Node2D" parent="." unique_id=470329982]
+y_sort_enabled = true
+position = Vector2(80, 60)
+script = ExtResource("1_mkkx7")
+hero = "nobody"
+title = "1  The Nobody"
+
+[node name="Back" type="Node2D" parent="Nobody" unique_id=954918113]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Nobody" unique_id=1174866446]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Nobody" unique_id=1824904951]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="FrontL" type="Node2D" parent="Nobody" unique_id=1103962542]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="FrontR" type="Node2D" parent="Nobody" unique_id=839019016]
+position = Vector2(188, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="Lever" type="Node2D" parent="Nobody" unique_id=225490201]
+position = Vector2(105, 200)
+script = ExtResource("3_0cc6p")
+id = "nobody_lever"
+accepts = PackedStringArray("handle")
+
+[node name="Gate" type="Node2D" parent="Nobody" unique_id=386411486]
+position = Vector2(165, 140)
+script = ExtResource("3_0cc6p")
+id = "nobody_gate"
+look = "door"
+accepts = PackedStringArray()
+requires = Array[NodePath]([NodePath("../Lever")])
+follows = true
+solid = Vector2(46, 16)
+
+[node name="Bell" type="Node2D" parent="Nobody" unique_id=1957863175]
+position = Vector2(165, 88)
+script = ExtResource("3_0cc6p")
+id = "nobody_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Puddle" type="Node2D" parent="." unique_id=1408021197]
+y_sort_enabled = true
+position = Vector2(410, 60)
+script = ExtResource("1_mkkx7")
+hero = "puddle"
+title = "2  The Puddle"
+
+[node name="Back" type="Node2D" parent="Puddle" unique_id=1420631157]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Puddle" unique_id=1890111019]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Puddle" unique_id=1122756690]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Front" type="Node2D" parent="Puddle" unique_id=1578950164]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(162, 14)
+
+[node name="Stream" type="Node2D" parent="Puddle" unique_id=748341697]
+position = Vector2(95, 158)
+script = ExtResource("2_6mkim")
+kind = "shallow"
+size = Vector2(140, 34)
+
+[node name="Slot" type="Node2D" parent="Puddle" unique_id=149132445]
+position = Vector2(165, 140)
+script = ExtResource("4_npljx")
+exit = Vector2(0, -42)
+style = "seep"
+opened_by = PackedStringArray()
+id = "puddle_slot"
+look = "door"
+accepts = PackedStringArray("seep")
+
+[node name="Bell" type="Node2D" parent="Puddle" unique_id=395723638]
+position = Vector2(122, 92)
+script = ExtResource("3_0cc6p")
+id = "puddle_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Rat" type="Node2D" parent="." unique_id=1283841524]
+y_sort_enabled = true
+position = Vector2(740, 60)
+script = ExtResource("1_mkkx7")
+hero = "rat"
+title = "3  The Rat"
+
+[node name="Back" type="Node2D" parent="Rat" unique_id=923061798]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Rat" unique_id=516932854]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Rat" unique_id=329741142]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Front" type="Node2D" parent="Rat" unique_id=1711995245]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(162, 14)
+
+[node name="Crack" type="Node2D" parent="Rat" unique_id=115547145]
+position = Vector2(165, 140)
+script = ExtResource("4_npljx")
+exit = Vector2(0, -42)
+opened_by = PackedStringArray()
+id = "rat_crack"
+look = "crack"
+accepts = PackedStringArray("squeeze")
+
+[node name="Bell" type="Node2D" parent="Rat" unique_id=1829176783]
+position = Vector2(215, 92)
+script = ExtResource("3_0cc6p")
+id = "rat_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Clown" type="Node2D" parent="." unique_id=1446605378]
+y_sort_enabled = true
+position = Vector2(1070, 60)
+script = ExtResource("1_mkkx7")
+hero = "clown"
+title = "4  The Clown"
+
+[node name="Back" type="Node2D" parent="Clown" unique_id=1504995988]
+position = Vector2(40, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(160, 14)
+
+[node name="Left" type="Node2D" parent="Clown" unique_id=2037278574]
+position = Vector2(40, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Clown" unique_id=2050851819]
+position = Vector2(186, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="FrontL" type="Node2D" parent="Clown" unique_id=1344387300]
+position = Vector2(54, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(43, 14)
+
+[node name="FrontR" type="Node2D" parent="Clown" unique_id=1881410133]
+position = Vector2(143, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(43, 14)
+
+[node name="Ditch" type="Node2D" parent="Clown" unique_id=249295277]
+position = Vector2(206, 166)
+script = ExtResource("2_6mkim")
+kind = "gap"
+size = Vector2(100, 14)
+
+[node name="DitchL" type="Node2D" parent="Clown" unique_id=874087815]
+position = Vector2(206, 180)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 60)
+
+[node name="DitchR" type="Node2D" parent="Clown" unique_id=253785160]
+position = Vector2(292, 180)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 60)
+
+[node name="DitchB" type="Node2D" parent="Clown" unique_id=1699933946]
+position = Vector2(206, 232)
+script = ExtResource("2_6mkim")
+size = Vector2(100, 14)
+
+[node name="Plate" type="Node2D" parent="Clown" unique_id=1612765625]
+position = Vector2(256, 214)
+script = ExtResource("3_0cc6p")
+id = "clown_plate"
+look = "plate"
+accepts = PackedStringArray("step", "decoy")
+keep = 1
+seconds = 7.0
+
+[node name="Gate" type="Node2D" parent="Clown" unique_id=202814008]
+position = Vector2(120, 140)
+script = ExtResource("3_0cc6p")
+id = "clown_gate"
+look = "door"
+accepts = PackedStringArray()
+requires = Array[NodePath]([NodePath("../Plate")])
+follows = true
+keep = 1
+solid = Vector2(46, 16)
+
+[node name="Bell" type="Node2D" parent="Clown" unique_id=1656128916]
+position = Vector2(120, 88)
+script = ExtResource("3_0cc6p")
+id = "clown_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Mole" type="Node2D" parent="." unique_id=1714033936]
+y_sort_enabled = true
+position = Vector2(1400, 60)
+script = ExtResource("1_mkkx7")
+hero = "mole"
+title = "5  The Mole"
+
+[node name="Back" type="Node2D" parent="Mole" unique_id=144914915]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Mole" unique_id=418622106]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Mole" unique_id=250392064]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Front" type="Node2D" parent="Mole" unique_id=586288172]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(162, 14)
+
+[node name="Burrow" type="Node2D" parent="Mole" unique_id=992234379]
+position = Vector2(165, 205)
+script = ExtResource("4_npljx")
+exit = Vector2(0, -112)
+style = "tunnel"
+opened_by = PackedStringArray("dig")
+id = "mole_burrow"
+look = "mound"
+accepts = PackedStringArray("dig")
+
+[node name="Buried" type="Node2D" parent="Mole" unique_id=57749162]
+position = Vector2(72, 195)
+script = ExtResource("3_0cc6p")
+id = "mole_buried"
+look = "cache"
+accepts = PackedStringArray("dig")
+reward = 4
+concealed = true
+
+[node name="Bell" type="Node2D" parent="Mole" unique_id=958481981]
+position = Vector2(215, 90)
+script = ExtResource("3_0cc6p")
+id = "mole_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Magician" type="Node2D" parent="." unique_id=2087113992]
+y_sort_enabled = true
+position = Vector2(1730, 60)
+script = ExtResource("1_mkkx7")
+hero = "magician"
+title = "6  The Magician"
+
+[node name="Back" type="Node2D" parent="Magician" unique_id=706365999]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Magician" unique_id=1971326019]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Magician" unique_id=89800337]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Front" type="Node2D" parent="Magician" unique_id=248492464]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(162, 14)
+
+[node name="Lever" type="Node2D" parent="Magician" unique_id=1039451832]
+position = Vector2(165, 96)
+script = ExtResource("3_0cc6p")
+id = "magician_lever"
+accepts = PackedStringArray("summon", "handle")
+reward = 3
+
+[node name="Toaster" type="Node2D" parent="." unique_id=1979061113]
+y_sort_enabled = true
+position = Vector2(80, 330)
+script = ExtResource("1_mkkx7")
+hero = "toaster"
+title = "7  The Toaster"
+
+[node name="Back" type="Node2D" parent="Toaster" unique_id=2098540049]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Toaster" unique_id=318712311]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Toaster" unique_id=220220709]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="FrontL" type="Node2D" parent="Toaster" unique_id=700912982]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="FrontR" type="Node2D" parent="Toaster" unique_id=1281710721]
+position = Vector2(188, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="Bramble" type="Node2D" parent="Toaster" unique_id=1309423731]
+position = Vector2(165, 140)
+script = ExtResource("3_0cc6p")
+id = "toaster_bramble"
+look = "bramble"
+accepts = PackedStringArray("ignite")
+solid = Vector2(46, 16)
+
+[node name="Coil" type="Node2D" parent="Toaster" unique_id=184104785]
+position = Vector2(165, 88)
+script = ExtResource("3_0cc6p")
+id = "toaster_coil"
+look = "coil"
+accepts = PackedStringArray("power")
+reward = 3
+
+[node name="Brick" type="Node2D" parent="." unique_id=1431919201]
+y_sort_enabled = true
+position = Vector2(410, 330)
+script = ExtResource("1_mkkx7")
+hero = "brick"
+title = "8  The Brick"
+
+[node name="Back" type="Node2D" parent="Brick" unique_id=686657599]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Brick" unique_id=773547196]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Brick" unique_id=292203498]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="FrontL" type="Node2D" parent="Brick" unique_id=1221904425]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="FrontR" type="Node2D" parent="Brick" unique_id=2066485841]
+position = Vector2(188, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="Wall" type="Node2D" parent="Brick" unique_id=1688340237]
+position = Vector2(165, 140)
+script = ExtResource("3_0cc6p")
+id = "brick_wall"
+look = "wall"
+accepts = PackedStringArray("break")
+solid = Vector2(46, 16)
+
+[node name="Bell" type="Node2D" parent="Brick" unique_id=125335466]
+position = Vector2(165, 88)
+script = ExtResource("3_0cc6p")
+id = "brick_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Plate" type="Node2D" parent="Brick" unique_id=1983815916]
+position = Vector2(190, 206)
+script = ExtResource("3_0cc6p")
+id = "brick_plate"
+look = "plate"
+accepts = PackedStringArray("weight")
+
+[node name="Block" type="Node2D" parent="Brick" unique_id=1680417526]
+position = Vector2(94, 206)
+script = ExtResource("5_vks5c")
+track = Vector2(96, 0)
+id = "brick_block"
+look = "block"
+accepts = PackedStringArray("push")
+
+[node name="Lamp" type="Node2D" parent="Brick" unique_id=1194303280]
+position = Vector2(270, 206)
+script = ExtResource("3_0cc6p")
+id = "brick_lamp"
+look = "lamp"
+accepts = PackedStringArray()
+requires = Array[NodePath]([NodePath("../Plate")])
+follows = true
+
+[node name="Turtle" type="Node2D" parent="." unique_id=2142237802]
+y_sort_enabled = true
+position = Vector2(740, 330)
+script = ExtResource("1_mkkx7")
+hero = "turtle"
+title = "9  The Turtle"
+
+[node name="Back" type="Node2D" parent="Turtle" unique_id=2136433487]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Turtle" unique_id=646809299]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Turtle" unique_id=88791730]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Pool" type="Node2D" parent="Turtle" unique_id=1620582346]
+position = Vector2(84, 96)
+script = ExtResource("2_6mkim")
+kind = "deep"
+size = Vector2(162, 44)
+
+[node name="Bell" type="Node2D" parent="Turtle" unique_id=1533950064]
+position = Vector2(190, 76)
+script = ExtResource("3_0cc6p")
+id = "turtle_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Plank" type="Node2D" parent="Turtle" unique_id=1323617531]
+position = Vector2(112, 76)
+script = ExtResource("4_npljx")
+exit = Vector2(0, 92)
+style = "drop"
+opened_by = PackedStringArray()
+id = "turtle_plank"
+look = "plankway"
+accepts = PackedStringArray()
+
+[node name="Eye" type="Node2D" parent="Turtle" unique_id=1549172826]
+position = Vector2(36, 210)
+script = ExtResource("3_0cc6p")
+id = "turtle_eye"
+look = "eye"
+accepts = PackedStringArray()
+reward = 3
+
+[node name="Spitter" type="Node2D" parent="Turtle" unique_id=12583229]
+position = Vector2(82, 210)
+script = ExtResource("6_vjt7m")
+lane = 190.0
+target = NodePath("../Eye")
+id = "turtle_spitter"
+look = "spitter"
+accepts = PackedStringArray()
+
+[node name="Zombie" type="Node2D" parent="." unique_id=790349147]
+y_sort_enabled = true
+position = Vector2(1070, 330)
+script = ExtResource("1_mkkx7")
+hero = "zombie"
+title = "10  The Zombie"
+
+[node name="Back" type="Node2D" parent="Zombie" unique_id=1284721752]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Zombie" unique_id=647804624]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Zombie" unique_id=1804320167]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Front" type="Node2D" parent="Zombie" unique_id=1377507957]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(162, 14)
+
+[node name="Lever" type="Node2D" parent="Zombie" unique_id=274749189]
+position = Vector2(165, 96)
+script = ExtResource("3_0cc6p")
+id = "zombie_lever"
+accepts = PackedStringArray("limb", "handle")
+reward = 3
+
+[node name="Pigeon" type="Node2D" parent="." unique_id=1122601219]
+y_sort_enabled = true
+position = Vector2(1400, 330)
+script = ExtResource("1_mkkx7")
+hero = "pigeon"
+title = "11  The Pigeon"
+
+[node name="Back" type="Node2D" parent="Pigeon" unique_id=952251899]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Pigeon" unique_id=1654149640]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Pigeon" unique_id=1875998257]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Chasm" type="Node2D" parent="Pigeon" unique_id=1706316774]
+position = Vector2(84, 96)
+script = ExtResource("2_6mkim")
+kind = "gap"
+size = Vector2(162, 44)
+
+[node name="Bell" type="Node2D" parent="Pigeon" unique_id=2076796412]
+position = Vector2(190, 76)
+script = ExtResource("3_0cc6p")
+id = "pigeon_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Plank" type="Node2D" parent="Pigeon" unique_id=168536182]
+position = Vector2(112, 76)
+script = ExtResource("4_npljx")
+exit = Vector2(0, 92)
+style = "drop"
+opened_by = PackedStringArray()
+id = "pigeon_plank"
+look = "plankway"
+accepts = PackedStringArray()
+
+[node name="Moth" type="Node2D" parent="." unique_id=998920750]
+y_sort_enabled = true
+position = Vector2(1730, 330)
+script = ExtResource("1_mkkx7")
+hero = "moth"
+title = "12  The Moth"
+
+[node name="Back" type="Node2D" parent="Moth" unique_id=1488064581]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Moth" unique_id=957257227]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Moth" unique_id=521458714]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Chasm" type="Node2D" parent="Moth" unique_id=1381946007]
+position = Vector2(84, 96)
+script = ExtResource("2_6mkim")
+kind = "gap"
+size = Vector2(162, 44)
+cleared_by = Array[NodePath]([NodePath("../Marks")])
+
+[node name="Marks" type="Node2D" parent="Moth" unique_id=1400594969]
+position = Vector2(165, 196)
+script = ExtResource("3_0cc6p")
+id = "moth_marks"
+look = "marks"
+accepts = PackedStringArray("reveal")
+concealed = true
+
+[node name="Lantern" type="Node2D" parent="Moth" unique_id=555643459]
+position = Vector2(270, 200)
+script = ExtResource("3_0cc6p")
+id = "moth_lantern"
+look = "lamp"
+accepts = PackedStringArray("light")
+reward = 3
+
+[node name="Bell" type="Node2D" parent="Moth" unique_id=756591448]
+position = Vector2(190, 76)
+script = ExtResource("3_0cc6p")
+id = "moth_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Plank" type="Node2D" parent="Moth" unique_id=1305355557]
+position = Vector2(112, 76)
+script = ExtResource("4_npljx")
+exit = Vector2(0, 92)
+style = "drop"
+opened_by = PackedStringArray()
+id = "moth_plank"
+look = "plankway"
+accepts = PackedStringArray()
+
+[node name="Mermaid" type="Node2D" parent="." unique_id=1079100666]
+y_sort_enabled = true
+position = Vector2(80, 600)
+script = ExtResource("1_mkkx7")
+hero = "mermaid"
+title = "13  The Mermaid"
+
+[node name="Back" type="Node2D" parent="Mermaid" unique_id=1362250926]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Mermaid" unique_id=1836808433]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Mermaid" unique_id=968149353]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Front" type="Node2D" parent="Mermaid" unique_id=1192058538]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(162, 14)
+
+[node name="Pool" type="Node2D" parent="Mermaid" unique_id=11502844]
+position = Vector2(96, 166)
+script = ExtResource("2_6mkim")
+kind = "deep"
+size = Vector2(138, 52)
+
+[node name="Depths" type="Node2D" parent="Mermaid" unique_id=323911162]
+position = Vector2(165, 192)
+script = ExtResource("4_npljx")
+exit = Vector2(0, -102)
+style = "dive"
+opened_by = PackedStringArray()
+id = "mermaid_depths"
+look = "deep"
+accepts = PackedStringArray("dive")
+
+[node name="Conch" type="Node2D" parent="Mermaid" unique_id=1640672160]
+position = Vector2(58, 200)
+script = ExtResource("3_0cc6p")
+id = "mermaid_conch"
+look = "conch"
+accepts = PackedStringArray("sing")
+reward = 3
+
+[node name="Bell" type="Node2D" parent="Mermaid" unique_id=1797394454]
+position = Vector2(215, 88)
+script = ExtResource("3_0cc6p")
+id = "mermaid_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Ghost" type="Node2D" parent="." unique_id=2075541205]
+y_sort_enabled = true
+position = Vector2(410, 600)
+script = ExtResource("1_mkkx7")
+hero = "ghost"
+title = "14  The Ghost"
+
+[node name="Back" type="Node2D" parent="Ghost" unique_id=655438093]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Ghost" unique_id=708061802]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Ghost" unique_id=1644379276]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Veil" type="Node2D" parent="Ghost" unique_id=274013200]
+position = Vector2(84, 116)
+script = ExtResource("2_6mkim")
+kind = "veil"
+size = Vector2(162, 24)
+
+[node name="Bell" type="Node2D" parent="Ghost" unique_id=1066904948]
+position = Vector2(165, 88)
+script = ExtResource("3_0cc6p")
+id = "ghost_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Plate" type="Node2D" parent="Ghost" unique_id=1058047540]
+position = Vector2(190, 206)
+script = ExtResource("3_0cc6p")
+id = "ghost_plate"
+look = "plate"
+accepts = PackedStringArray("step")
+keep = 1
+
+[node name="Pot" type="Node2D" parent="Ghost" unique_id=1713197870]
+position = Vector2(94, 206)
+script = ExtResource("5_vks5c")
+track = Vector2(96, 0)
+id = "ghost_pot"
+look = "pot"
+accepts = PackedStringArray("possess")
+
+[node name="Lamp" type="Node2D" parent="Ghost" unique_id=197164621]
+position = Vector2(270, 206)
+script = ExtResource("3_0cc6p")
+id = "ghost_lamp"
+look = "lamp"
+accepts = PackedStringArray()
+requires = Array[NodePath]([NodePath("../Plate")])
+follows = true
+keep = 1
+
+[node name="Dj" type="Node2D" parent="." unique_id=1224948403]
+y_sort_enabled = true
+position = Vector2(740, 600)
+script = ExtResource("1_mkkx7")
+hero = "dj"
+title = "15  DJ"
+
+[node name="Back" type="Node2D" parent="Dj" unique_id=1005254256]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Dj" unique_id=1672961916]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Dj" unique_id=754636434]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="FrontL" type="Node2D" parent="Dj" unique_id=1512310718]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="FrontR" type="Node2D" parent="Dj" unique_id=198891311]
+position = Vector2(188, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="Pane" type="Node2D" parent="Dj" unique_id=1906677714]
+position = Vector2(165, 140)
+script = ExtResource("3_0cc6p")
+id = "dj_pane"
+look = "pane"
+accepts = PackedStringArray("shatter")
+solid = Vector2(46, 16)
+
+[node name="Drum" type="Node2D" parent="Dj" unique_id=1813518944]
+position = Vector2(90, 204)
+script = ExtResource("3_0cc6p")
+id = "dj_drum"
+look = "drum"
+accepts = PackedStringArray("rhythm")
+reward = 3
+beats = 3
+
+[node name="Bell" type="Node2D" parent="Dj" unique_id=213812946]
+position = Vector2(165, 88)
+script = ExtResource("3_0cc6p")
+id = "dj_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Necromancer" type="Node2D" parent="." unique_id=95833437]
+y_sort_enabled = true
+position = Vector2(1070, 600)
+script = ExtResource("1_mkkx7")
+hero = "necromancer"
+title = "16  Necromancer"
+
+[node name="Back" type="Node2D" parent="Necromancer" unique_id=956427429]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Necromancer" unique_id=1476361369]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Necromancer" unique_id=373622877]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="FrontL" type="Node2D" parent="Necromancer" unique_id=869295784]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="FrontR" type="Node2D" parent="Necromancer" unique_id=1822927945]
+position = Vector2(188, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="Soul" type="Node2D" parent="Necromancer" unique_id=155264652]
+position = Vector2(95, 205)
+script = ExtResource("3_0cc6p")
+id = "necromancer_soul"
+look = "grave"
+accepts = PackedStringArray("commune")
+
+[node name="Barrow" type="Node2D" parent="Necromancer" unique_id=2041127389]
+position = Vector2(235, 205)
+script = ExtResource("3_0cc6p")
+id = "necromancer_barrow"
+look = "grave"
+accepts = PackedStringArray("commune")
+requires = Array[NodePath]([NodePath("../Soul")])
+reward = 3
+
+[node name="Gate" type="Node2D" parent="Necromancer" unique_id=1048468481]
+position = Vector2(165, 140)
+script = ExtResource("3_0cc6p")
+id = "necromancer_gate"
+look = "door"
+accepts = PackedStringArray()
+requires = Array[NodePath]([NodePath("../Soul"), NodePath("../Barrow")])
+follows = true
+solid = Vector2(46, 16)
+
+[node name="Bell" type="Node2D" parent="Necromancer" unique_id=1943153825]
+position = Vector2(165, 88)
+script = ExtResource("3_0cc6p")
+id = "necromancer_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Hyppoe" type="Node2D" parent="." unique_id=1432915954]
+y_sort_enabled = true
+position = Vector2(1400, 600)
+script = ExtResource("1_mkkx7")
+hero = "hyppoe"
+title = "17  Hyppoe"
+
+[node name="Back" type="Node2D" parent="Hyppoe" unique_id=1396483159]
+position = Vector2(70, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(190, 14)
+
+[node name="Left" type="Node2D" parent="Hyppoe" unique_id=999427202]
+position = Vector2(70, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="Hyppoe" unique_id=26998515]
+position = Vector2(246, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="FrontL" type="Node2D" parent="Hyppoe" unique_id=1204927647]
+position = Vector2(84, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="FrontR" type="Node2D" parent="Hyppoe" unique_id=1385733336]
+position = Vector2(188, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(58, 14)
+
+[node name="Fire" type="Node2D" parent="Hyppoe" unique_id=372578992]
+position = Vector2(95, 205)
+script = ExtResource("3_0cc6p")
+id = "hyppoe_fire"
+look = "basin"
+accepts = PackedStringArray("element")
+element = "f"
+
+[node name="Water" type="Node2D" parent="Hyppoe" unique_id=587142076]
+position = Vector2(235, 205)
+script = ExtResource("3_0cc6p")
+id = "hyppoe_water"
+look = "basin"
+accepts = PackedStringArray("element")
+element = "w"
+
+[node name="Gate" type="Node2D" parent="Hyppoe" unique_id=362542166]
+position = Vector2(165, 140)
+script = ExtResource("3_0cc6p")
+id = "hyppoe_gate"
+look = "door"
+accepts = PackedStringArray()
+requires = Array[NodePath]([NodePath("../Fire"), NodePath("../Water")])
+follows = true
+solid = Vector2(46, 16)
+
+[node name="Bell" type="Node2D" parent="Hyppoe" unique_id=208317236]
+position = Vector2(165, 88)
+script = ExtResource("3_0cc6p")
+id = "hyppoe_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 3
+
+[node name="Post" type="Node2D" parent="." unique_id=954706094]
+y_sort_enabled = true
+position = Vector2(1730, 600)
+script = ExtResource("1_mkkx7")
+title = "R  Reset post"
+
+[node name="Reset" type="Node2D" parent="Post" unique_id=1689276892]
+position = Vector2(150, 130)
+script = ExtResource("3_0cc6p")
+id = "post_reset"
+look = "reset"
+accepts = PackedStringArray("any")
+
+[node name="SequenceA" type="Node2D" parent="." unique_id=756424636]
+y_sort_enabled = true
+position = Vector2(80, 870)
+script = ExtResource("1_mkkx7")
+title = "A  Mole, Puddle, Toaster"
+
+[node name="Back" type="Node2D" parent="SequenceA" unique_id=366071820]
+position = Vector2(180, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(340, 14)
+
+[node name="Left" type="Node2D" parent="SequenceA" unique_id=1902296137]
+position = Vector2(180, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Middle" type="Node2D" parent="SequenceA" unique_id=1417772378]
+position = Vector2(343, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="SequenceA" unique_id=991915002]
+position = Vector2(506, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Front" type="Node2D" parent="SequenceA" unique_id=1184530693]
+position = Vector2(194, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(149, 14)
+
+[node name="FrontB" type="Node2D" parent="SequenceA" unique_id=1529219138]
+position = Vector2(357, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(51, 14)
+
+[node name="FrontC" type="Node2D" parent="SequenceA" unique_id=708031679]
+position = Vector2(454, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(52, 14)
+
+[node name="Buried" type="Node2D" parent="SequenceA" unique_id=1567762221]
+position = Vector2(130, 205)
+script = ExtResource("4_npljx")
+exit = Vector2(130, -118)
+style = "tunnel"
+opened_by = PackedStringArray("dig")
+id = "sequencea_buried"
+look = "mound"
+accepts = PackedStringArray("dig")
+concealed = true
+
+[node name="Sealed" type="Node2D" parent="SequenceA" unique_id=687775362]
+position = Vector2(328, 92)
+script = ExtResource("4_npljx")
+exit = Vector2(44, 0)
+style = "seep"
+opened_by = PackedStringArray()
+id = "sequencea_sealed"
+look = "door"
+accepts = PackedStringArray("seep")
+
+[node name="Coil" type="Node2D" parent="SequenceA" unique_id=107183279]
+position = Vector2(470, 88)
+script = ExtResource("3_0cc6p")
+id = "sequencea_coil"
+look = "coil"
+accepts = PackedStringArray("power")
+
+[node name="Out" type="Node2D" parent="SequenceA" unique_id=8411132]
+position = Vector2(431, 140)
+script = ExtResource("3_0cc6p")
+id = "sequencea_out"
+look = "door"
+accepts = PackedStringArray()
+requires = Array[NodePath]([NodePath("../Coil")])
+follows = true
+solid = Vector2(46, 16)
+
+[node name="Bell" type="Node2D" parent="SequenceA" unique_id=837855861]
+position = Vector2(400, 82)
+script = ExtResource("3_0cc6p")
+id = "sequencea_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 5
+
+[node name="SequenceB" type="Node2D" parent="." unique_id=1139035836]
+y_sort_enabled = true
+position = Vector2(740, 870)
+script = ExtResource("1_mkkx7")
+title = "B  Moth, Hyppoe, Ghost"
+
+[node name="Back" type="Node2D" parent="SequenceB" unique_id=1735963869]
+position = Vector2(230, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(200, 14)
+
+[node name="Left" type="Node2D" parent="SequenceB" unique_id=494742237]
+position = Vector2(230, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="SequenceB" unique_id=749466367]
+position = Vector2(416, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Veil" type="Node2D" parent="SequenceB" unique_id=102856361]
+position = Vector2(244, 116)
+script = ExtResource("2_6mkim")
+kind = "veil"
+size = Vector2(172, 24)
+revealed_by = Array[NodePath]([NodePath("../Storm"), NodePath("../Weave")])
+
+[node name="Marks" type="Node2D" parent="SequenceB" unique_id=1298813519]
+position = Vector2(110, 200)
+script = ExtResource("3_0cc6p")
+id = "sequenceb_marks"
+look = "marks"
+accepts = PackedStringArray("reveal")
+concealed = true
+
+[node name="Storm" type="Node2D" parent="SequenceB" unique_id=87506921]
+position = Vector2(210, 205)
+script = ExtResource("3_0cc6p")
+id = "sequenceb_storm"
+look = "basin"
+accepts = PackedStringArray("element")
+requires = Array[NodePath]([NodePath("../Marks")])
+element = "l"
+
+[node name="Weave" type="Node2D" parent="SequenceB" unique_id=1033491641]
+position = Vector2(450, 205)
+script = ExtResource("3_0cc6p")
+id = "sequenceb_weave"
+look = "basin"
+accepts = PackedStringArray("element")
+requires = Array[NodePath]([NodePath("../Marks")])
+element = "a"
+
+[node name="Bell" type="Node2D" parent="SequenceB" unique_id=576049770]
+position = Vector2(330, 88)
+script = ExtResource("3_0cc6p")
+id = "sequenceb_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 5
+
+[node name="SequenceC" type="Node2D" parent="." unique_id=667007001]
+y_sort_enabled = true
+position = Vector2(1400, 870)
+script = ExtResource("1_mkkx7")
+title = "C  Brick, Magician, Pigeon"
+
+[node name="Cage" type="Node2D" parent="SequenceC" unique_id=1420900769]
+position = Vector2(40, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(150, 14)
+
+[node name="CageL" type="Node2D" parent="SequenceC" unique_id=256804587]
+position = Vector2(40, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="CageR" type="Node2D" parent="SequenceC" unique_id=590795996]
+position = Vector2(176, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="CageF" type="Node2D" parent="SequenceC" unique_id=1723972554]
+position = Vector2(54, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(122, 14)
+
+[node name="Block" type="Node2D" parent="SequenceC" unique_id=1119522926]
+position = Vector2(115, 172)
+script = ExtResource("5_vks5c")
+track = Vector2(90, 0)
+id = "sequencec_block"
+look = "block"
+accepts = PackedStringArray("push")
+
+[node name="Lever" type="Node2D" parent="SequenceC" unique_id=2044081695]
+position = Vector2(115, 96)
+script = ExtResource("3_0cc6p")
+id = "sequencec_lever"
+accepts = PackedStringArray("summon")
+requires = Array[NodePath]([NodePath("../Block")])
+
+[node name="Back" type="Node2D" parent="SequenceC" unique_id=1212778550]
+position = Vector2(300, 30)
+script = ExtResource("2_6mkim")
+size = Vector2(200, 14)
+
+[node name="Left" type="Node2D" parent="SequenceC" unique_id=2004830872]
+position = Vector2(300, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="Right" type="Node2D" parent="SequenceC" unique_id=1100786126]
+position = Vector2(486, 44)
+script = ExtResource("2_6mkim")
+size = Vector2(14, 96)
+
+[node name="FrontL" type="Node2D" parent="SequenceC" unique_id=1189319539]
+position = Vector2(314, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(63, 14)
+
+[node name="FrontR" type="Node2D" parent="SequenceC" unique_id=218020973]
+position = Vector2(423, 126)
+script = ExtResource("2_6mkim")
+size = Vector2(63, 14)
+
+[node name="Gate" type="Node2D" parent="SequenceC" unique_id=1694736394]
+position = Vector2(400, 140)
+script = ExtResource("3_0cc6p")
+id = "sequencec_gate"
+look = "door"
+accepts = PackedStringArray()
+requires = Array[NodePath]([NodePath("../Lever")])
+follows = true
+solid = Vector2(46, 16)
+
+[node name="Chasm" type="Node2D" parent="SequenceC" unique_id=992298457]
+position = Vector2(314, 92)
+script = ExtResource("2_6mkim")
+kind = "gap"
+size = Vector2(172, 34)
+
+[node name="Bell" type="Node2D" parent="SequenceC" unique_id=1896830386]
+position = Vector2(440, 72)
+script = ExtResource("3_0cc6p")
+id = "sequencec_bell"
+look = "chime"
+accepts = PackedStringArray("any")
+reward = 5
+
+[node name="Plank" type="Node2D" parent="SequenceC" unique_id=99786667]
+position = Vector2(350, 76)
+script = ExtResource("4_npljx")
+exit = Vector2(0, 92)
+style = "drop"
+opened_by = PackedStringArray()
+id = "sequencec_plank"
+look = "plankway"
+accepts = PackedStringArray()

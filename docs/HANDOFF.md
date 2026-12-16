@@ -1,6 +1,17 @@
-# Handoff — 007E (implemented, awaiting manual approval)
+# Handoff — 008 (implemented, awaiting manual approval)
 
-Branch `milestone/007e`, committed locally as the 007E restoration point. Nothing pushed or merged.
+Branch `milestone/008`, on the 007E restoration commit `f46e840`. **008 is not committed.** Nothing pushed or merged. Stop here until approved; do not start 009.
+
+- Details, coverage, results and limitations: `docs/PROMPT_008_REPORT.md`.
+- Play it: Tab opens the wheel; backquote then `/teleport proving` opens the testing ground.
+- Check: `tests/008/test.gd` (headless or windowed), `tests/008/batch.sh` for the full set, `tests/008/perf.gd` (windowed) for frame time.
+- `references/nobody_saves_the_world/Build menu refernences.webp` is reference art from another game: keep it out of commits.
+
+---
+
+## Earlier: 007E (implemented, committed)
+
+Branch `milestone/007e`, committed locally as the 007E restoration point.
 
 - Details, coverage and limitations: `docs/PROMPT_007E_REPORT.md`.
 - Regenerate art with `python art_source/build.py`, then Godot `--import`, `python art_source/import_settings.py`, `--import`.

@@ -57,3 +57,17 @@ The game must look like a professionally illustrated cartoon world, not a set of
 - **Ground and shadow:** roads swell and narrow with grass over their edges, detail gathers in clusters rather than grids, cast shadows are drawn contours (`ground.py`), never skewed polygons.
 - Redraws keep canvas size, anchor and footprint so collision and placement do not move. Preserve approved character designs.
 - Build with `python art_source/build.py` (order matters: `vectorize` overwrites what `world`, `sites`, `rooms`, `ground` and `inkline` produce), then Godot `--import`, `python art_source/import_settings.py`, `--import` again. Inspect a render before calling art finished.
+
+## Permanent character switching standard · Prompt 008
+- One roster, one progression state. Switching goes through `main.switch_guest` and `Fighter.take_form`; never build a second character manager. The wheel is `scripts/menus/wheel.gd`, arrivals are `scripts/characters/transform.gd`.
+- A switch must never heal, refresh a cooldown, move charge or resources between guests, duplicate a summon or reward, or place a shape where it cannot stand. Health carries as a share of maximum. New per-guest resources are stored per guest.
+- Free in peace; a cooldown applies only while fighting. Refused mid-action, stunned or burrowed, and inside a dungeon run, which stays bound to its guest unless the user decides otherwise.
+- A new guest needs a portrait on the wheel, its own arrival effect, and entries in `resources/environment/traits.gd`.
+
+## Permanent environmental interaction standard · Prompt 008
+- Puzzles are built from `scripts/environment/` (`mechanism`, `passage`, `movable`, `terrain`, `spitter`, one `circuit` per arena), configured in the editor. Do not write a script per puzzle; extend a component when a new kind is needed.
+- A capability is an extension of the guest's existing kit. Abilities carry tags; the body-only tags in `Traits.EXCLUSIVE` must never come from an ability.
+- Never open a way through world boundaries or plain collision. Every required route must stay possible: pockets reached by a body-only route have a way out anyone can use, movables stay on tracks, timed barriers wait while occupied, and reset recovers a stranded guest.
+- Permanent state lives in region memory flags `env.<area>.<id>`, rewards in the claim ledger `env/<area>/<id>`. IDs stay stable across saves. Testing areas run in the developer sandbox and never write a slot.
+- Feedback is drawn, not written: a recognisable mark on the object, motion when it answers, a small refusal shake when it does not. No floating solutions or tutorial text.
+- Run `tests/008/test.gd` after touching any of this.

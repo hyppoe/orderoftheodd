@@ -9,12 +9,12 @@ const COMMANDS = {
 	"stars":"Grant Stars","abilities":"Use all to unlock interchangeable abilities","ultimate":"Fill the ultimate meter",
 	"nocooldown":"Toggle cooldown restrictions","heal":"Restore full health","spawn":"Spawn grub, spore, stump or dummy",
 	"killall":"Defeat enemies","boss":"Start the Gardener test encounter","difficulty":"Set a Rotten Roots difficulty",
-	"teleport":"Go to clearing, grove, inn, workshop, roots or landing","speed":"Set movement multiplier",
+	"teleport":"Go to clearing, grove, inn, workshop, roots, landing or proving","speed":"Set movement multiplier",
 	"hitboxes":"Show collision and attack range","reset":"Reset temporary modifiers"
 }
 const QUICK = [["All guests","/unlock all"],["Abilities","/abilities all"],["Invincible","/god"],["Heal","/heal"],
 	["Ultimate","/ultimate"],["Add a Grub","/spawn grub"],["Gardener","/boss gardener"],["Show hits","/hitboxes"]]
-const LOCATIONS = {"clearing":"woods","grove":"grove","inn":"room/inn","workshop":"room/workshop","roots":"surface","landing":"dungeon"}
+const LOCATIONS = {"clearing":"woods","grove":"grove","inn":"room/inn","workshop":"room/workshop","roots":"surface","landing":"dungeon","proving":"proving"}
 var game
 var entry: LineEdit
 var history: Array[String] = []

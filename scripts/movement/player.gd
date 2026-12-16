@@ -10,6 +10,9 @@ var peaceful := false
 var shallow := false
 var trail_time := 0.0
 var peaceful_speed := 1.0
+# Terrain layers this guest cannot cross, and whether the character wheel is up.
+var env_mask := 0
+var wheeling := false
 
 func setup(data):
 	pointer = get_viewport().get_mouse_position()
@@ -26,7 +29,7 @@ func _input(event):
 
 func fight(dt,axis):
 	fighter.tick(dt)
-	if fighter.health.hp<=0 or locked or (peaceful and fighter.hero_id!="mole"):return
+	if fighter.health.hp<=0 or locked or wheeling or (peaceful and fighter.hero_id!="mole"):return
 	if fighter.hero_id=="hyppoe" and fighter.field:
 		if Input.is_action_just_pressed("rune"):fighter.field.cycle()
 		if Input.is_action_just_pressed("rune_back"):fighter.field.cycle(-1)
@@ -59,7 +62,7 @@ func _physics_process(dt):
 		fight(dt,axis)
 		if fighter.health.hp<=0:return
 		$Actor.rapid = fighter.dodging() or fighter.move.get("id") in ["flash_flood","shell_cannon","dive_bomb","delivery"] or (fighter.field!=null and fighter.field.intangible>0)
-		collision_mask = 2 if $Actor.rapid else 6
+		collision_mask = (2 if $Actor.rapid else 6)|env_mask
 		$Actor.action_facing = Vector2.ZERO if fighter.move.is_empty() else fighter.aim
 		if not fighter.move.is_empty():fast = fighter.dodging() or fighter.move.id=="flash_flood"
 	var speed: float = profile.sprint if fast else profile.walk

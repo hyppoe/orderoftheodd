@@ -29,6 +29,9 @@ var playtime := 0.0
 var dirty := false
 var autosave := 20.0
 var save_status := ""
+var wheel
+const SWITCH_COOLDOWN := 6.0
+var switch_cooldown := 0.0
 var world_scene := "woods"
 var world_hero := "nobody"
 var world_position: Variant = null
@@ -64,6 +67,20 @@ func _ready():
 	notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notice.journal = journal
 	journal_layer.add_child(notice)
+	var wheel_layer := CanvasLayer.new()
+	wheel_layer.layer = 12
+	add_child(wheel_layer)
+	if not InputMap.has_action("wheel"):
+		InputMap.add_action("wheel")
+		var tab := InputEventKey.new()
+		tab.keycode = KEY_TAB
+		InputMap.action_add_event("wheel",tab)
+		var view := InputEventJoypadButton.new()
+		view.button_index = JOY_BUTTON_BACK
+		InputMap.action_add_event("wheel",view)
+	wheel = preload("res://scripts/menus/wheel.gd").new()
+	wheel.game = self
+	wheel_layer.add_child(wheel)
 	for action in {"third":KEY_F,"progression":KEY_P,"ultimate":KEY_X}:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -137,6 +154,7 @@ func go(screen: String, selected: int):
 			update_safe_position()
 			save_game()
 		current.process_mode = Node.PROCESS_MODE_DISABLED
+	if wheel:wheel.close()
 	index = selected
 	pending = screen
 	$Wipe.change(current==null)
@@ -144,12 +162,14 @@ func go(screen: String, selected: int):
 func load_screen():
 	if current:
 		current.queue_free()
-	if pending in ["woods","grove","return","dungeon","surface"] or pending.begins_with("room/") or pending.begins_with("door/"):
+	if pending in ["woods","grove","return","dungeon","surface","proving"] or pending.begins_with("room/") or pending.begins_with("door/"):
 		current = preload("res://scenes/world/woods.tscn").instantiate()
 		if pending=="dungeon":
 			current.set_script(preload("res://scripts/dungeon/room.gd"))
 		elif pending=="grove":
 			current.set_script(preload("res://scripts/world/grove.gd"))
+		elif pending=="proving":
+			current.set_script(preload("res://scripts/environment/proving.gd"))
 		else:
 			current.set_script(preload("res://scripts/region/region.gd"))
 	else:
@@ -200,40 +220,56 @@ func refresh_guest():
 			stats.hp = mini(stats.hp,fighter.health.maximum)
 	else:current.player.peaceful_speed = progression.speed_for(progression.Data.HEROES[index])
 
+func in_combat() -> bool:
+	if not current is Node2D or not current.player.fighter:return false
+	var f = current.player.fighter
+	if f.engaged_time>0 or f.alarm>0:return true
+	for foe in current.fighters:
+		if not foe.hero and foe.health.hp>0 and not foe.health.practice and foe.get_parent().visible and foe.global_position.distance_to(f.global_position)<220:return true
+	return false
+
+# Why the guest cannot become `id` right now; empty when they may.
+func switch_block(id: String) -> String:
+	var next := Codec.Progress.Data.HEROES.find(id)
+	if next<0 or not progression.unlocked_heroes.has(id):return "Not yet met"
+	if not current is Node2D or $Wipe.busy or pending=="title" or (console and console.closing):return "Not now"
+	if current.dungeon:return "The roots hold your shape"
+	if next==index:return ""
+	var player = current.player
+	if player.shallow:return "Not in this water"
+	if current.get("circuit") and not current.circuit.can_take(id):return "That shape cannot stand here"
+	var f = player.fighter
+	if f:
+		if f.health.hp<=0 or f.stun>0 or f.is_burrowed() or not f.move.is_empty():return "Mid-action"
+		if switch_cooldown>0 and in_combat():return "Catching breath"
+	return ""
+
 func switch_guest(id: String,force := false) -> bool:
 	var next := Codec.Progress.Data.HEROES.find(id)
-	if next<0 or not progression.unlocked_heroes.has(id) or not current is Node2D or current.dungeon or $Wipe.busy:return false
-	if not force and not journal.allowed() and not journal.visible:return false
-	if pending=="title" or (console and console.closing):return false
+	var why := switch_block(id)
+	# Developer commands may cut short an action or a cooldown, never strand the guest.
+	if force and why in ["Mid-action","Catching breath"]:why = ""
+	if why!="":return false
+	if not force and not journal.visible and not (wheel.open or journal.allowed()):return false
 	if next==index:return true
 	var player = current.player
-	if player.shallow:return false
 	var actor: Node2D = player.get_node("Actor")
 	var fighter = player.fighter
+	var fighting := in_combat()
+	if fighter:fighter.leave_form()
 	index = next
 	current.index = next
 	world_hero = id
 	player.setup(ROSTER[next])
-	if fighter:
-		var hp: int = fighter.health.hp
-		fighter.hero_id = id
-		fighter.kit = player.profile.kit
-		fighter.radius = player.profile.radius
-		fighter.move = {}
-		fighter.combo = 0
-		fighter.engaged_time = 0
-		fighter.charge = 0
-		fighter.field.effects.clear()
-		fighter.field.allies.clear()
-		fighter.field.statuses.clear()
-		fighter.refresh_permanent()
-		fighter.health.hp = mini(hp,fighter.health.maximum)
+	if fighter:fighter.take_form(id,player.profile)
 	refresh_guest()
-	actor.modulate = Color(.82,.74,.64,.32)
-	actor.scale = Vector2(.81,1.16)
-	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.tween_property(actor,"scale",Vector2.ONE,.29).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(actor,"modulate",Color.WHITE,.26)
+	for child in player.get_children():
+		if child.name.begins_with("Change"):child.free()
+	var change := preload("res://scripts/characters/transform.gd").new()
+	change.name = "Change"
+	player.add_child(change)
+	change.setup(id,actor)
+	if fighting:switch_cooldown = SWITCH_COOLDOWN
 	request_save()
 	return true
 
@@ -338,6 +374,8 @@ func _notification(what):
 	if what==NOTIFICATION_WM_CLOSE_REQUEST:quit_game()
 
 func _process(dt):
+	if current is Node2D and current.process_mode!=Node.PROCESS_MODE_DISABLED and not current.stopped:
+		switch_cooldown = maxf(0,switch_cooldown-dt)
 	if active_slot>=0 and current is Node2D and not $Wipe.busy and current.process_mode!=Node.PROCESS_MODE_DISABLED:
 		playtime += dt
 		autosave -= dt

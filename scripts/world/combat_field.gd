@@ -3,6 +3,8 @@ var fighters := []
 var audio := preload("res://scripts/audio/foley.gd").new()
 var shake := 0.0
 var defeat := 0.0
+# Set by arenas that hold environmental mechanisms.
+var circuit
 func fall():
 	defeat = .88
 
