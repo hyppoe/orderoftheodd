@@ -116,7 +116,9 @@ func draw_slots():
 		var data: Dictionary = entry.data
 		var elapsed := int(data.playtime)
 		write("%d:%02d:%02d" % [elapsed/3600,(elapsed/60)%60,elapsed%60],Vector2(x,143),.79)
-		var stars: int = data.progress.stars.size()
+		var ledger: Dictionary = data.progress.stars.duplicate()
+		Codec.Progress.Stars.migrate(ledger,data.progress.get("tier_clears",{}),data.progress.get("facts",{}))
+		var stars: int = Codec.Progress.Stars.count(ledger)
 		fit_line("%d %s   %d Scraps" % [stars,"Star" if stars==1 else "Stars",data.progress.scraps],Vector2(x,163),155,.77)
 		var heroes: Dictionary = data.progress.get("unlocked_heroes",{"nobody":true,"puddle":true})
 		var guests := PackedStringArray()

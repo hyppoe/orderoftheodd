@@ -2,6 +2,7 @@ extends RefCounted
 const Progress = preload("res://scripts/progression/state.gd")
 const Places = preload("res://scripts/region/places.gd")
 const Run = preload("res://scripts/dungeon/run.gd")
+const Regions = preload("res://resources/world/regions.gd")
 const FIELDS = {
 	"stars":true,"facts":true,"claims":true,"completed":true,"tier_clears":true,"keepsakes":true,"unlocked_heroes":true,"spellbook":true,
 	"counters":false,"mp":false,"globals":false,"abilities":false,"selected":false,"accomplishments":false
@@ -32,6 +33,7 @@ static func apply_progress(model,data: Dictionary):
 	model.run_serial = data.run_serial
 	for key in FIELDS:model.get(key).merge(data.get(key,{}),true)
 	model.loadouts.merge(data.get("loadouts",{}).duplicate(true),true)
+	Progress.Stars.migrate(model.stars,model.tier_clears,model.facts)
 	for hero in Progress.Data.HEROES:
 		if old and hero in ["nobody","puddle"] and model.mp[hero]<=10:
 			var points: int = model.mp[hero]
@@ -109,6 +111,8 @@ static func apply_memory(memory,data: Dictionary):
 
 static func scene_known(id: String) -> bool:
 	if id in ["woods","surface","grove","return"]:return true
+	# A region without a content scene cannot be loaded, so the journey resumes at the start.
+	if id.begins_with("region/"):return id.count("/")==2 and Regions.built(id.get_slice("/",1))
 	return id.get_slice("/",0) in ["room","door"] and id.count("/")==1 and Places.DESTINATIONS.has(id.get_slice("/",1))
 
 static func number(value: Variant, maximum := 1000000000.0) -> bool:

@@ -160,12 +160,14 @@ func go(screen: String, selected: int):
 func load_screen():
 	if current:
 		current.queue_free()
-	if pending in ["woods","grove","return","dungeon","surface","proving"] or pending.begins_with("room/") or pending.begins_with("door/"):
+	if pending in ["woods","grove","return","dungeon","surface","proving"] or pending.begins_with("room/") or pending.begins_with("door/") or pending.begins_with("region/"):
 		current = preload("res://scenes/world/woods.tscn").instantiate()
 		if pending=="dungeon":
 			current.set_script(preload("res://scripts/dungeon/room.gd"))
 		elif pending=="grove":
 			current.set_script(preload("res://scripts/world/grove.gd"))
+		elif pending.begins_with("region/"):
+			current.set_script(preload("res://scripts/world/region_host.gd"))
 		elif pending=="proving":
 			current.set_script(preload("res://scripts/environment/proving.gd"))
 		else:

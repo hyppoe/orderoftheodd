@@ -33,7 +33,7 @@ func model_checks():
 		var before := model.scraps
 		check(model.finish_run(serial,"nobody","victory",17,id,false),"settle tier "+id)
 		check(model.scraps>=before+expected+Tier.TIERS[id].first,"first clear payout")
-		check(model.stars.has("tier/"+id),"first clear star")
+		check(model.stars.has("dungeon/rotten_roots/"+id),"first clear star")
 		var stars := model.stars.size()
 		before = model.scraps
 		check(not model.finish_run(serial,"nobody","victory",17,id,false) and model.scraps==before,"same run cannot pay twice")

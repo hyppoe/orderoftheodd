@@ -71,7 +71,7 @@ func change_zoom(factor):
 
 func _process(dt):
 	world = game.current
-	if not world is Node2D or world.training:
+	if not world is Node2D or world.training or world.get("region_id"):
 		world = null
 		hide()
 		return

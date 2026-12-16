@@ -2,6 +2,7 @@ extends RefCounted
 const Data = preload("res://resources/progression/odd.gd")
 const Difficulty = preload("res://resources/dungeon/difficulty.gd")
 const Accomplishments = preload("res://resources/progression/accomplishments.gd")
+const Stars = preload("res://resources/progression/stars.gd")
 signal changed
 var unlocked_heroes := {"nobody":true}
 var legacy_borrowed := false
@@ -69,7 +70,7 @@ func accomplish(trigger: String):
 		changed.emit()
 		if count+1!=entry[3] or not credit("accomplishment/"+id,entry[6]):continue
 		var reward: String = entry[7] if entry.size()>7 else ""
-		if reward=="star":stars["accomplishment/"+id] = true
+		if reward=="star":award_star("accomplishment/"+id)
 		elif not reward.is_empty():keepsakes[reward] = true
 		toast("Accomplished: "+entry[0])
 
@@ -86,7 +87,7 @@ func requirements(rule: Dictionary) -> bool:
 		if rank(hero)<rule.ranks[hero]:return false
 	for id in rule.get("facts",[]):
 		if not facts.has(id):return false
-	return stars.size()>=rule.get("stars",0)
+	return star_count()>=rule.get("stars",0)
 
 func check_tree():
 	if not facts.has("odd.two_c") and requirements(Data.TREE["odd.two_c"]):discover("odd.two_c")
@@ -107,10 +108,20 @@ func discover(id: String):
 	var reward: Array = Data.MILESTONES.get(id,[])
 	if not reward.is_empty():
 		credit("milestone/"+id,reward[1])
-		if reward[0]:
-			stars[id] = true
-			toast("Star earned   "+str(stars.size())+" kept")
+		if reward[0]:award_star(id)
 	if id=="Nowhere":check_tree()
+
+# Each reward ID pays out once per save.
+func award_star(id: String) -> bool:
+	var amount := Stars.value(id)
+	if amount==0 or stars.has(id):return false
+	stars[id] = true
+	changed.emit()
+	toast("+%d %s   %d kept" % [amount,"Star" if amount==1 else "Stars",star_count()])
+	return true
+
+func star_count() -> int:
+	return Stars.count(stars)
 
 func begin_run() -> int:
 	run_serial += 1
@@ -128,9 +139,9 @@ func finish_run(id: int,hero: String,outcome: String,unbanked: int,tier := "stan
 		if not tier_clears.has(tier):
 			tier_clears[tier] = true
 			credit("tier/"+tier,Difficulty.TIERS[tier].first)
-			stars["tier/"+tier] = true
 			var next := Difficulty.ORDER.find(tier)+1
 			if next<Difficulty.ORDER.size():toast(Difficulty.TIERS[Difficulty.ORDER[next]].name+" unlocked")
+		award_star("dungeon/rotten_roots/"+tier)
 		accomplish("tier.any")
 		accomplish("tier."+tier)
 		if not damage_taken:accomplish("run.flawless")

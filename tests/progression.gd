@@ -120,7 +120,7 @@ func run():
 	run.unbanked = 12
 	run.damage_taken = true
 	game.current.complete_boss()
-	check(s.scraps==opening_balance+59 and s.stars.has("roots.gardener"),"real run result settled")
+	check(s.scraps==opening_balance+59 and s.stars.has("dungeon/rotten_roots/standard"),"real run result settled")
 	game.current.open_modal("summary")
 	check(s.scraps==opening_balance+59,"repeated modal does not repay")
 	await tap(KEY_ENTER,51)

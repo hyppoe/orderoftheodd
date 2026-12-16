@@ -157,7 +157,7 @@ func summary():
 	write("%s     %s" % [room.player.profile.title,stamp],Vector2(320,154),1.03)
 	fit("%s rooms     %s foes     %s curios" % [visit.states.size(),visit.defeated,visit.effects.stacks.size()],Vector2(320,184),342,.99)
 	fit("%s   +%d Scraps%s" % [visit.tuning().name,visit.payout,
-		"   First clear +%d and a Star" % visit.first_bonus if visit.first_bonus else ""],Vector2(320,216),343,.88,GOLD)
+		"   First clear +%d, %d Stars" % [visit.first_bonus,room.prefs.progression.Stars.TIERS[visit.tier]] if visit.first_bonus else ""],Vector2(320,216),343,.88,GOLD)
 	write("Seed "+str(visit.seed_value),Vector2(320,240),.70,CREAM)
 	write("Enter  Return to Nowhere",Vector2(320,271),1.1,GOLD)
 

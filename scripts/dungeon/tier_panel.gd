@@ -47,7 +47,7 @@ func _draw():
 	body(details.hint,Vector2(437,138),240,10,CREAM)
 	body("Scraps earned",Vector2(437,166),240,9,Color("cbb89d"))
 	write("%.2fx" % details.scraps,Vector2(437,184),1.25,CREAM)
-	var status := "Cleared" if progression.tier_clears.has(id) else "First clear +%d and a Star" % details.first
+	var status := "Cleared" if progression.tier_clears.has(id) else "First clear +%d Scraps, %d Stars" % [details.first,progression.Stars.TIERS[id]]
 	if not open:status = "Locked"
 	fit(status,Vector2(437,216),236,.9,GOLD if open else Color("b2a192"))
 	body("Seedbeds %d    Extra waves %d" % [details.beds,details.waves],Vector2(437,246),240,9,Color("cbb89d"))

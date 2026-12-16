@@ -1,0 +1,19 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/world/region_content.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/region_exit.gd" id="2"]
+[node name="Fixture" type="Node2D"]
+script = ExtResource("1")
+region_id = "discarded_woods"
+bounds = Rect2(0, 0, 640, 360)
+[node name="Depth" type="Node2D" parent="."]
+[node name="Arrivals" type="Node2D" parent="."]
+[node name="start" type="Marker2D" parent="Arrivals"]
+position = Vector2(320, 180)
+[node name="gate" type="Marker2D" parent="Arrivals"]
+position = Vector2(80, 180)
+[node name="Exits" type="Node2D" parent="."]
+[node name="out" type="Marker2D" parent="Exits"]
+position = Vector2(40, 180)
+script = ExtResource("2")
+to_region = "nowhere"
+to_arrival = "gate"

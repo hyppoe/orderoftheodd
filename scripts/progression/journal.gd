@@ -283,7 +283,7 @@ func _draw():
 	else:
 		if star_icon:draw_texture_rect(star_icon,Rect2(76,26,25,25),false)
 		if scrap_icon:draw_texture_rect(scrap_icon,Rect2(233,26,25,25),false)
-		write("%d Stars" % s.stars.size(),Vector2(164,38),1.02,GOLD)
+		write("%d Stars" % s.star_count(),Vector2(164,38),1.02,GOLD)
 		write("%d Scraps" % s.scraps,Vector2(336,38),1.02,GOLD)
 		write("Power %d" % s.power(),Vector2(497,38),1.02,GOLD)
 		for i in 5:
