@@ -144,6 +144,8 @@ const MILESTONES = {
 	"patched":[true,14],"rain":[true,12],"puddle.key":[true,12],
 	"rain.diary":[false,8],"lookout":[false,7],"nook":[false,5],"well":[false,4],
 	"roots.pickled_pea":[true,10],"roots.choir":[false,8],"roots.gardener":[false,20],
+	"conservatory.shutters":[false,8],"conservatory.mother_bloom":[false,20],
+	"mushrooms.chorus":[false,8],"mushrooms.spore_king":[false,20],
 	"odd.two_c":[true,12]
 }
 # Every requirement in a node must pass. Omitted fields impose no condition.

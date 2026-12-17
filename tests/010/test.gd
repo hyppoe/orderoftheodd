@@ -5,6 +5,9 @@ const Codec = preload("res://scripts/save/codec.gd")
 const Data = preload("res://resources/world/wilds_data.gd")
 const Bestiary = preload("res://resources/world/bestiary.gd")
 const Town = preload("res://resources/world/town_data.gd")
+const Run = preload("res://scripts/dungeon/run.gd")
+const Difficulty = preload("res://resources/dungeon/difficulty.gd")
+const Dungeons = preload("res://resources/world/dungeons.gd")
 const STEP := 16.0
 const HEROES := 17
 
@@ -64,6 +67,7 @@ func run():
 	await errands()
 	await doorways()
 	await forms()
+	await dungeons()
 	print("010 checks: %d, failures: %d" % [checks,fails])
 	quit(1 if fails else 0)
 
@@ -273,3 +277,121 @@ func forms():
 		game.prefs.progression.unlocked_heroes[heroes[i]] = true
 		await arrive("region/discarded_woods/camp",i)
 		ok(game.current.index==i and game.current.player.position.is_finite(),"the Woods hold "+heroes[i])
+
+# ------------------------------------------------------------------ the descents
+func enter_room(run,id: String):
+	run.current = id
+	run.direction = Vector2.UP
+	await arrive("dungeon",run.character)
+	var room = game.current
+	if room.modal=="intro":room.skip_intro()
+	room.player.fighter.health.god = true
+	await ticks(3)
+	return room
+
+func clear_room(room):
+	for i in 40:
+		for f in room.fighters.duplicate():
+			if not f.hero:f.health.damage(9999,Vector2.ZERO,0)
+		await ticks(20)
+		if room.modal=="draft":room.choose()
+		if room.state()!="active":return
+
+func dungeons():
+	var progression = game.prefs.progression
+	for dungeon in ["rotten_roots","overgrown_conservatory","beneath_mushrooms"]:
+		ok(Dungeons.implemented(dungeon),"built: "+dungeon)
+		# Every tier lays out a valid, saveable place, many seeds over.
+		for tier in Difficulty.ORDER:
+			var bad := 0
+			for seed_value in range(1,31):
+				var run = Run.create(0,seed_value*97,tier,dungeon)
+				if not run:
+					bad += 1
+					continue
+				run.current = "hall"
+				run.enter()
+				run.progression_id = 1
+				run.stats = {"hp":10,"cd":{},"boost":0.0,"immune":0.0}
+				var f := {"dungeon":dungeon,"layout":run.layout,"tier":tier,"hero":"nobody","room":"hall"}
+				if not Codec.playable_run(f):bad += 1
+			ok(bad==0,"%s %s: %d bad layouts" % [dungeon,tier,bad])
+	var index := 0
+	for dungeon in ["overgrown_conservatory","beneath_mushrooms","rotten_roots"]:
+		for tier in Difficulty.ORDER:
+			index += 1
+			var run = Run.create(0,500+index,tier,dungeon)
+			run.progression_id = progression.begin_run() if progression.has_method("begin_run") else index+50
+			progression.run_serial = maxi(progression.run_serial,run.progression_id)
+			game.prefs.visit = run
+			var everything: bool = tier in ["standard","peculiar"]
+			# Fighting rooms: monsters arrive, the air does its work, the room clears.
+			for id in (["nest","spores","ridge","under","mill","hollow"] if everything else ["mill"]):
+				var room = await enter_room(run,id)
+				ok(room.fighters.size()>1,"%s %s %s has monsters" % [dungeon,tier,id])
+				if dungeon!="rotten_roots":
+					ok(room.climate!=null,"%s %s has its air" % [dungeon,id])
+					await ticks(230)
+					ok(room.hazards!=null and room.hazards.list.size()>0,"%s %s hazards gather" % [dungeon,id])
+				await clear_room(room)
+				ok(room.state()=="cleared","%s %s %s clears (%s)" % [dungeon,tier,id,room.state()])
+				if room.modal=="draft":room.choose()
+			if dungeon!="rotten_roots":
+				# The puzzle, in the wrong order and then the right one.
+				var room = await enter_room(run,"chimes")
+				var order: Array = room.template.order
+				for key in [order[1],order[0],order[1],order[2]]:
+					room.action = key
+					room.stopped = false
+					Input.action_release("inspect")
+					var press := InputEventAction.new()
+					press.action = "inspect"
+					press.pressed = true
+					room.player.position = room.fixtures[key].position+Vector2(0,30)
+					await ticks(2)
+					room.action = key
+					room._input(press)
+				ok(room.state()=="solved","%s %s puzzle solves (%s)" % [dungeon,tier,room.state()])
+				if room.modal=="draft":room.choose()
+				for id in ["lost","accountant","box","tin","lamp","gate","hall"]:
+					room = await enter_room(run,id)
+					ok(room.template!=null,"%s %s loads" % [dungeon,id])
+			# The ruler of the place.
+			var room = await enter_room(run,"garden")
+			var boss = room.boss
+			ok(boss!=null,"%s boss appears" % dungeon)
+			await ticks(30)
+			var seen := {}
+			for share in [1.0,.6,.3]:
+				boss.f.health.hp = int(boss.f.health.maximum*share)
+				for i in 700:
+					await physics_frame
+					room.player.fighter.health.god = true
+					if dungeon!="rotten_roots" and boss.state=="wind":seen[boss.kinds[boss.attack]+str(boss.phase)] = true
+					if tier!="standard" and tier!="peculiar" and i>240:break
+				if share<1.0:ok(boss.phase==(1 if share>.5 else 2),"%s %s boss reaches phase %d (%d, %s)" % [dungeon,tier,1 if share>.5 else 2,boss.phase,boss.state])
+			if dungeon!="rotten_roots" and everything:ok(seen.size()>=8,"%s %s boss varies its blows: %s" % [dungeon,tier,seen.keys()])
+			var key: String = progression.tier_key(tier,dungeon)
+			var stars_before: int = progression.star_count()
+			var first: bool = not progression.tier_clears.has(key) and not progression.stars.has("dungeon/%s/%s" % [dungeon,tier])
+			boss.f.health.damage(99999,Vector2.ZERO,0)
+			for i in 400:
+				await physics_frame
+				if room.modal=="summary":break
+			ok(room.modal=="summary" and run.outcome=="victory","%s %s victory" % [dungeon,tier])
+			ok(progression.tier_clears.has(key),"clear recorded: "+key)
+			if first:ok(progression.star_count()>stars_before,"%s gives Stars" % key)
+			ok(game.prefs.memory.seen.has(Dungeons.boss_fact(dungeon)),"journal learns "+dungeon)
+			ok(game.home_screen().begins_with("region/discarded_woods/"),"home is in the Woods: "+game.home_screen())
+	# A descent suspended at a room's door comes back as the same place.
+	for dungeon in ["overgrown_conservatory","beneath_mushrooms"]:
+		var run = Run.create(0,77,"severe",dungeon)
+		run.progression_id = progression.run_serial+1
+		progression.run_serial += 1
+		game.prefs.visit = run
+		var room = await enter_room(run,"nest")
+		var data: Dictionary = run.checkpoint
+		ok(data.get("dungeon")==dungeon and Codec.valid_run(data,Codec.snapshot(progression)),"%s checkpoint is valid" % dungeon)
+		ok(Codec.playable_run(data),"%s checkpoint is playable" % dungeon)
+		var back = Run.from_checkpoint(data)
+		ok(back!=null and back.dungeon==dungeon and back.current=="nest","%s resumes where it was" % dungeon)

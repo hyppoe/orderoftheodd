@@ -4,8 +4,8 @@ extends RefCounted
 # Columns: region, kind (main, optional, secret), implemented.
 const LIST := {
 	"rotten_roots":["discarded_woods","main",true],
-	"overgrown_conservatory":["discarded_woods","main",false],
-	"beneath_mushrooms":["discarded_woods","optional",false],
+	"overgrown_conservatory":["discarded_woods","main",true],
+	"beneath_mushrooms":["discarded_woods","optional",true],
 	"buried_kingdom":["dustlands","main",false],
 	"wandering_ruins":["dustlands","optional",false],
 	"tomb_nameless":["dustlands","optional",false],
@@ -38,6 +38,25 @@ const LIST := {
 # What the journal records when a dungeon's boss falls. Never rename.
 const BOSS_FACTS := {"rotten_roots":"roots.gardener","overgrown_conservatory":"conservatory.mother_bloom","beneath_mushrooms":"mushrooms.spore_king"}
 const NAMES := {"rotten_roots":"Rotten Roots","overgrown_conservatory":"The Overgrown Conservatory","beneath_mushrooms":"Beneath the Mushrooms"}
+
+# How each built descent speaks about itself.
+const STYLE := {
+	"rotten_roots":{"met":"gardener.met","story":["The Gardener","You're not supposed to grow there."],"boss":"The Gardener",
+		"leave":"Leave these roots?","won":"The roots can grow","lost":"Taken by the roots","trophy":"Found a living sprout",
+		"cleared":"The roots loosen","more":"More under the roots","hints":{}},
+	"overgrown_conservatory":{"met":"bloom.met","story":["Mother Bloom","Little seed. You have come up in the wrong bed."],"boss":"Mother Bloom",
+		"leave":"Leave the glasshouse?","won":"The glass lets light in","lost":"Taken into the beds","trophy":"Found a seed with a name on it",
+		"cleared":"The leaves draw back","more":"Something else is sprouting",
+		"hints":{"standard":"Daylight and poisonous growth.","challenging":"Mixed company and shorter attack gaps.",
+			"severe":"Reinforcements and wider growth.","nightmare":"Harrying monsters and doubled growth.",
+			"peculiar":"Extra waves, rushing monsters and a restless Bloom."}},
+	"beneath_mushrooms":{"met":"king.met","story":["The Spore King","Hush. The others are still remembering you."],"boss":"The Spore King",
+		"leave":"Leave the hollow?","won":"The colony falls quiet","lost":"Kept by the colony","trophy":"Found a light that stayed lit",
+		"cleared":"The spores settle","more":"The colony stirs",
+		"hints":{"standard":"Drifting spores and failing sight.","challenging":"Mixed company and shorter attack gaps.",
+			"severe":"Reinforcements and hunting spores.","nightmare":"Spores that follow, a swifter colony.",
+			"peculiar":"Extra waves, thick clouds and a restless King."}}
+}
 
 static func boss_fact(id: String) -> String:
 	return BOSS_FACTS.get(id,"boss."+id)

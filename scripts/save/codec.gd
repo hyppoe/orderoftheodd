@@ -149,7 +149,7 @@ static func valid_run(data: Variant,progress: Dictionary) -> bool:
 	if not data.get("secret") is bool or not data.get("damage_taken") is bool:return false
 	if not data.get("notes") is Array or data.notes.size()>3:return false
 	for name in data.notes:
-		if name not in ["bell0","bell1","bell2"]:return false
+		if name not in ["bell0","bell1","bell2","valve0","valve1","valve2","cap0","cap1","cap2"]:return false
 	for key in ["seconds","cup","brace"]:
 		if not number(data.get(key)):return false
 	if data.get("direction") not in [Vector2.UP,Vector2.DOWN,Vector2.LEFT,Vector2.RIGHT]:return false
@@ -182,7 +182,17 @@ static func valid_run(data: Variant,progress: Dictionary) -> bool:
 	return data.get("layout") is Dictionary
 
 static func playable_run(data: Dictionary) -> bool:
-	if data.is_empty() or data.dungeon!="rotten_roots" or not Run.Difficulty.TIERS.has(data.tier):return false
+	if data.is_empty() or not Run.Dungeons.STYLE.has(data.dungeon) or not Run.Difficulty.TIERS.has(data.tier):return false
+	var theme: String = Run.Wilds.THEMES.get(data.dungeon,"")
+	var arts := ["hall","nest","lamp","spores","mill","gate","chimes","tin","box","accountant","lost","garden"]
+	var props := ["shelfroot","box","bell0","bell1","bell2","lampstand","jar","accountant","rake"]
+	var order := ["bell0","bell2","bell1"]
+	var foes: Array = Run.Generator.COST.keys()
+	if theme!="":
+		arts = arts.map(func(art):return theme+"_"+art)
+		props = ["box","lampstand","rake","planter","capstool","valve0","valve1","valve2","cap0","cap1","cap2","sunvalve","glowcap","glowcap2","potting_table","elder_cap","seedjar","sleeper"]
+		order = Run.Wilds.PUZZLE[data.dungeon]
+		foes = Run.Wilds.KINDS[data.dungeon]
 	if data.hero not in Progress.Data.HEROES:return false
 	var layout: Dictionary = data.layout
 	if not layout.get("rooms") is Dictionary or not layout.get("links") is Array:return false
@@ -192,13 +202,13 @@ static func playable_run(data: Dictionary) -> bool:
 		if not stable_id(id) or not room is Dictionary:return false
 		var standard = Run.Generator.Roots
 		if not room.get("cell") is Vector2 or not room.cell.is_finite() or room.get("ports")!=standard.PORTS or room.get("size")!=standard.DIM or room.get("bounds")!=standard.BOUNDS:return false
-		if room.get("art") not in ["hall","nest","lamp","spores","mill","gate","chimes","tin","box","accountant","lost","garden"]:return false
+		if room.get("art") not in arts:return false
 		if room.get("type") not in ["entrance","combat","hard","rest","puzzle","reward","strange","secret","gate","seal","boss"]:return false
 		if not room.get("props") is Array or room.props.size()>20 or not room.get("title") is String:return false
 		for prop in room.props:
 			if not valid_placement(prop):return false
-			if prop[0] not in ["shelfroot","box","bell0","bell1","bell2","lampstand","jar","accountant","rake"]:return false
-		if room.type=="puzzle" and room.get("order")!=["bell0","bell2","bell1"]:return false
+			if prop[0] not in props:return false
+		if room.type=="puzzle" and room.get("order")!=order:return false
 		if room.type=="reward" and (not room.get("reward") is Dictionary or not number(room.reward.get("amount"),20)):return false
 		if room.type=="rest" and not number(room.get("recovery",4),20):return false
 		if room.type in ["combat","hard"]:
@@ -206,7 +216,7 @@ static func playable_run(data: Dictionary) -> bool:
 			for wave in room.waves:
 				if not wave is Array or wave.is_empty() or wave.size()>12:return false
 				for spawn in wave:
-					if not valid_placement(spawn) or spawn[0] not in Run.Generator.COST:return false
+					if not valid_placement(spawn) or spawn[0] not in foes:return false
 	for link in layout.links:
 		if not link is Array or link.size() not in [2,3] or not stable_id(link[0]) or not stable_id(link[1]):return false
 		if link.size()==3 and link[2] not in ["","hidden"]:return false

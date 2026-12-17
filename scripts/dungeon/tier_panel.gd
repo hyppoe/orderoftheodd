@@ -46,7 +46,7 @@ func _draw():
 	var open: bool = progression.tier_open(id,dungeon)
 	board(Rect2(304,90,266,181),Color("5a473b"))
 	fit(details.name,Vector2(437,112),230,1.35,GOLD)
-	body(details.hint,Vector2(437,138),240,10,CREAM)
+	body(Dungeons.STYLE[dungeon].hints.get(id,details.hint),Vector2(437,138),240,10,CREAM)
 	body("Scraps earned",Vector2(437,166),240,9,Color("cbb89d"))
 	write("%.2fx" % details.scraps,Vector2(437,184),1.25,CREAM)
 	var status := "Cleared" if progression.tier_clears.has(progression.tier_key(id,dungeon)) else "First clear +%d Scraps, %d Stars" % [details.first,progression.Stars.TIERS[id]]

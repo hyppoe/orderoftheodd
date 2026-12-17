@@ -613,7 +613,7 @@ func progress_bar(r: Rect2,amount: float,tint: Color):
 func milestones(s):
 	var titles := {"patched":"Helped Tack","rain":"Solved the rain caps","puddle.key":"Found the island key",
 		"rain.diary":"Found the rain diary","lookout":"The lost lookout","nook":"The dry nook","well":"The well",
-		"roots.pickled_pea":"The Pickled Pea","roots.choir":"Brass Choir","roots.gardener":"Defeated The Gardener","odd.two_c":"Kindred Oddities"}
+		"roots.pickled_pea":"The Pickled Pea","roots.choir":"Brass Choir","roots.gardener":"Defeated The Gardener","conservatory.shutters":"Three Shutters","conservatory.mother_bloom":"Defeated Mother Bloom","mushrooms.chorus":"The Chorus","mushrooms.spore_king":"Defeated the Spore King","odd.two_c":"Kindred Oddities"}
 	var i := 0
 	for id in Data.MILESTONES:
 		var reward = Data.MILESTONES[id]

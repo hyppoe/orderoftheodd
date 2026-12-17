@@ -38,5 +38,5 @@ func _draw():
 		modulate.a = 1
 		position.y = 0
 		if room.action!="":
-			var label = {"exit":"Through","surface":"Return to woods","locked":"Inspect roots","crack":"Listen","lampstand":"Rest","box":"Open","rake":"Inspect","jar":"Inspect","accountant":"Talk"}.get(room.action,"Ring")
-			write("E  "+label,Vector2(320,335),1.04)
+			var label = {"exit":"Through","surface":"Return to woods","locked":"Inspect roots","crack":"Listen","lampstand":"Rest","box":"Open","rake":"Inspect","jar":"Inspect","accountant":"Talk","sunvalve":"Turn","glowcap":"Strike","glowcap2":"Strike","valve0":"Turn","valve1":"Turn","valve2":"Turn","cap0":"Tap","cap1":"Tap","cap2":"Tap","seedjar":"Inspect","sleeper":"Inspect","potting_table":"Read","elder_cap":"Listen"}.get(room.action,"Ring")
+			write("E  "+label,Vector2(320,318 if room.running() else 335),1.04)

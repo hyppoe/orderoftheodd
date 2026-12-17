@@ -8,6 +8,8 @@ var home: Vector2
 var time := 0.0
 var wander := Vector2.RIGHT
 var dead := 0.0
+var lift := 28.0
+var turns := false
 
 func setup(arena,id,at):
 	kind = id
@@ -21,6 +23,13 @@ func setup(arena,id,at):
 	$Feet.shape.radius = f.radius*.83
 	$Body.texture = load("res://assets/illustrated/training_dummy.svg" if kind=="dummy" else "res://assets/combat/"+kind+".svg")
 	$Body.hframes = 7
+	if kind in ["grub","spore","stump"]:
+		# The Roots' own creatures, redrawn as the monsters they are.
+		$Body.texture = load("res://assets/beasts/"+kind+".svg")
+		$Body.hframes = 12
+		lift = 30.0
+		turns = true
+		$Body.position.y = -lift
 	time = at.x*.04
 	queue_redraw()
 
@@ -91,7 +100,7 @@ func _physics_process(dt):
 		$Feet.disabled = true
 		$Body.frame = 6
 		$Body.rotation = dead*3
-		$Body.position.y = -28-sin(dead*8)*11
+		$Body.position.y = -lift-sin(dead*8)*11
 		modulate.a = maxf(0,1-dead*2.6)
 		if dead>.4:
 			f.arena.fighters.erase(f)
@@ -121,7 +130,10 @@ func _physics_process(dt):
 		else:squash = -.1
 	if f.blink>0:frame = 5
 	$Body.frame = frame
+	if turns:
+		var look: float = velocity.x if moving else f.arena.player.position.x-position.x
+		if absf(look)>4:$Body.flip_h = look<0
 	$Body.scale = Vector2(1-squash*.55,1+squash)
-	$Body.position.y = -28*$Body.scale.y
+	$Body.position.y = -lift*$Body.scale.y
 	$Body.rotation = sin(time*14)*.09 if moving else 0.0
 	$Body.modulate = Color(2.6,1.65,1.5) if f.blink>.07 else Color.WHITE

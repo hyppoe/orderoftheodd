@@ -57,7 +57,7 @@ func _draw():
 	match modal:
 		"intro":
 			board(Rect2(149,38,342,85),Color("554032"),true)
-			write("The Gardener",Vector2(320,78),2.1,GOLD,999,0,true)
+			write(room.style.boss,Vector2(320,78),2.1,GOLD,999,0,true)
 			write("Enter  Skip",Vector2(320,327),.96,CREAM)
 		"draft":draft()
 		"inventory":inventory()
@@ -73,7 +73,7 @@ func _draw():
 				write(room.get_parent().save_status,Vector2(320,281),.72,GOLD)
 		"abandon":
 			board(Rect2(135,99,370,165),Color("514034"),true)
-			write("Leave these roots?",Vector2(320,135),1.54,GOLD)
+			write(room.style.leave,Vector2(320,135),1.54,GOLD)
 			fit("Keep %d%% of earned Scraps" % roundi(room.Run.Difficulty.RETENTION.abandoned*100),Vector2(320,184),322,.90)
 			write("Enter  Abandon     Esc  Back",Vector2(320,228),.86)
 
@@ -149,9 +149,9 @@ func summary():
 	board(Rect2(126,43,388,269),Color("534035"),true)
 	var visit = room.visit
 	var won: bool = visit.outcome=="victory"
-	var title: String = {"victory":"The roots can grow","defeat":"Taken by the roots","abandoned":"Back to the surface"}[visit.outcome]
+	var title: String = {"victory":room.style.won,"defeat":room.style.lost,"abandoned":"Back to the surface"}[visit.outcome]
 	write(title,Vector2(320,85),minf(1.72,341.0/measure(title)),GOLD,999,0,true)
-	if won:write("Found a living sprout",Vector2(320,122),1.06,CREAM)
+	if won:write(room.style.trophy,Vector2(320,122),1.06,CREAM)
 	var seconds := int(visit.seconds)
 	var stamp := "%d:%02d" % [seconds/60,seconds%60]
 	write("%s     %s" % [room.player.profile.title,stamp],Vector2(320,154),1.03)
@@ -159,7 +159,7 @@ func summary():
 	fit("%s   +%d Scraps%s" % [visit.tuning().name,visit.payout,
 		"   First clear +%d, %d Stars" % [visit.first_bonus,room.prefs.progression.Stars.TIERS[visit.tier]] if visit.first_bonus else ""],Vector2(320,216),343,.88,GOLD)
 	write("Seed "+str(visit.seed_value),Vector2(320,240),.70,CREAM)
-	write("Enter  Return to Nowhere",Vector2(320,271),1.1,GOLD)
+	write("Enter  Return to the Woods",Vector2(320,271),1.1,GOLD)
 
 func boss_bar():
 	var boss = room.boss
@@ -170,9 +170,10 @@ func boss_bar():
 		Organic.brush(self,PackedVector2Array([Vector2(213,32),Vector2(213+107*fraction,30),Vector2(213+214*fraction,32)]),Color("bd7961"),6.5)
 	for i in 3:
 		rarity(Vector2(294+26*i,43),2 if boss.phase==i else 0)
-	write("The Gardener",Vector2(320,11),.85,GOLD)
+	write(room.style.boss,Vector2(320,11),.85,GOLD)
 	if boss.state in ["wind","phase"]:
-		write(PHASES[boss.phase] if boss.state=="phase" else boss.NAMES[boss.attack],Vector2(320,60),.83,CREAM)
+		var names: Array = boss.get("phases") if boss.get("phases")!=null else PHASES
+		write(names[boss.phase] if boss.state=="phase" else boss.NAMES[boss.attack],Vector2(320,318 if boss.get("title")!=null else 60),.83,CREAM)
 	elif boss.state=="defeat":
-		write("Let it grow.",Vector2(320,325),1.1,GOLD)
+		write(boss.get("epitaph") if boss.get("epitaph")!=null else "Let it grow.",Vector2(320,325),1.1,GOLD)
 

@@ -119,7 +119,8 @@ func _process(dt):
 		legend = {"entrance":"Way out","fight":"Battle","clear":"Cleared","puzzle":"Bells","reward":"Reward","rest":"Rest","seal":"Approach"}
 		if world.running():
 			legend.land = "Encounter"
-			legend.boss = "Gardener"
+			legend.boss = world.style.boss if world.get("style") else "Gardener"
+			legend.puzzle = {"":"Bells","conservatory":"Shutters","mushrooms":"Chorus"}.get(world.get("theme"),"Bells")
 			icons.boss = icons.fight
 			if world.visit.rooms.garden and not world.visit.states.has("garden"):legend.erase("boss")
 		if world.visit.secret:legend.secret = "Secret"

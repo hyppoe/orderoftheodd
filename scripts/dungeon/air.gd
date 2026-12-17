@@ -1,7 +1,13 @@
 extends Node2D
 const Organic = preload("res://scripts/art/organic.gd")
 const ARCH = preload("res://assets/roots/arch.svg")
+# Barrier growth per descent: shadow, stem, light.
+const BARS := {"":["321e24","88462d","bf7643"],"conservatory":["1e2a1c","55743a","9cb45a"],"mushrooms":["2a2038","8a7c9c","cfe8e0"]}
 var room
+# Held, or the picture is freed before it is drawn.
+var doorway: Texture2D
+func _ready():
+	if room.theme!="":doorway = load("res://assets/dens/arch_%s.svg" % room.theme)
 func _process(_dt):queue_redraw()
 func _draw():
 	draw_pressure()
@@ -14,17 +20,22 @@ func _draw():
 			Organic.dot(self,pt+Vector2(0,11),2,Color("fbb34f"))
 			continue
 		draw_set_transform(pt,Vector2.UP.angle_to(dir),Vector2(1,.56 if dir!=Vector2.UP else 1))
-		draw_texture(ARCH,Vector2(-54,-85))
+		if room.theme=="":draw_texture(ARCH,Vector2(-54,-85))
+		else:draw_texture(doorway,Vector2(-54,-90))
 		if room.barrier>0 and (edge.tag=="choir" or room.template.wave.size()>0 or room.template.type=="boss"):
 			for j in 5:
 				var a = Vector2(-41 if j%2 else 41,-12-j*13)
 				var b = Vector2(-a.x, -66+j*13)
 				var end = a.lerp(b,room.barrier)
 				var path = PackedVector2Array([a,(a+end)*.5+Vector2(0,sin(t+j)*6),end])
-				draw_polyline(path,Color("321e24"),15)
-				draw_polyline(path,Color("88462d"),8)
-				draw_polyline(path,Color("bf7643"),2)
+				var bars: Array = BARS[room.theme]
+				draw_polyline(path,Color(bars[0]),15)
+				draw_polyline(path,Color(bars[1]),8)
+				draw_polyline(path,Color(bars[2]),2)
 		draw_set_transform(Vector2.ZERO)
+	if room.theme!="":
+		drift(t)
+		return
 	for x in [93,184,437,520]:
 		for k in 3:
 			var a = Vector2(x+k*8,0)
@@ -50,6 +61,20 @@ func _draw():
 		draw_set_transform(Vector2.ZERO)
 	if fmod(t,6)>4.6:
 		for x in [395,405]:Organic.dot(self,Vector2(x+4*sin(t*5),21),3,Color("e49f62"))
+
+# Pollen under broken glass; slow spores in the caves.
+func drift(t: float):
+	if room.template.type=="rest":
+		for r in [57,83,110]:Organic.dot(self,Vector2(320,162),r+sin(t)*3,Color("ffc54e1e"))
+	if not room.prefs.waves:return
+	var cave: bool = room.theme=="mushrooms"
+	for i in 26:
+		var p := Vector2(40+fmod(i*149+t*(3 if cave else 9),560)+10*sin(i+t*.7),325-fmod(t*(7 if cave else -5)+i*67+2800,250))
+		var glow := Color("7ce8d4") if cave else Color("ffe9a8")
+		if i%3==0:
+			Organic.dot(self,p,6,Color(glow,.13))
+			Organic.dot(self,p,1.8,Color(glow,.85))
+		else:Organic.dot(self,p,1.1,Color(glow,.5))
 
 func draw_pressure():
 	if room.root_clock<=0 or room.root_clock>room.ROOT_WARNING or room.state()!="active" or room.boss:return

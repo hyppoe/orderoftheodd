@@ -2,6 +2,8 @@
 from math import cos, pi, sin
 from random import Random
 
+import dens_bosses
+import dens_rooms
 import nowhere_kit as kit
 from nowhere_kit import INK, Pen, oval, spline
 
@@ -72,7 +74,8 @@ def build():
         pen = Pen()
         draw(pen)
         pen.save(name, art)
-    print(f"{len(art)} den pieces")
+    count = len(art) + dens_rooms.build(OUT) + dens_bosses.build(OUT)
+    print(f"{count} den pieces")
 
 
 if __name__ == "__main__":

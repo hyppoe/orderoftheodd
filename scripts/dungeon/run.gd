@@ -1,6 +1,8 @@
 extends "res://scripts/dungeon/visit.gd"
 const Generator = preload("res://resources/dungeon/generator.gd")
 const Difficulty = preload("res://resources/dungeon/difficulty.gd")
+const Wilds = preload("res://resources/dungeon/wilds_generator.gd")
+const Dungeons = preload("res://resources/world/dungeons.gd")
 const Heroes = preload("res://resources/progression/odd.gd")
 const Upgrades = preload("res://scripts/dungeon/upgrades.gd")
 var dungeon := "rotten_roots"
@@ -37,12 +39,12 @@ func _init(data: Dictionary, run_seed: int, hero: int):
 	effects = Upgrades.new(seed_value ^ 57109)
 
 static func create(hero: int, run_seed: int,tier_id := "standard",dungeon := "rotten_roots"):
-	if not Difficulty.TIERS.has(tier_id) or dungeon!="rotten_roots":return null
-	var data = Generator.generate(run_seed,tier_id)
+	if not Difficulty.TIERS.has(tier_id) or not Dungeons.STYLE.has(dungeon):return null
+	var data = Wilds.generate(run_seed,tier_id,dungeon) if Wilds.THEMES.has(dungeon) else Generator.generate(run_seed,tier_id)
 	if not Generator.validate(data):
-		push_error("Rejected Rotten Roots seed %s" % run_seed)
+		push_error("Rejected %s seed %s" % [dungeon,run_seed])
 		return null
-	print("Rotten Roots seed ",run_seed," character ",hero)
+	print(Dungeons.NAMES[dungeon]," seed ",run_seed," character ",hero)
 	var run = load("res://scripts/dungeon/run.gd").new(data,run_seed,hero)
 	run.tier = tier_id
 	run.dungeon = dungeon
@@ -106,7 +108,7 @@ func commit(progression,memory):
 func capture_entry(f):
 	remember(f)
 	checkpoint = {
-		"dungeon":"rotten_roots","layout":layout,"seed":seed_value,"id":progression_id,
+		"dungeon":dungeon,"layout":layout,"seed":seed_value,"id":progression_id,
 		"hero":Heroes.HEROES[character],"tier":tier,"room":current,"direction":direction,
 		"states":states.duplicate(),"discovered":discovered.duplicate(),"secret":secret,
 		"notes":notes.duplicate(),"stats":stats.duplicate(true),"seconds":seconds,
@@ -122,6 +124,7 @@ static func from_checkpoint(data: Dictionary):
 	if hero<0 or not Difficulty.TIERS.has(data.tier):return null
 	var run = load("res://scripts/dungeon/run.gd").new(data.layout,data.seed,hero)
 	run.tier = data.tier
+	run.dungeon = data.dungeon
 	run.progression_id = data.id
 	run.current = data.room
 	run.direction = data.direction

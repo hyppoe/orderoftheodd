@@ -1,5 +1,6 @@
 extends "res://scripts/world/combat_field.gd"
 const Run = preload("res://scripts/dungeon/run.gd")
+const Bestiary = preload("res://resources/world/bestiary.gd")
 var visit
 var template
 var fixtures := {}
@@ -25,11 +26,18 @@ var wave_wait := 0.0
 var root_clock := 0.0
 var room_damage := false
 var root_mark := Vector2.ZERO
+var dungeon_id := "rotten_roots"
+var theme := ""
+var style: Dictionary
+var climate
 const ROOT_WARNING := .95
 const ROOT_RADIUS := 29.0
 
 func running() -> bool:
 	return visit is Run
+
+func plain(kind: String) -> bool:
+	return kind in ["grub","spore","stump"]
 
 func setup(_screen,roster,selected,settings):
 	dungeon = true
@@ -40,11 +48,18 @@ func setup(_screen,roster,selected,settings):
 	sound = get_parent().underground
 	visit = prefs.visit
 	template = visit.enter()
+	if running():dungeon_id = visit.dungeon
+	theme = Run.Wilds.THEMES.get(dungeon_id,"")
+	style = Run.Dungeons.STYLE[dungeon_id]
 	barrier = 1.0 if state() in ["active","incomplete"] else 0.0
-	$Ground.scale = Vector2.ONE*.5
-	var folder = "res://assets/illustrated/roots_" if template.art in ["garden","box","accountant"] else "res://assets/roots/"
-	$Ground.texture = load(folder+template.art+".svg")
-	if folder.ends_with("roots_"):$Ground.scale = Vector2.ONE/3
+	if theme!="":
+		$Ground.scale = Vector2.ONE
+		$Ground.texture = load("res://assets/dens/"+template.art+".svg")
+	else:
+		$Ground.scale = Vector2.ONE*.5
+		var folder = "res://assets/illustrated/roots_" if template.art in ["garden","box","accountant"] else "res://assets/roots/"
+		$Ground.texture = load(folder+template.art+".svg")
+		if folder.ends_with("roots_"):$Ground.scale = Vector2.ONE/3
 	$Overlay/Leaves.hide()
 	add_child(audio)
 	var bounds: Rect2 = template.bounds
@@ -69,7 +84,7 @@ func setup(_screen,roster,selected,settings):
 		root_clock = visit.tuning().pulse
 		visit.capture_entry(player.fighter)
 		visit.commit(prefs.progression,prefs.memory)
-		if visit.current=="lost":visit.stage("achievement","secret.roots")
+		if visit.current=="lost" and theme=="":visit.stage("achievement","secret.roots")
 	var camera = player.get_node("Camera")
 	camera.limit_right = template.size.x
 	camera.limit_bottom = template.size.y
@@ -78,15 +93,16 @@ func setup(_screen,roster,selected,settings):
 		var item = preload("res://scripts/dungeon/fixture.gd").new()
 		$Depth.add_child(item)
 		item.setup(row)
-		if item.key!="shelfroot":fixtures[item.key] = item
+		if item.key not in ["shelfroot","planter","capstool"]:fixtures[item.key] = item
 		obstacle(item.position-Vector2(0,10),Vector2(52,20))
 		if item.key=="box" and state()=="collected":item.texture = preload("res://assets/roots/open.svg")
 	if template.type=="boss":
-		boss = preload("res://scripts/dungeon/gardener.gd").new()
+		var ruler: String = {"":"gardener","conservatory":"mother_bloom","mushrooms":"spore_king"}[theme]
+		boss = load("res://scripts/dungeon/%s.gd" % ruler).new()
 		$Depth.add_child(boss)
 		boss.setup(self)
-		if not prefs.memory.seen.has("gardener.met"):
-			boss.story = ["The Gardener","You're not supposed to grow there."]
+		if not prefs.memory.seen.has(style.met):
+			boss.story = style.story.duplicate()
 			bubble.open(boss,prefs,preload("res://resources/dungeon/gardener_voice.tres"))
 			open_modal("intro")
 			intro_time = 4.6
@@ -98,8 +114,9 @@ func setup(_screen,roster,selected,settings):
 		spawn_wave(template.wave)
 	elif state()=="incomplete":
 		barrier = 1
+		if theme!="":announce(Run.Wilds.HINTS[dungeon_id],4.0)
 	elif template.type=="entrance" and visit.states.size()==1:
-		announce("Rotten Roots",2.6)
+		announce(Run.Dungeons.NAMES[dungeon_id],2.6)
 	elif running():
 		announce(template.title,1.65)
 	var scenery = preload("res://scripts/dungeon/air.gd").new()
@@ -111,6 +128,10 @@ func setup(_screen,roster,selected,settings):
 	var caption = preload("res://scripts/dungeon/caption.gd").new()
 	caption.room = self
 	$Overlay.add_child(caption)
+	if theme!="" and template.type in ["combat","hard","boss"]:
+		climate = preload("res://scripts/dungeon/climate.gd").new()
+		$Depth.add_child(climate)
+		climate.setup(self,theme)
 	if running():
 		panel = preload("res://scripts/dungeon/run_panel.gd").new()
 		panel.room = self
@@ -160,7 +181,7 @@ func _process(dt):
 			if wave_wait<.8*visit.tuning().tempo:return
 			visit.wave_index += 1
 			wave_wait = 0
-			announce("More under the roots")
+			announce(style.more)
 			spawn_wave(template.waves[visit.wave_index])
 			return
 		visit.states[visit.current] = "cleared"
@@ -169,7 +190,8 @@ func _process(dt):
 			if not room_damage:visit.stage("event","clean_room")
 			if template.type=="hard":visit.stage("event","hard_room")
 		sound.cue("clear")
-		announce("The roots loosen")
+		announce(style.cleared)
+		if hazards:hazards.clear()
 		for p in doors.values():spark(p,p.direction_to(Vector2(320,200)),false)
 		if running():
 			draft("battle")
@@ -287,23 +309,27 @@ func _input(e):
 				return
 			opening = .56
 			sound.cue("wood")
-		"bell0","bell1","bell2":
+		"sunvalve":
+			if climate:climate.sun()
+		"glowcap","glowcap2":
+			if climate:climate.glow(fixtures[action].position)
+		"bell0","bell1","bell2","valve0","valve1","valve2","cap0","cap1","cap2":
 			if action!=template.order[visit.notes.size()]:
 				visit.notes.clear()
 				sound.cue("wood")
-				announce("A sour note. Start again.")
+				announce({"":"A sour note. Start again.","conservatory":"The shutters snap shut. Start again.","mushrooms":"The chorus falls out of tune."}[theme])
 			else:
 				visit.notes.append(action)
 				duration = 0
 				if visit.notes.size()==template.order.size():
 					visit.states[visit.current] = "solved"
-					announce("The north roots unwind")
+					announce({"":"The north roots unwind","conservatory":"Daylight reaches the seed beds","mushrooms":"The colony takes up the tune"}[theme])
 					sound.cue("bloom")
 					if running():
-						visit.stage("discovery","roots.choir")
+						visit.stage("discovery",{"":"roots.choir","conservatory":"conservatory.shutters","mushrooms":"mushrooms.chorus"}[theme])
 						draft("bells")
-					else:spark(doors[Vector2.UP],Vector2.DOWN,false)
-				else:sound.cue(["low","mid"][visit.notes.size()-1])
+					elif doors.has(Vector2.UP):spark(doors[Vector2.UP],Vector2.DOWN,false)
+				else:sound.cue(["low","mid"][mini(1,visit.notes.size()-1)])
 		"lampstand":
 			if running():
 				if visit.recovery.has(visit.current):
@@ -326,7 +352,18 @@ func _input(e):
 				visit.heal(player.fighter,2)
 				talk(["The Root Accountant","Forty-seven, forty-eight, forty-eight again.","That makes forty-nine. Take two. I can balance anything."])
 			else:talk(["The Root Accountant","Please walk carefully. I am carrying the one."])
+		"seedjar":once(["Saved Seed","A single seed, sealed away from everything else in here. The label gives a child's name, and a date to plant it."])
+		"sleeper":once(["Sleeper","A small stone figure, curled as if for the night. The caps around it have grown to keep the drip off."])
+		"potting_table":once(["Botanist's Notes","Day forty. It eats the weeds now. Day forty-one. It does not stop at weeds.","A tonic is still corked beside the page."])
+		"elder_cap":once(["Old Cap","It hums a tune you almost know, then loses it halfway.","A warm drop falls from the gills. You feel better."])
 		"rake":talk(["Rake","Every scratch is exactly one tooth apart. Behind the roots, it starts again."])
+
+# A discovery that also offers two hearts, once.
+func once(lines: Array):
+	if running() and not visit.events.has(visit.current):
+		visit.events[visit.current] = true
+		visit.heal(player.fighter,2)
+	talk(lines)
 
 func talk(lines):
 	var anchor = fixtures[action]
@@ -336,9 +373,13 @@ func talk(lines):
 func spawn_wave(entries: Array):
 	sound.cue("wood")
 	for spawn in entries:
-		var enemy = preload("res://scenes/combat/enemy.tscn").instantiate()
-		$Depth.add_child(enemy)
-		enemy.setup(self,spawn[0],Vector2(spawn[1],spawn[2]))
+		var at := Vector2(spawn[1],spawn[2])
+		var enemy
+		if plain(spawn[0]):
+			enemy = preload("res://scenes/combat/enemy.tscn").instantiate()
+			$Depth.add_child(enemy)
+			enemy.setup(self,spawn[0],at)
+		else:enemy = Bestiary.spawn(self,spawn[0],at)
 		enemy.f.stun = .82 if running() else .62
 		if running():enemy.f.health.defeated.connect(visit.record_foe)
 
@@ -347,11 +388,12 @@ func open_modal(kind: String):
 		var reward_key := "run/"+str(visit.progression_id)
 		if not prefs.progression.claims.has(reward_key):
 			if visit.outcome=="victory":
-				visit.first_bonus = visit.tuning().first if not prefs.progression.tier_clears.has(visit.tier) else 0
+				var cleared_key: String = prefs.progression.tier_key(visit.tier,visit.dungeon)
+				visit.first_bonus = visit.tuning().first if not prefs.progression.tier_clears.has(cleared_key) else 0
 				visit.commit(prefs.progression,prefs.memory)
 			visit.payout = Run.Difficulty.payout(visit.unbanked,visit.outcome,visit.tier)
 			prefs.progression.finish_run(visit.progression_id,player.fighter.hero_id,visit.outcome,
-				visit.unbanked,visit.tier,visit.damage_taken)
+				visit.unbanked,visit.tier,visit.damage_taken,visit.dungeon)
 			get_parent().settled_run()
 	modal = kind
 	panel_closing = 0.0
@@ -379,7 +421,7 @@ func resume_room():
 	else:$Depth.process_mode = PROCESS_MODE_INHERIT
 
 func skip_intro():
-	prefs.memory.discover("gardener.met")
+	prefs.memory.discover(style.met)
 	get_parent().request_save()
 	if bubble.active:bubble.advance(true)
 	resume_room()
@@ -390,7 +432,7 @@ func complete_boss():
 	visit.record_foe()
 	visit.states[visit.current] = "cleared"
 	visit.finish("victory")
-	prefs.memory.seen["roots.gardener"] = true
+	prefs.memory.seen[Run.Dungeons.boss_fact(dungeon_id)] = true
 	open_modal("summary")
 
 func draft(reward: String):
