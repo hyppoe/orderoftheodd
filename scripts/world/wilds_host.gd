@@ -75,6 +75,9 @@ func setup(screen,roster,selected,settings):
 		state.event(state.Data.HEROES[index],"explore")
 		notify("The Discarded Woods")
 	if not memory.has_meta("woods_cleared"):memory.set_meta("woods_cleared",{})
+	# Coming up out of a descent, the guards at its door have already seen you pass.
+	var guard: String = {"roots":"rot_door","conservatory":"glass_court","deep":"deep_mouth"}.get(str(screen).get_slice("/",2),"")
+	if guard!="":cleared()[guard] = true
 	span()
 	landmarks()
 	people()

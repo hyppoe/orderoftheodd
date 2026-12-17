@@ -253,6 +253,8 @@ func tier_gameplay():
 		await frames(202)
 		check(run.outcome=="victory" and model.tier_clears.has(id),"actual boss outcome unlocks tier "+id)
 		await tap(KEY_ENTER,55)
+	# The summary now returns to the Woods, which take longer to arrive in.
+	await frames(240)
 	await tap(KEY_P)
 	await tap(KEY_LEFT)
 	check(game.journal.tab==4 and game.journal.visible,"Accomplishments tab via journal input")

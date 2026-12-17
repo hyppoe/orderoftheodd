@@ -1,4 +1,16 @@
-# Handoff — 009C (implemented, awaiting manual approval)
+# Handoff — 010 (implemented, awaiting manual approval)
+
+Branch `milestone/010`, committed locally. Nothing pushed or merged. Do not start 011 until approved.
+
+- Content, checks, limitations and playtest steps: `docs/PROMPT_010_REPORT.md`.
+- Forest: `resources/world/wilds_data.gd`, `scripts/world/wilds_host.gd` and `wilds_content.gd`, `resources/world/bestiary.gd`, `scripts/combat/beast.gd`.
+- Descents: `resources/dungeon/wilds_generator.gd`, `scripts/dungeon/climate.gd`, `wild_boss.gd`, `mother_bloom.gd`, `spore_king.gd`; per-dungeon wording in `resources/world/dungeons.gd`.
+- Art: `art_source/wilds.py`, `beasts.py`, `dens.py` (with `dens_rooms.py`, `dens_bosses.py`); then Godot `--import`, `python art_source/import_settings.py`, `--import`.
+- Check: `tests/010/test.gd` (add `--fixed-fps 60` headless) and `bash tests/009a/batch.sh`.
+
+---
+
+## Earlier: 009C
 
 Branch `milestone/009c`. Nothing pushed or merged. Do not start 010 until approved.
 

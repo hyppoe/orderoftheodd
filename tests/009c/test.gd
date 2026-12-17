@@ -278,7 +278,7 @@ func restoration():
 	await use("index")
 	ok(memory().flags.has("lore.catalogue"),"the catalogue card")
 	await use("desk")
-	ok(game.current.sheet!=null and game.current.sheet.list.size()==Data.LORE.size(),"the desk holds what was found")
+	ok(game.current.sheet!=null and game.current.sheet.list.size()==memory().flags.keys().filter(func(k):return k.begins_with("lore.")).size() and game.current.sheet.list.size()>=5,"the desk holds what was found")
 	await shut()
 
 func shops():
@@ -362,8 +362,9 @@ func doorways():
 	await arrive("start")
 	var life = game.current.life
 	ok(life.travel_block("west")!="","an unmet doorway cannot be chosen")
-	for id in Data.DOORWAYS:await use("doorway_"+id)
-	ok(Data.DOORWAYS.keys().all(func(id):return memory().flags.has("doorway."+id)),"all four remember")
+	var nowhere: Array = Data.DOORWAYS.keys().filter(func(id):return not id.begins_with("woods_"))
+	for id in nowhere:await use("doorway_"+id)
+	ok(nowhere.all(func(id):return memory().flags.has("doorway."+id)),"all four remember")
 	await use("doorway_south")
 	ok(game.current.sheet!=null and game.current.sheet.list.size()==4,"the list of doorways")
 	await beat()

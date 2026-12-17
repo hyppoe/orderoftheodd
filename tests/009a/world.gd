@@ -65,7 +65,7 @@ func definitions():
 		check(Regions.REGIONS.has(Dungeons.region_of(id)),"dungeon region "+id)
 		kinds[Dungeons.kind(id)] += 1
 	check(kinds=={"main":15,"optional":9,"secret":6},"15 main, 9 optional, 6 secret "+str(kinds))
-	check(Dungeons.LIST.keys().filter(Dungeons.implemented)==["rotten_roots"],"only Rotten Roots is playable")
+	check(Dungeons.LIST.keys().filter(Dungeons.implemented)==["rotten_roots","overgrown_conservatory","beneath_mushrooms"],"only the three Discarded Woods dungeons are playable")
 	var s := State.new()
 	check(Regions.refusal("nowhere","dustlands",s)=="The way is not yet made","planned regions are unavailable")
 	var memory := Memory.new()
@@ -99,7 +99,7 @@ func walking():
 	await tap(KEY_ESCAPE,30)
 	check(Codec.scene_known("region/nowhere/start"),"built region survives a save")
 	Regions.fixtures = {}
-	check(not Codec.scene_known("region/discarded_woods/gate"),"an unbuilt region falls back to the start")
+	check(not Codec.scene_known("region/rustworks/start"),"an unbuilt region falls back to the start")
 
 func legacy():
 	for id in Regions.LEGACY_SCENES:check(Codec.scene_known(id),"legacy scene kept "+id)
