@@ -1,12 +1,11 @@
 extends "res://scripts/world/region_host.gd"
-# The City of Nowhere in play: doors, keepers, the training yard, the root stair,
+# The City of Nowhere in play: doors, keepers, the training yard,
 # the guests' expeditions and a few environmental ways. Screens are
 # "region/nowhere/<arrival>"; an arrival of "in_<building>" is that building's room.
 
 const Notes = preload("res://resources/world/nowhere_notes.gd")
 const Lives = preload("res://resources/region/lives.gd")
 const Buildings = preload("res://resources/world/buildings.gd")
-const Difficulty = preload("res://resources/dungeon/difficulty.gd")
 const Passage = preload("res://scripts/environment/passage.gd")
 const Terrain = preload("res://scripts/environment/terrain.gd")
 const Mechanism = preload("res://scripts/environment/mechanism.gd")
@@ -77,9 +76,7 @@ var enemies := []
 var people := []
 var gaze := 0.0
 var picking_tier := false
-var tier_choice := 0
 var tier_closing := false
-var descending := false
 var sounds
 var city_bounds := Rect2(-2420,-1920,4840,3600)
 
@@ -195,7 +192,8 @@ func populate():
 			item.story = Notes.LORE[entry[0]]
 	var basin := spot("fountain","note",Vector2(0,104),"",52.0,90.0)
 	basin.story = Notes.LORE.fountain
-	spot("roots","roots",Vector2(-360,-1108),"Rotten Roots",54.0,88.0)
+	var shut := spot("roots","note",Vector2(-360,-1108),"",54.0,88.0)
+	shut.story = ["Grown shut","The stair has knotted itself closed.","Whatever it led to opens in the Discarded Woods now, under the great stump."]
 	spot("grove","grove",Vector2(-1500,372),"The practice grove",48.0,120.0)
 	order_sites = preload("res://scripts/region/order_sites.gd").new()
 	order_sites.sites = EXPEDITIONS
@@ -380,10 +378,6 @@ func _process(dt):
 	if stopped or picking_tier:
 		hint.wanted = false
 		return
-	if descending:
-		player.locked = true
-		hint.wanted = false
-		return
 	life.tick(dt)
 	if sheet:
 		hint.wanted = false
@@ -454,58 +448,6 @@ func frame_view(at: Vector2,dt: float):
 func respawn():
 	navigate.emit("region/nowhere/training",index)
 
-# ------------------------------------------------------------------ the root stair
-func open_tiers():
-	picking_tier = true
-	tier_choice = 0
-	$Depth.process_mode = PROCESS_MODE_DISABLED
-	var selector := preload("res://scripts/dungeon/tier_panel.gd").new()
-	selector.room = self
-	$Overlay.add_child(selector)
-
-func tier_input(e):
-	if e.is_echo():return
-	if e.is_action_pressed("up") or e.is_action_pressed("down"):
-		tier_choice = posmod(tier_choice+(1 if e.is_action_pressed("down") else -1),Difficulty.ORDER.size())
-	var choose: bool = e.is_action_pressed("confirm")
-	if e is InputEventMouseMotion or e is InputEventMouseButton:
-		for i in Difficulty.ORDER.size():
-			if preload("res://scripts/dungeon/tier_panel.gd").row(i).has_point(e.position):
-				tier_choice = i
-				choose = e is InputEventMouseButton and e.pressed and e.button_index==MOUSE_BUTTON_LEFT
-				break
-	var id: String = Difficulty.ORDER[tier_choice]
-	if e.is_action_pressed("back") or (choose and prefs.progression.tier_open(id)):
-		picking_tier = false
-		if choose:
-			$Depth.process_mode = PROCESS_MODE_INHERIT
-			descend(id)
-		else:tier_closing = true
-
-func descend(tier := "standard"):
-	if not prefs.progression.tier_open(tier):return
-	departing = true
-	descending = true
-	player.locked = true
-	player.peaceful = true
-	player.stride = Vector2.ZERO
-	player.get_node("Actor").facing = Vector2.UP
-	var run_seed := randi()
-	prefs.visit = preload("res://scripts/dungeon/run.gd").create(index,run_seed,tier)
-	if prefs.visit==null:prefs.visit = preload("res://scripts/dungeon/run.gd").create(index,0,tier)
-	if prefs.visit==null:
-		departing = false
-		descending = false
-		player.locked = false
-		notify("The roots will not part.")
-		return
-	get_parent().underground.cue("wood")
-	player.set_physics_process(false)
-	var tw := create_tween()
-	tw.tween_property(player,"position",Vector2(-360,-1134),.34)
-	tw.parallel().tween_property(player,"modulate:a",0.0,.34)
-	tw.tween_callback(func():navigate.emit("dungeon",index))
-
 # ------------------------------------------------------------------ input
 func use(item: Spot):
 	if life.use(item):return
@@ -531,8 +473,6 @@ func use(item: Spot):
 			item.story = tack_lines()
 			speak(item)
 		"bed":get_parent().journal.open(false)
-		"roots":
-			if prefs.progression.access("roots").open:open_tiers()
 		"grove":
 			departing = true
 			prefs.grove_return = "region/nowhere/training"
@@ -551,10 +491,6 @@ func _input(e):
 	if departing or tier_closing or get_parent().get_node("Wipe").busy:return
 	if sheet:
 		sheet.handle(e)
-		get_viewport().set_input_as_handled()
-		return
-	if picking_tier:
-		tier_input(e)
 		get_viewport().set_input_as_handled()
 		return
 	if not stopped and not bubble.active and defeat<=0 and e.is_action_pressed("inspect") and not e.is_echo():

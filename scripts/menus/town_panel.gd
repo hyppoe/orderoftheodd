@@ -117,7 +117,7 @@ func _draw():
 	if info.has("map"):
 		# The chart of the city with one mark on it.
 		var view := Rect2(362,y,166,124)
-		draw_texture_rect(MAP,view,false)
+		draw_texture_rect(info.map[2] if info.map.size()>2 else MAP,view,false)
 		var bounds: Rect2 = info.map[1]
 		var at: Vector2 = view.position+(info.map[0]-bounds.position)/bounds.size*view.size
 		board(Rect2(at-Vector2(6,6),Vector2(12,12)),GOLD,true)

@@ -35,6 +35,13 @@ const LIST := {
 	"hours_secret":["last_hours","secret",false]
 }
 
+# What the journal records when a dungeon's boss falls. Never rename.
+const BOSS_FACTS := {"rotten_roots":"roots.gardener","overgrown_conservatory":"conservatory.mother_bloom","beneath_mushrooms":"mushrooms.spore_king"}
+const NAMES := {"rotten_roots":"Rotten Roots","overgrown_conservatory":"The Overgrown Conservatory","beneath_mushrooms":"Beneath the Mushrooms"}
+
+static func boss_fact(id: String) -> String:
+	return BOSS_FACTS.get(id,"boss."+id)
+
 static func region_of(id: String) -> String:
 	return LIST[id][0] if LIST.has(id) else ""
 

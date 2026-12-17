@@ -5,6 +5,16 @@ var shake := 0.0
 var defeat := 0.0
 # Set by arenas that hold environmental mechanisms.
 var circuit
+# Lingering ground dangers, made the first time something leaves one.
+var hazards
+
+func hazard(kind: String,at: Vector2,radius: float,life: float,delay := .6,drift := Vector2.ZERO) -> Dictionary:
+	if not hazards:
+		hazards = preload("res://scripts/combat/hazards.gd").new()
+		hazards.arena = self
+		hazards.z_index = 1
+		add_child(hazards)
+	return hazards.add(kind,at,radius,life,delay,drift)
 func fall():
 	defeat = .88
 

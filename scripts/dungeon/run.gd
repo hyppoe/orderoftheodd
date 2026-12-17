@@ -3,6 +3,7 @@ const Generator = preload("res://resources/dungeon/generator.gd")
 const Difficulty = preload("res://resources/dungeon/difficulty.gd")
 const Heroes = preload("res://resources/progression/odd.gd")
 const Upgrades = preload("res://scripts/dungeon/upgrades.gd")
+var dungeon := "rotten_roots"
 
 var progression_id := 0
 var tier := "standard"
@@ -35,8 +36,8 @@ func _init(data: Dictionary, run_seed: int, hero: int):
 	loot.seed = seed_value ^ 8861
 	effects = Upgrades.new(seed_value ^ 57109)
 
-static func create(hero: int, run_seed: int,tier_id := "standard"):
-	if not Difficulty.TIERS.has(tier_id):return null
+static func create(hero: int, run_seed: int,tier_id := "standard",dungeon := "rotten_roots"):
+	if not Difficulty.TIERS.has(tier_id) or dungeon!="rotten_roots":return null
 	var data = Generator.generate(run_seed,tier_id)
 	if not Generator.validate(data):
 		push_error("Rejected Rotten Roots seed %s" % run_seed)
@@ -44,6 +45,7 @@ static func create(hero: int, run_seed: int,tier_id := "standard"):
 	print("Rotten Roots seed ",run_seed," character ",hero)
 	var run = load("res://scripts/dungeon/run.gd").new(data,run_seed,hero)
 	run.tier = tier_id
+	run.dungeon = dungeon
 	return run
 
 func tuning() -> Dictionary:

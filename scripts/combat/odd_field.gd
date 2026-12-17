@@ -154,6 +154,7 @@ func gain_soul(at: Vector2):
 # Only ordinary residents leave a body: never bosses, targets or the already raised.
 func remember_fallen(target):
 	var kind = target.get_parent().get("kind")
+	if kind is String:kind = preload("res://resources/world/bestiary.gd").base(kind)
 	if kind not in FOES or boss(target) or target.health.practice:return
 	corpses.append({"kind":kind,"at":target.global_position,"time":14.0})
 	if corpses.size()>8:corpses.pop_front()

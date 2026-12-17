@@ -9,6 +9,6 @@ import sys
 
 # vectorize re-emits the Pillow-era sheets; world and ground then replace the
 # scenery with drawn art; inkline gives everything else its weighted line.
-for step in ["vectorize", "007b", "007c", "007d", "007d_motion", "brick_act", "effects", "brush", "icons", "world", "sites", "rooms", "ground", "fixtures", "environment", "inkline", "pad", "nowhere"]:
+for step in ["vectorize", "007b", "007c", "007d", "007d_motion", "brick_act", "effects", "brush", "icons", "world", "sites", "rooms", "ground", "fixtures", "environment", "inkline", "pad", "nowhere", "wilds", "beasts", "dens"]:
     print("==", step, flush=True)
     subprocess.run([sys.executable, f"art_source/{step}.py"], check=True)

@@ -353,9 +353,12 @@ func resume_scene(saved: String) -> String:
 	if saved.begins_with("region/") and Codec.scene_known(saved):return saved
 	return "region/nowhere/start"
 
-# Where the Gardener's run sets the guest down afterwards.
+# Where a run sets the guest down afterwards: beside the descent it began from.
 func home_screen() -> String:
-	return "region/nowhere/roots" if progression.facts.has("region.nowhere") else "door/inn"
+	if not progression.facts.has("region.nowhere"):return "door/inn"
+	var dungeon: String = saved_run.get("dungeon","") if saved_run else ""
+	if dungeon=="" and prefs.visit is Run:dungeon = prefs.visit.dungeon
+	return "region/discarded_woods/"+{"overgrown_conservatory":"conservatory","beneath_mushrooms":"deep"}.get(dungeon,"roots")
 
 func continue_world():
 	should_restore_position = true

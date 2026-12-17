@@ -17,7 +17,10 @@ const Dungeons = preload("res://resources/world/dungeons.gd")
 const LEGACY := ["Nowhere","patched","rain","puddle.key","roots.pickled_pea","odd.two_c"]
 const ACCOMPLISHMENTS := ["nobody_s","puddle_s","flawless"]
 # Quests, puzzles, secrets and mini-dungeons are listed here, with their value, when they ship.
-const AUTHORED := {"quest/lamps":1,"quest/keys":1,"quest/overdue":1,"quest/drill":1,"quest/hum":1,"quest/water":1}
+const AUTHORED := {"quest/lamps":1,"quest/keys":1,"quest/overdue":1,"quest/drill":1,"quest/hum":1,"quest/water":1,
+	"quest/something_roots":2,"quest/hunt":1,"quest/names":1,"quest/candles":1,"quest/wheel":1,
+	"puzzle/shrine_lamps":1,"puzzle/grotto_drum":1,"puzzle/mill_coil":1,"puzzle/bear_eye":1,
+	"secret/head":1,"secret/bell":1,"secret/hollow_oak":1,"mini/hollow_stag":1}
 
 # Zero means no reward: unknown or unimplemented IDs are kept in the save but not counted.
 static func value(id: String) -> int:

@@ -311,6 +311,13 @@ func travel_block(id: String) -> String:
 	if region!=room.region_id and not path_open(region,progression):return "No path leads there yet"
 	return ""
 
+# The chart a doorway's far side is marked on.
+static func chart(row: Array,city_bounds: Rect2) -> Array:
+	if row[1]=="discarded_woods":
+		var b: Array = JSON.parse_string(FileAccess.get_file_as_string("res://resources/world/wilds_layout.json")).bounds
+		return [row[3],Rect2(b[0],b[1],b[2],b[3]),load("res://assets/wilds/map.svg")]
+	return [row[3],city_bounds if row[1]=="nowhere" else Rect2(-2420,-1920,4840,3600)]
+
 # A doorway never skips the way into a region: it must exist, be found and be earned.
 static func path_open(region: String,progression) -> bool:
 	return Regions.built(region) and progression.facts.has("region."+region) and progression.star_count()>=Regions.REGIONS[region].stars
@@ -339,7 +346,7 @@ func open_doorway(id: String,spot):
 		func(to):
 			var row: Array = Data.DOORWAYS[to]
 			var why: String = "You are standing in it" if here.call(to) else travel_block(to)
-			return {"title":row[0],"map":[row[3],room.city_bounds],"lines":[why if why!="" else "The frame is warm."],"action":"Step through","enabled":why==""},
+			return {"title":row[0],"map":chart(row,room.city_bounds),"lines":[why if why!="" else "The frame is warm."],"action":"Step through","enabled":why==""},
 		travel)
 
 # ------------------------------------------------------------------ panels
@@ -430,11 +437,14 @@ func hall_detail(key: String) -> Dictionary:
 	var where: String = "Out in the streets" if about[0]=="" else "In "+room.NAMES[about[0].trim_prefix("in_")]
 	return {"title":Data.CAST[id].name,"lines":[Data.CAST[id].role,where]}
 
+func roots_clears() -> int:
+	return progression.tier_clears.keys().filter(func(k):return not "/" in k).size()
+
 func open_trophies():
 	open_panel("Trophies",
 		func():
 			var list := [{"id":"stars","label":"Stars kept","note":str(progression.star_count())}]
-			list.append({"id":"clears","label":"Rotten Roots","note":"%d of 5" % progression.tier_clears.size()})
+			list.append({"id":"clears","label":"Rotten Roots","note":"%d of 5" % roots_clears()})
 			list.append({"id":"errands","label":"Errands run","note":"%d of %d" % [Town.finished(memory),Data.QUESTS.size()]})
 			for id in Accomplishments.ITEMS:
 				var row: Array = Accomplishments.ITEMS[id]
@@ -443,7 +453,7 @@ func open_trophies():
 			return list,
 		func(id):
 			if id=="stars":return {"title":"Stars","art":load("res://assets/illustrated/odd_star.svg"),"lines":["%d of %d in all the Odd." % [progression.star_count(),Stars.TOTAL]]}
-			if id=="clears":return {"title":"Rotten Roots","art":content().texture("deco_gardener_trophy"),"lines":["First clears kept: %d." % progression.tier_clears.size()]}
+			if id=="clears":return {"title":"Rotten Roots","art":content().texture("deco_gardener_trophy"),"lines":["First clears kept: %d." % roots_clears()]}
 			if id=="errands":return {"title":"Errands","lines":["Small things put right around town."]}
 			var row: Array = Accomplishments.ITEMS[id]
 			var got: bool = progression.accomplishments.get(id,0)>=row[3]

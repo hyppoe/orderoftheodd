@@ -307,10 +307,11 @@ func read(key: String):
 	await press("inspect")
 	await close_bubble()
 
-# ------------------------------------------------------------------ the root stair
+# ------------------------------------------------------------------ the root stair, now in the Woods
 func stair():
-	await arrive("region/nowhere/roots",0)
-	ok(game.current.focus!=null and game.current.focus.key=="roots","at the root stair")
+	await arrive("region/discarded_woods/roots",0)
+	await stand(Vector2(-640,-228))
+	ok(game.current.focus!=null and game.current.focus.key=="rotten_roots","at the stump stair")
 	await press("inspect")
 	ok(game.current.picking_tier,"difficulty ladder opens")
 	await press("back")
@@ -325,9 +326,9 @@ func stair():
 		await wait(1)
 	await settle()
 	ok(game.current.dungeon,"descends into Rotten Roots")
-	ok(game.home_screen()=="region/nowhere/roots","the run returns to the stair")
+	ok(game.home_screen()=="region/discarded_woods/roots","the run returns to the stair")
 	await arrive(game.home_screen(),0)
-	ok(not game.current.dungeon and game.current.region_id=="nowhere","back in Nowhere")
+	ok(not game.current.dungeon and game.current.region_id=="discarded_woods","back in the Woods")
 
 # ------------------------------------------------------------------ saves
 func saves():
@@ -335,7 +336,7 @@ func saves():
 		ok(game.resume_scene(old)=="region/nowhere/start","old save at %s wakes in Nowhere" % old)
 	ok(game.resume_scene("grove")=="region/nowhere/training","old grove save wakes in the yard")
 	ok(game.resume_scene("region/nowhere/in_home")=="region/nowhere/in_home","a save indoors stays indoors")
-	ok(game.resume_scene("region/discarded_woods/start")=="region/nowhere/start","an unbuilt region falls back")
+	ok(game.resume_scene("region/rustworks/start")=="region/nowhere/start","an unbuilt region falls back")
 	ok(Codec.scene_known("region/nowhere/door_inn"),"door arrivals are valid saves")
 	ok(game.store.directory.contains("009b-test"),"test saves stay apart")
 

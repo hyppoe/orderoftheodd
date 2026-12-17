@@ -9,12 +9,12 @@ const COMMANDS = {
 	"stars":"Grant Stars","abilities":"Use all to unlock interchangeable abilities","ultimate":"Fill the ultimate meter",
 	"nocooldown":"Toggle cooldown restrictions","heal":"Restore full health","spawn":"Spawn grub, spore, stump or dummy",
 	"killall":"Defeat enemies","boss":"Start the Gardener test encounter","difficulty":"Set a Rotten Roots difficulty",
-	"teleport":"Go to nowhere, yard, stair, grove, proving, landing, or the old clearing, inn, workshop and roots","speed":"Set movement multiplier",
+	"teleport":"Go to nowhere, woods, camp, stair, conservatory, deep, yard, grove, proving, landing, or the old clearing, inn, workshop and roots","speed":"Set movement multiplier",
 	"hitboxes":"Show collision and attack range","reset":"Reset temporary modifiers"
 }
 const QUICK = [["All guests","/unlock all"],["Abilities","/abilities all"],["Invincible","/god"],["Heal","/heal"],
 	["Ultimate","/ultimate"],["Add a Grub","/spawn grub"],["Gardener","/boss gardener"],["Show hits","/hitboxes"]]
-const LOCATIONS = {"nowhere":"region/nowhere/start","yard":"region/nowhere/training","stair":"region/nowhere/roots","clearing":"woods","grove":"grove","inn":"room/inn","workshop":"room/workshop","roots":"surface","landing":"dungeon","proving":"proving","forgotten":"woods"}
+const LOCATIONS = {"nowhere":"region/nowhere/start","yard":"region/nowhere/training","woods":"region/discarded_woods/start","camp":"region/discarded_woods/camp","stair":"region/discarded_woods/roots","conservatory":"region/discarded_woods/conservatory","deep":"region/discarded_woods/deep","clearing":"woods","grove":"grove","inn":"room/inn","workshop":"room/workshop","roots":"surface","landing":"dungeon","proving":"proving","forgotten":"woods"}
 var game
 var entry: LineEdit
 var history: Array[String] = []

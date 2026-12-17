@@ -163,12 +163,23 @@ const DOORWAYS := {
 	"south":["South gardens","nowhere","lost_south",Vector2(-135,540)],
 	"west":["Workshop lane","nowhere","lost_west",Vector2(-1080,-112)],
 	"north":["Woods road","nowhere","lost_north",Vector2(-880,-872)],
-	"east":["Eastern verge","nowhere","lost_east",Vector2(1850,152)]
+	"east":["Eastern verge","nowhere","lost_east",Vector2(1850,152)],
+	"woods_camp":["Lantern camp","discarded_woods","lost_camp",Vector2(1150,900)],
+	"woods_west":["The great head","discarded_woods","lost_west",Vector2(-1690,-30)],
+	"woods_north":["Under the shrine","discarded_woods","lost_north",Vector2(-110,-1150)]
 }
 
 # ---------------------------------------------------------------- mysteries
 # Found once, kept at the Archive's reading desk. Nothing here explains itself.
 const LORE := {
+	"glove":["The gardener's glove","It tidied a garden for someone who is not anywhere. The soil there had been turned every day."],
+	"afternoons":["Swallowed afternoons","Some of the Glasshouse's harvest was hours. People got most of them back. Nobody can say which are missing."],
+	"cog":["A cog with a maker's mark","The stamp is a door with no frame. No mill in Nowhere uses it."],
+	"head":["The great head","Stitched by hands about the size of anyone's, scaled up a hundredfold."],
+	"bell":["A bell without a tower","It fell from nowhere high enough to matter, and did not break."],
+	"oak":["Rings of names","The oak keeps them after their owners forget. The newest ring is blank."],
+	"bench":["A warm bench","Whoever waited there left no footprints in either direction."],
+	"jars":["Jars in your hand","Labelled carefully. The writing is certainly yours. The dates are not dates."],
 	"tune":["A tune from a bridge","Everyone hums it. Nobody remembers learning it."],
 	"hands":["The clock's hands","They had moved since last time. Backwards, by the look of it."],
 	"photograph":["A guestbook photograph","The square in winter. In it stands a building that has never been there."],

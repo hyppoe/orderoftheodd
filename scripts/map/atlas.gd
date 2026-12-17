@@ -133,6 +133,9 @@ func _process(dt):
 # Only places the guest has walked up to are named; nothing hidden is ever pinned.
 func survey_city():
 	var host = world
+	if host.has_method("map_pins"):
+		host.map_pins(self)
+		return
 	pins = {}
 	for id in host.NAMES:
 		if not game.prefs.memory.pins.has("nowhere."+id):continue
@@ -184,7 +187,7 @@ func _draw():
 	if not rect.has_area():return
 	if phase>0:
 		draw_rect(Rect2(-5,-40,655,420),Color("21161efb"))
-		write("Rotten Roots" if world.dungeon else ("Nowhere" if world.get("region_id") or (world.indoors and world.inside!="kettle") else "Discarded Woods"),Vector2(235,24),1.56,GOLD)
+		write(world.map_title if world.get("map_title") else "Rotten Roots" if world.dungeon else ("Nowhere" if world.get("region_id") or (world.indoors and world.inside!="kettle") else "Discarded Woods"),Vector2(235,24),1.56,GOLD)
 		write(here,Vector2(550,31),minf(.99,154.0/measure(here)),GOLD)
 		var y = 72
 		var entries = {marker:"You"}

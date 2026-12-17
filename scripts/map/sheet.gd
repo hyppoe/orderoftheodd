@@ -55,7 +55,7 @@ func city(w):
 	var focus: Vector2 = bounds.get_center() if big else at
 	center = size*.5-atlas.pan if big else size*.5
 	draw_rect(Rect2(Vector2.ZERO,size),Color("4a3560"))
-	draw_texture_rect(CITY,Rect2(center+(bounds.position-focus)*scale_px,bounds.size*scale_px),false)
+	draw_texture_rect(w.map_art if w.get("map_art") else CITY,Rect2(center+(bounds.position-focus)*scale_px,bounds.size*scale_px),false)
 	player_point = center+(at-focus)*scale_px
 	for id in atlas.pins:
 		var item = atlas.pins[id]

@@ -56,6 +56,8 @@ var vigor := 1.0
 var vigor_hp := -1
 var stash := {}
 var pose := preload("res://scripts/combat/gesture.gd").new()
+# A monster's own shield or plating may soften a blow: (amount, direction) -> amount.
+var defence := Callable()
 
 func setup(room,stats,is_player: bool,size_px: float):
 	arena = room
@@ -332,6 +334,7 @@ func strike(target,attack,dir: Vector2) -> bool:
 	var tuned: Dictionary = curios.prepare(self,target,attack) if curios and primary else attack
 	var amount: int = target.curios.incoming(tuned.damage) if target.curios else tuned.damage
 	if not hero and weak>0 and amount>1:amount -= 1
+	if target.defence.is_valid():amount = target.defence.call(amount,dir)
 	if hero and not target.health.practice:amount = field.damage_for(target,{"damage":amount,"source_kind":mode,"id":attack.id,"beat":attack.get("beat",false)})
 	if target.progression and target.progression.owned("guard")>=2 and amount>=2 and target.guard_time<=0:
 		amount -= 1

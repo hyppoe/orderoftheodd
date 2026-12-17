@@ -4,6 +4,7 @@ const Difficulty = preload("res://resources/dungeon/difficulty.gd")
 const Accomplishments = preload("res://resources/progression/accomplishments.gd")
 const Stars = preload("res://resources/progression/stars.gd")
 signal changed
+const Dungeons = preload("res://resources/world/dungeons.gd")
 var unlocked_heroes := {"nobody":true}
 var legacy_borrowed := false
 var tier_clears := {}
@@ -74,9 +75,13 @@ func accomplish(trigger: String):
 		elif not reward.is_empty():keepsakes[reward] = true
 		toast("Accomplished: "+entry[0])
 
-func tier_open(id: String) -> bool:
+# The Rotten Roots ladder keeps its original bare tier keys; later dungeons are prefixed.
+static func tier_key(tier: String,dungeon := "rotten_roots") -> String:
+	return tier if dungeon=="rotten_roots" else dungeon+"/"+tier
+
+func tier_open(id: String,dungeon := "rotten_roots") -> bool:
 	var i := Difficulty.ORDER.find(id)
-	return i==0 or (i>0 and tier_clears.has(Difficulty.ORDER[i-1]))
+	return i==0 or (i>0 and tier_clears.has(tier_key(Difficulty.ORDER[i-1],dungeon)))
 
 func toast(message: String):
 	if notices.size()==12:notices.pop_front()
@@ -133,21 +138,22 @@ func begin_run() -> int:
 	run_serial += 1
 	return run_serial
 
-func finish_run(id: int,hero: String,outcome: String,unbanked: int,tier := "standard",damage_taken := true) -> bool:
+func finish_run(id: int,hero: String,outcome: String,unbanked: int,tier := "standard",damage_taken := true,dungeon := "rotten_roots") -> bool:
 	if id<=0 or id>run_serial or outcome not in ["victory","defeat","abandoned"]:return false
 	var reward_id := "run/"+str(id)
-	if not tier_open(tier) or not credit(reward_id,Difficulty.payout(maxi(0,unbanked),outcome,tier)):return false
+	if not tier_open(tier,dungeon) or not credit(reward_id,Difficulty.payout(maxi(0,unbanked),outcome,tier)):return false
 	if outcome=="victory":
-		discover("roots.gardener")
+		discover(Dungeons.boss_fact(dungeon))
 		event(hero,"victory")
 		if tier!="standard":event(hero,"higher_victory")
 		if not damage_taken:event(hero,"flawless")
-		if not tier_clears.has(tier):
-			tier_clears[tier] = true
-			credit("tier/"+tier,Difficulty.TIERS[tier].first)
+		var key := tier_key(tier,dungeon)
+		if not tier_clears.has(key):
+			tier_clears[key] = true
+			credit("tier/"+key,Difficulty.TIERS[tier].first)
 			var next := Difficulty.ORDER.find(tier)+1
 			if next<Difficulty.ORDER.size():toast(Difficulty.TIERS[Difficulty.ORDER[next]].name+" unlocked")
-		award_star("dungeon/rotten_roots/"+tier)
+		award_star("dungeon/%s/%s" % [dungeon,tier])
 		accomplish("tier.any")
 		accomplish("tier."+tier)
 		if not damage_taken:accomplish("run.flawless")

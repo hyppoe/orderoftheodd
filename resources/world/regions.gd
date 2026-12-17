@@ -7,7 +7,7 @@ const START := "nowhere"
 
 const REGIONS := {
 	"nowhere":{"name":"Nowhere","stars":0,"scene":"res://scenes/regions/nowhere.tscn","host":"res://scripts/world/nowhere_host.gd"},
-	"discarded_woods":{"name":"Discarded Woods","stars":0,"scene":""},
+	"discarded_woods":{"name":"Discarded Woods","stars":0,"scene":"res://scenes/regions/discarded_woods.tscn","host":"res://scripts/world/wilds_host.gd"},
 	"dustlands":{"name":"The Dustlands","stars":8,"scene":""},
 	"rustworks":{"name":"The Rustworks","stars":15,"scene":""},
 	"broken_carnival":{"name":"Broken Carnival","stars":15,"scene":""},
